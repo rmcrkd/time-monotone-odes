@@ -55,7 +55,7 @@ So $\varphi \le \hat\psi$. Let $\eta \to 0$: then $\varphi \le \psi$. By symmetr
 
 In each case $z$ is a *critical value* of $\varphi$: a value $\varphi(u)$ with $\varphi'(u) = 0$. The critical values of a $C^1$ function form a null set (Sard's theorem in one dimension). So $f(m, \cdot) > 0$, that is $\zeta < m$, almost everywhere near $y$, and
 
-$$\operatorname*{ess\,lim\,sup}_{x \to y} \zeta(x) \le m < t_1 \le \zeta(y).$$
+$$\mathrm{ess\ lim\ sup}_{x \to y} \zeta(x) \le m < t_1 \le \zeta(y).$$
 
 This contradicts (Z).
 

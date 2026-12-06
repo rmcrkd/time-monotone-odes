@@ -8,14 +8,14 @@ for a continuous field $f$ that is non-decreasing in time and has no regularity 
 
 ## The objects
 
-- The **zero path** $\zeta(x) := \sup\{t : f(t, x) \le 0\}$ is the last time at which the level $x$ is not positive. The zero set $\{f \le 0\}$ is the region below its graph (shaded above).
-- The **barrier** $\overline{\varphi}(t) := \inf\{x \ge \xi : f(t, x) \le 0\}$ is the first level at or above the start where the field is not positive (dashed above).
+- The **zero path** $\zeta(x) := \sup\lbrace t : f(t, x) \le 0 \rbrace$ is the last time at which the level $x$ is not positive. The zero set $\lbrace f \le 0 \rbrace$ is the region below its graph (shaded in the figures).
+- The **barrier** $\overline{\varphi}(t) := \inf\lbrace x \ge \xi : f(t, x) \le 0 \rbrace$ is the first level at or above the start where the field is not positive (dashed in the figures).
 
 Full definitions: [maths/setting.md](maths/setting.md).
 
 ## Result 1: forward uniqueness
 
-Assume (P): $f(\tau, \cdot) > 0$ just below $\xi$; and (Z): $\zeta(x) = \operatorname{ess\,lim\,sup}_{y \to x} \zeta(y)$ at every level $x \ge \xi$ with $\zeta(x) > \tau$.
+Assume (P): $f(\tau, \cdot) > 0$ just below $\xi$; and (Z): $\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y)$ at every level $x \ge \xi$ with $\zeta(x) > \tau$.
 
 **Then any two solutions agree wherever both are defined, and the solution is non-decreasing.**
 
@@ -86,9 +86,12 @@ The Lean proofs use only Lean's three standard axioms; CI checks this on every p
 Needs [elan](https://lean-lang.org/install/) and [uv](https://docs.astral.sh/uv/). Versions are pinned (`lean/lean-toolchain`, `lean/lake-manifest.json`, `uv.lock`).
 
 ```sh
-cd lean && lake exe cache get && lake build   # the Lean proofs
-uv run figures/singular_limit.py               # a figure
-scripts/check.sh                               # every check that CI runs
+# the Lean proofs
+(cd lean && lake exe cache get && lake build)
+# a figure
+uv run figures/singular_limit.py
+# every check that CI runs
+scripts/check.sh
 ```
 
 Figures are typeset in EB Garamond when TeX Live is installed, and fall back to matplotlib's fonts otherwise.

@@ -20,13 +20,13 @@ A *solution* over $[\tau, T)$, with $T \in (\tau, \infty]$, is a $C^1$ function 
 
 The *zero path* is the last time at which the level $x$ is not positive:
 
-$$\zeta(x) := \sup\{t : f(t, x) \le 0\} \in [-\infty, \infty].$$
+$$\zeta(x) := \sup\lbrace t : f(t, x) \le 0 \rbrace \in [-\infty, \infty].$$
 
-Under (N) and continuity, $f(t, x) > 0$ exactly when $t > \zeta(x)$. So the zero set $\{f \le 0\}$ is the region on or below the graph of $\zeta$, drawn with $t$ against $x$.
+Under (N) and continuity, $f(t, x) > 0$ exactly when $t > \zeta(x)$. So the zero set $\lbrace f \le 0 \rbrace$ is the region on or below the graph of $\zeta$, drawn with $t$ against $x$.
 
 The *barrier* is the first level at or above the start at which the field is not positive:
 
-$$\overline{\varphi}(t) := \inf\{x \ge \xi : f(t, x) \le 0\} \in [\xi, \infty].$$
+$$\overline{\varphi}(t) := \inf\lbrace x \ge \xi : f(t, x) \le 0 \rbrace \in [\xi, \infty].$$
 
 Two facts follow from continuity. They are used throughout:
 
@@ -42,7 +42,7 @@ Each hypothesis below is a condition on where $f$ vanishes.
 
 **(Z)** At every level $x \ge \xi$ with $\zeta(x) > \tau$,
 
-$$\zeta(x) = \operatorname*{ess\,lim\,sup}_{y \to x} \zeta(y).$$
+$$\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y).$$
 
 The essential upper limit ignores null sets of levels. Since $\zeta$ is upper semicontinuous, "$\ge$" always holds. So (Z) says: for every time $s < \zeta(x)$, the levels $y$ near $x$ with $f(s, y) \le 0$ have positive measure.
 

@@ -26,6 +26,10 @@ rm -rf "$out"
 echo "== citations: every key is in the registry, and the reference lists are up to date"
 uv run --locked python scripts/references.py --check || fail "citations (run: uv run python scripts/references.py)"
 
+echo "== maths renders on GitHub (Markdown eats backslash-punctuation; GitHub forbids some macros)"
+bad=$(grep -nE '\\(operatorname|[,;:!{}])' ./*.md maths/*.md || true)
+[ -z "$bad" ] || fail "use \\lbrace, \\rbrace, '\\ ', \\mathrm instead: $bad"
+
 echo "== file lengths: text stays short (Lean files: the longFile linter, 600 lines)"
 over() { local n=$1; shift; for f in "$@"; do [ -f "$f" ] && [ "$(wc -l <"$f")" -gt "$n" ] && echo "$f: $(wc -l <"$f" | tr -d " ") > $n lines"; done; return 0; }
 long=$(over 120 ./*.md; over 150 maths/*.md; over 200 figures/*.py scripts/*.sh scripts/*.py)
