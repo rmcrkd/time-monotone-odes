@@ -1,30 +1,90 @@
 # Time-monotone ODEs
 
-Scalar ordinary differential equations $x' = f(t, x)$ whose field $f$ is non-decreasing in time.
-Statements and proofs in Markdown, checked in Lean 4, and explained with figures.
+Two results on the scalar initial value problem
 
-Work in progress. Results are marked as proved in Lean, proved on paper, or conjectured.
+$$x' = f(t, x), \qquad x(\tau) = \xi,$$
+
+for a continuous field $f$ that is non-decreasing in time and has no regularity in $x$. Both are proved in Lean 4 with Mathlib, and explained in [maths/](maths/) with proofs on paper and figures.
+
+![Solutions of εx′ = f(t,x) from one start press against the barrier as ε falls](figures/singular_limit.svg)
+
+## The objects
+
+- The **zero path** $\zeta(x) := \sup\{t : f(t, x) \le 0\}$ is the last time at which the level $x$ is not positive. The zero set $\{f \le 0\}$ is the region below its graph (shaded above).
+- The **barrier** $\overline{\varphi}(t) := \inf\{x \ge \xi : f(t, x) \le 0\}$ is the first level at or above the start where the field is not positive (dashed above).
+
+Full definitions: [maths/setting.md](maths/setting.md).
+
+## Result 1: forward uniqueness
+
+Assume (P): $f(\tau, \cdot) > 0$ just below $\xi$; and (Z): $\zeta(x) = \operatorname{ess\,lim\,sup}_{y \to x} \zeta(y)$ at every level $x \ge \xi$ with $\zeta(x) > \tau$.
+
+**Then any two solutions agree wherever both are defined, and the solution is non-decreasing.**
+
+The field may vanish along the solution. The hypotheses read only where $f$ vanishes, and (Z) is the sharpest such condition on $\zeta$. [Proof and examples.](maths/uniqueness.md)
+
+```lean
+theorem uniqueness (hf : InClass f τ ξ) (hP : PositiveBelowStart f τ ξ) (hZ : ConditionZ f τ ξ)
+    (h₁ : IsSolution f τ ξ T₁ φ₁) (h₂ : IsSolution f τ ξ T₂ φ₂) :
+    EqOn φ₁ φ₂ (Ico τ (min T₁ T₂))
+
+def ConditionZ (f : ℝ → ℝ → ℝ) (τ ξ : ℝ) : Prop :=
+  ∀ x, ξ ≤ x → (τ : EReal) < zeroPath f x → zeroPath f x = essLimsup (zeroPath f) x
+```
+
+## Result 2: the singular limit
+
+Assume the barrier is finite. Let $\varphi_\varepsilon$ solve $\varepsilon x' = f(t, x)$, $x(\tau) = \xi$, with $\xi \le \varphi_\varepsilon \le \overline{\varphi}$. Under the hypotheses of Result 1, this holds for the unique solution.
+
+**Then, as $\varepsilon \to 0$, $\varphi_\varepsilon(t) \to \overline{\varphi}(t)$ for every $t > \tau$, and the graphs converge in Hausdorff distance to the completed graph of the barrier, its jumps filled in.**
+
+No uniqueness and no differentiability are used. For special fields, the same limit is the quasistatic limit of rate-independent systems and the fast-reversion limit of square-root diffusions. [Proof and connections.](maths/singular-limit.md)
+
+```lean
+theorem singularLimit_pointwise (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ)
+    (hφ : ∀ ε > 0, IsSolution (fun t x => f t x / ε) τ ξ T (φ ε))
+    (hb : ∀ ε > 0, RespectsBounds f τ ξ T (φ ε)) (ht : t ∈ Ioo τ T) :
+    Tendsto (fun ε => φ ε t) (𝓝[>] 0) (𝓝 (barrier f ξ t))
+
+theorem singularLimit_hausdorff (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ)
+    (hφ : ∀ ε > 0, IsSolution (fun t x => f t x / ε) τ ξ T (φ ε))
+    (hb : ∀ ε > 0, RespectsBounds f τ ξ T (φ ε)) (hT₀ : T₀ ∈ Ioo τ T) :
+    Tendsto (fun ε => hausdorffDist (graphOn τ T₀ (φ ε)) (completedGraph f τ ξ T₀))
+      (𝓝[>] 0) (𝓝 0)
+```
+
+## Status
+
+| Result | Paper | Lean |
+| --- | --- | --- |
+| 1. Uniqueness, and the solution is non-decreasing | proved | proved |
+| 1. (Z) is sharp | proved | not yet |
+| 1. Existence (Peano) | classical | not yet |
+| 2. Pointwise and Hausdorff limit | proved | proved |
+
+The Lean proofs use only Lean's three standard axioms; CI checks this on every push.
 
 ## Layout
 
 | Folder | Contents |
 | --- | --- |
-| `maths/` | statements and proofs, in Markdown |
-| `lean/` | the Lean 4 proofs, on Mathlib |
-| `figures/` | one Python script per figure, and its output |
-| `literature/references.bib` | every cited work, with a DOI or other link |
+| [`maths/`](maths/) | statements and proofs, in Markdown |
+| [`lean/`](lean/) | the Lean 4 proofs, on Mathlib |
+| [`figures/`](figures/) | one Python script per figure, and its output |
+| [`literature/references.bib`](literature/references.bib) | every cited work, with a DOI or other link |
 
 ## Build
 
-Needs [elan](https://lean-lang.org/install/) and [uv](https://docs.astral.sh/uv/).
-Both read the pinned versions in the repository (`lean/lean-toolchain`, `lean/lake-manifest.json`, `uv.lock`).
+Needs [elan](https://lean-lang.org/install/) and [uv](https://docs.astral.sh/uv/). Versions are pinned (`lean/lean-toolchain`, `lean/lake-manifest.json`, `uv.lock`).
 
 ```sh
-scripts/check.sh   # every check: Lean build, lint, figures, citations
+cd lean && lake exe cache get && lake build   # the Lean proofs
+uv run figures/singular_limit.py               # a figure
+scripts/check.sh                               # every check that CI runs
 ```
 
-To build the Lean files alone: `cd lean && lake exe cache get && lake build`.
+Figures are typeset in EB Garamond when TeX Live is installed, and fall back to matplotlib's fonts otherwise.
 
 ## Licence
 
-Code and Lean proofs: MIT (`LICENSE`). The text and figures remain the author's.
+Code and Lean proofs: MIT ([`LICENSE`](LICENSE)). The text and figures remain the author's.
