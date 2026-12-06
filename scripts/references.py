@@ -123,7 +123,7 @@ def entry(key: str, e: dict[str, str], label: str) -> str:
     else:
         where = detex(e.get("journal") or e.get("note") or "")
     parts = [f"{who} ({e.get('year', '')}). {title}.", where + "." if where else "", link(e)]
-    return f'- <a name="{key}"></a>**[{label}]** ' + " ".join(p for p in parts if p)
+    return f'- <a id="{key}" name="{key}"></a>**[{label}]** ' + " ".join(p for p in parts if p)
 
 
 def render(path: Path, entries, labs) -> tuple[str, list[str]]:
