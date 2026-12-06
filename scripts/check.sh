@@ -19,7 +19,7 @@ uv run --locked ruff format --check .
 uv run --locked ty check
 
 echo "== figures build (into a temporary folder; the committed figures are not touched)"
-out=$(mktemp -d)
+out=$(mktemp -d "${TMPDIR:-/tmp}/figures.XXXXXX")
 for f in figures/*.py; do [ -e "$f" ] && FIGURES_OUT="$out" uv run --locked python "$f"; done
 rm -rf "$out"
 

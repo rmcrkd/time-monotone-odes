@@ -21,6 +21,8 @@ Assume (P): $f(\tau, \cdot) > 0$ just below $\xi$; and (Z): $\zeta(x) = \operato
 
 **Then any two solutions agree wherever both are defined, and the solution is non-decreasing.**
 
+![One field: where (Z) holds the solution waits on the barrier; where it fails, a second solution leaves the bounds](figures/uniqueness.svg)
+
 The field may vanish along the solution. The hypotheses read only where $f$ vanishes, and (Z) is the sharpest such condition on $\zeta$. [Proof and examples.](maths/uniqueness.md)
 
 ```lean
