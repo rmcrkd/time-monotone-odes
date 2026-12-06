@@ -8,7 +8,7 @@ Notation and hypotheses are in [setting.md](setting.md).
 
 *Status:* proved in Lean, as `TimeMonotoneODEs.uniqueness` and `TimeMonotoneODEs.monotoneOn_solution`.
 
-A solution exists by Peano's theorem, and so a unique maximal solution exists [@hartman_2002]. Under (B) it stays below the barrier, so it is global.
+A solution exists by Peano's theorem, and so a unique maximal solution exists ([Hartman 2002](#hartman2002ordinary)). Under (B) it stays below the barrier, so it is global.
 
 The field can vanish along the solution: at every time when the solution stands still, $f = 0$ there. Classical criteria (Lipschitz, Osgood, Kamke) control $f$ near the solution in $x$. Here $f$ has no regularity in $x$. The hypotheses read only the zero set of $f$.
 
@@ -59,8 +59,20 @@ This contradicts (Z).
 
 ## Prior work
 
-- For separable fields $f(t, x) = F(x) + G(t)$: uniqueness when $G$ is strictly increasing [@caballero_2013], and among solutions with no "spontaneous generation" [@cpgub_2017]. For continuous fields, such solutions are exactly those within the bounds. Step 2 is their comparison argument, extended to fields that need not be separable.
-- For fields strictly increasing in time [@mccrickerd_2021]. There $\zeta$ is continuous, so (Z) holds at every level.
-- Wend's time-change proof [@wend_1969] also gives Step 2, if its use of absolute continuity is replaced by Lebesgue's inequality for monotone functions.
-- For autonomous fields, the classical criterion asks how fast $f$ vanishes: $\int dx / f$ must diverge into the zero set [@fjordholm_2018]. (Z) asks only where $f$ vanishes.
-- Separable fields of this kind are the time-change equations of continuous-state branching processes with immigration [@caballero_2013] and rate-independent systems under a non-decreasing loading [@mielke_2012].
+- For separable fields $f(t, x) = F(x) + G(t)$: uniqueness when $G$ is strictly increasing ([Caballero et al. 2013](#caballero2013lamperti)), and among solutions with no "spontaneous generation" ([Caballero et al. 2017](#caballero2017affine)). For continuous fields, such solutions are exactly those within the bounds. Step 2 is their comparison argument, extended to fields that need not be separable.
+- For fields strictly increasing in time ([McCrickerd 2021](#mccrickerd2021spatially)). There $\zeta$ is continuous, so (Z) holds at every level.
+- Wend's time-change proof ([Wend 1969](#wend1969existence)) also gives Step 2, if its use of absolute continuity is replaced by Lebesgue's inequality for monotone functions.
+- For autonomous fields, the classical criterion asks how fast $f$ vanishes: $\int dx / f$ must diverge into the zero set ([Fjordholm 2018](#fjordholm2018sharp)). (Z) asks only where $f$ vanishes.
+- Separable fields of this kind are the time-change equations of continuous-state branching processes with immigration ([Caballero et al. 2013](#caballero2013lamperti)) and rate-independent systems under a non-decreasing loading ([Mielke et al. 2012](#mielke2012bv)).
+
+## References
+
+<!-- references: written by scripts/references.py; do not edit -->
+
+- <a name="caballero2013lamperti"></a>**[Caballero et al. 2013]** M. Emilia Caballero, José Luis Pérez Garmendia and Gerónimo Uribe Bravo (2013). A Lamperti-type representation of continuous-state branching processes with immigration. *The Annals of Probability* 41, 1585–1627. [doi:10.1214/12-aop766](https://doi.org/10.1214/12-aop766)
+- <a name="caballero2017affine"></a>**[Caballero et al. 2017]** M. Emilia Caballero, José Luis Pérez Garmendia and Gerónimo Uribe Bravo (2017). Affine processes on $\mathbb{R}_+^m \times \mathbb{R}^n$ and multiparameter time changes. *Annales de l'Institut Henri Poincaré, Probabilités et Statistiques* 53, 1280–1304. [doi:10.1214/16-AIHP755](https://doi.org/10.1214/16-AIHP755)
+- <a name="fjordholm2018sharp"></a>**[Fjordholm 2018]** Ulrik Skre Fjordholm (2018). Sharp uniqueness conditions for one-dimensional, autonomous ordinary differential equations. *Comptes Rendus Mathématique* 356, 916–921. [doi:10.1016/j.crma.2018.07.008](https://doi.org/10.1016/j.crma.2018.07.008)
+- <a name="hartman2002ordinary"></a>**[Hartman 2002]** Philip Hartman (2002). *Ordinary Differential Equations*, second edition. SIAM. [doi:10.1137/1.9780898719222](https://doi.org/10.1137/1.9780898719222)
+- <a name="mccrickerd2021spatially"></a>**[McCrickerd 2021]** Ryan McCrickerd (2021). On spatially irregular ordinary differential equations and a pathwise volatility modelling framework. PhD thesis, Imperial College London. [doi:10.25560/92202](https://doi.org/10.25560/92202)
+- <a name="mielke2012bv"></a>**[Mielke et al. 2012]** Alexander Mielke, Riccarda Rossi and Giuseppe Savaré (2012). BV solutions and viscosity approximations of rate-independent systems. *ESAIM: Control, Optimisation and Calculus of Variations* 18, 36–80. [doi:10.1051/cocv/2010054](https://doi.org/10.1051/cocv/2010054)
+- <a name="wend1969existence"></a>**[Wend 1969]** D. V. V. Wend (1969). Existence and uniqueness of solutions of ordinary differential equations. *Proceedings of the American Mathematical Society* 23, 27–33. [doi:10.1090/S0002-9939-1969-0245879-4](https://doi.org/10.1090/S0002-9939-1969-0245879-4)

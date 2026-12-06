@@ -23,10 +23,7 @@ out=$(mktemp -d)
 for f in figures/*.py; do [ -e "$f" ] && FIGURES_OUT="$out" uv run --locked python "$f"; done
 rm -rf "$out"
 
-echo "== every citation is in the registry"
-keys=$(grep -o '^@[a-z]*{[^,]*' literature/references.bib | sed 's/.*{//' | sort -u)
-cited=$(grep -rhoE '@[a-z][a-z0-9_.:-]*[a-z0-9]' --include='*.md' maths 2>/dev/null | sed 's/^@//' | sort -u || true)
-missing=$(comm -13 <(echo "$keys") <(echo "$cited") | grep . || true)
-[ -z "$missing" ] || fail "cited but not in literature/references.bib: $missing"
+echo "== citations: every key is in the registry, and the reference lists are up to date"
+uv run --locked python scripts/references.py --check || fail "citations (run: uv run python scripts/references.py)"
 
 echo "check: all passed"
