@@ -8,7 +8,7 @@ f(t, x) <= 0 exactly when t <= g(x), so the zero path is zeta = g and the shaded
 import matplotlib.pyplot as plt
 import numpy as np
 
-from time_monotone_odes import style
+import style
 
 T_END, X_MAX = 4.0, 4.6
 EPSILONS = [(1.0, "1"), (1 / 3, "1/3"), (1 / 10, "1/10"), (1 / 30, "1/30"), (1 / 100, "1/100")]

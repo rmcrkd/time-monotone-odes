@@ -17,7 +17,7 @@ steps from 4 + 1e-12; it may leave at any time until 7. All curves are computed 
 import matplotlib.pyplot as plt
 import numpy as np
 
-from time_monotone_odes import style
+import style
 
 T_END, X_MAX, LAM, DT = 7.8, 5.0, 4.0, 1e-4
 G_KNOTS = ([0, 1, 2, 3, 4, 6, 7, 9], [0, 1, 1, 2, 2, 4, 4, 6])

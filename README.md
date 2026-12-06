@@ -72,7 +72,7 @@ The Lean proofs use only Lean's three standard axioms; CI checks this on every p
 | --- | --- |
 | [`maths/`](maths/) | statements and proofs, in Markdown |
 | [`lean/`](lean/) | the Lean 4 proofs, on Mathlib |
-| [`figures/`](figures/) | one Python script per figure, and its output |
+| [`figures/`](figures/) | one Python script per figure, its output, and the shared style |
 | [`literature/references.bib`](literature/references.bib) | every cited work, with a DOI or other link |
 
 ## Build

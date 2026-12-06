@@ -20,7 +20,7 @@ uv run --locked ty check
 
 echo "== figures build (into a temporary folder; the committed figures are not touched)"
 out=$(mktemp -d "${TMPDIR:-/tmp}/figures.XXXXXX")
-for f in figures/*.py; do [ -e "$f" ] && FIGURES_OUT="$out" uv run --locked python "$f"; done
+for f in figures/*.py; do [ "$f" = figures/style.py ] && continue; FIGURES_OUT="$out" uv run --locked python "$f"; done
 rm -rf "$out"
 
 echo "== citations: every key is in the registry, and the reference lists are up to date"
@@ -28,7 +28,7 @@ uv run --locked python scripts/references.py --check || fail "citations (run: uv
 
 echo "== file lengths: text stays short (Lean files: the longFile linter, 600 lines)"
 over() { local n=$1; shift; for f in "$@"; do [ -f "$f" ] && [ "$(wc -l <"$f")" -gt "$n" ] && echo "$f: $(wc -l <"$f" | tr -d " ") > $n lines"; done; return 0; }
-long=$(over 120 ./*.md; over 150 maths/*.md; over 200 figures/*.py scripts/*.sh scripts/*.py src/*/*.py)
+long=$(over 120 ./*.md; over 150 maths/*.md; over 200 figures/*.py scripts/*.sh scripts/*.py)
 [ -z "$long" ] || fail "too long; cut or split: $long"
 
 echo "check: all passed"

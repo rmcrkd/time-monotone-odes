@@ -1,13 +1,12 @@
 [project]
 name = "time-monotone-odes"
 version = "0.0.0"
-description = "Figures and numerics for time-monotone ODEs"
+description = "Figures for time-monotone ODEs"
 requires-python = ">=3.13"
 dependencies = ["matplotlib", "numpy"]
 
-[build-system]
-requires = ["uv_build>=0.9,<1"]
-build-backend = "uv_build"
+[tool.uv]
+package = false  # not a package: the Python here only draws the figures
 
 [dependency-groups]
 dev = [
@@ -17,6 +16,10 @@ dev = [
 
 [tool.ruff]
 line-length = 100
+src = ["figures"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ty.environment]
+extra-paths = ["figures"]
