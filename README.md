@@ -30,6 +30,12 @@ theorem uniqueness (hf : InClass f τ ξ) (hP : PositiveBelowStart f τ ξ) (hZ 
     (h₁ : IsSolution f τ ξ T₁ φ₁) (h₂ : IsSolution f τ ξ T₂ φ₂) :
     EqOn φ₁ φ₂ (Ico τ (min T₁ T₂))
 
+-- (Z) is sharp: where it fails, a field with the same zero path has two solutions
+theorem sharpness (hf : InClass f τ ξ) {x : ℝ} (hx : zeroPath f x ≠ essLimsup (zeroPath f) x) :
+    ∃ (g : ℝ → ℝ → ℝ) (τ' ξ' : ℝ), ξ' < x ∧ InClass g τ' ξ' ∧ PositiveBelowStart g τ' ξ' ∧
+      zeroPath g = zeroPath f ∧ ∃ (T : ℝ) (φ₁ φ₂ : ℝ → ℝ), IsSolution g τ' ξ' T φ₁ ∧
+        IsSolution g τ' ξ' T φ₂ ∧ ¬ WithinBounds g τ' ξ' T φ₁ ∧ ¬ EqOn φ₁ φ₂ (Ico τ' T)
+
 def ConditionZ (f : ℝ → ℝ → ℝ) (τ ξ : ℝ) : Prop :=
   ∀ x, ξ ≤ x → (τ : EReal) < zeroPath f x → zeroPath f x = essLimsup (zeroPath f) x
 ```
@@ -60,7 +66,7 @@ theorem singularLimit_hausdorff (hf : InClass f τ ξ) (hF : FiniteBarrier f τ 
 | Result | Paper | Lean |
 | --- | --- | --- |
 | 1. Uniqueness, and the solution is non-decreasing | proved | proved |
-| 1. (Z) is sharp | proved | not yet |
+| 1. (Z) is sharp | proved | proved |
 | 1. Existence (Peano) | classical | not yet |
 | 2. Pointwise and Hausdorff limit | proved | proved |
 

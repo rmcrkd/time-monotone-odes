@@ -22,7 +22,7 @@ The field can vanish along the solution: at every time when the solution stands 
 - Without (P): for $f(t, x) = \sqrt{x \vee 0}$ from $(0, 0)$, the classical $x' = \sqrt{x}$, the solutions $0$ and $t^2/4$ both exist.
 - Without (N): $f(t, x) = 1 + \sqrt{|x - t|}$ is positive everywhere. With $y = x - t$ the equation becomes $y' = \sqrt{|y|}$, which has many solutions.
 
-(Z) is sharp as a condition on $\zeta$. If (Z) fails at a level $x$, then some field with the same zero path has more than one solution from a start at or below $x$. *Status:* proved on paper; not yet in Lean here.
+(Z) is sharp as a condition on $\zeta$. If (Z) fails at a level $x$, then some field in the class with the same zero path has two different solutions from a start below $x$ at which (P) holds. One of them leaves the bounds. *Status:* proved in Lean, as `TimeMonotoneODEs.sharpness`.
 
 (Z) is not necessary for a given field. For example, $f(t, x) = |x - 1|$ fails (Z), but it is Lipschitz, so its solutions are unique. (Z) is the weakest condition that reads $\zeta$ alone.
 

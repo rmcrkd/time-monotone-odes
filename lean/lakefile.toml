@@ -8,6 +8,9 @@ relaxedAutoImplicit = false
 weak.linter.mathlibStandardSet = true
 # The header linter demands a Mathlib-style copyright block; this project does not use one.
 weak.linter.style.header = false
+# Keep files short: a warning, so an error under --wfail, above 600 lines.
+weak.linter.style.longFile = 600
+weak.linter.style.longFileDefValue = 600
 maxSynthPendingDepth = 3
 
 [[require]]
