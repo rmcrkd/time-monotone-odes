@@ -6,8 +6,6 @@ $$x' = f(t, x), \qquad x(\tau) = \xi,$$
 
 for a continuous field $f$ that is non-decreasing in time and has no regularity in $x$. Both are proved in Lean 4 with Mathlib, and explained in [maths/](maths/) with proofs on paper and figures.
 
-![Solutions of εx′ = f(t,x) from one start press against the barrier as ε falls](figures/singular_limit.svg)
-
 ## The objects
 
 - The **zero path** $\zeta(x) := \sup\{t : f(t, x) \le 0\}$ is the last time at which the level $x$ is not positive. The zero set $\{f \le 0\}$ is the region below its graph (shaded above).
@@ -45,6 +43,8 @@ def ConditionZ (f : ℝ → ℝ → ℝ) (τ ξ : ℝ) : Prop :=
 Assume the barrier is finite. Let $\varphi_\varepsilon$ solve $\varepsilon x' = f(t, x)$, $x(\tau) = \xi$, with $\xi \le \varphi_\varepsilon \le \overline{\varphi}$. Under the hypotheses of Result 1, this holds for the unique solution.
 
 **Then, as $\varepsilon \to 0$, $\varphi_\varepsilon(t) \to \overline{\varphi}(t)$ for every $t > \tau$, and the graphs converge in Hausdorff distance to the completed graph of the barrier, its jumps filled in.**
+
+![Solutions of εx′ = f(t,x) from one start press against the barrier as ε falls](figures/singular_limit.svg)
 
 No uniqueness and no differentiability are used. For special fields, the same limit is the quasistatic limit of rate-independent systems and the fast-reversion limit of square-root diffusions. [Proof and connections.](maths/singular-limit.md)
 

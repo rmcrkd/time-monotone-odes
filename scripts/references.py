@@ -108,7 +108,7 @@ def link(e: dict[str, str]) -> str:
     return ""
 
 
-def entry(key: str, e: dict[str, str], label: str) -> str:
+def entry(key: str, e: dict[str, str]) -> str:
     names = [detex(a) for a in authors(e)]
     who = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
     title = detex(e.get("title", ""))
@@ -123,7 +123,7 @@ def entry(key: str, e: dict[str, str], label: str) -> str:
     else:
         where = detex(e.get("journal") or e.get("note") or "")
     parts = [f"{who} ({e.get('year', '')}). {title}.", where + "." if where else "", link(e)]
-    return f'- <a id="{key}" name="{key}"></a>**[{label}]** ' + " ".join(p for p in parts if p)
+    return f'- <a id="{key}" name="{key}"></a>' + " ".join(p for p in parts if p)
 
 
 def render(path: Path, entries, labs) -> tuple[str, list[str]]:
@@ -142,7 +142,7 @@ def render(path: Path, entries, labs) -> tuple[str, list[str]]:
     if not cited:
         return body + "\n", errors
     cited.sort(key=lambda k: labs[k])
-    refs = "\n".join(entry(k, entries[k], labs[k]) for k in cited)
+    refs = "\n".join(entry(k, entries[k]) for k in cited)
     return f"{body}\n\n## References\n\n{START}\n\n{refs}\n", errors
 
 
