@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+type: software
+title: "Time-monotone ODEs: forward uniqueness and the singular limit, with Lean proofs"
+authors:
+  - family-names: McCrickerd
+    given-names: Ryan
+    orcid: "https://orcid.org/0009-0006-8496-7594"
+repository-code: "https://github.com/rmcrkd/time-monotone-odes"
+license: MIT
+keywords:
+  - ordinary differential equations
+  - forward uniqueness
+  - singular perturbation
+  - Lean 4
+  - Mathlib
