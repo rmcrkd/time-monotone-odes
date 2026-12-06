@@ -16,13 +16,14 @@ steps from 4 + 1e-12; it may leave at any time until 7. All curves are computed 
 
 import matplotlib.pyplot as plt
 import numpy as np
+from matplotlib.patches import ConnectionPatch
 
 import style
 
-T_END, X_MAX, LAM, DT = 7.8, 5.0, 4.0, 1e-4
+T_END, X_MAX, LAM, DT = 7.8, 4.65, 4.0, 1e-4
 G_KNOTS = ([0, 1, 2, 3, 4, 6, 7, 9], [0, 1, 1, 2, 2, 4, 4, 6])
 ZOOM = ((2.7, 4.5), (1.995, 2.105))
-LEVELS = [(1, "step"), (2, "oscillation"), (3, "spike"), (4, "cusp")]
+LEVELS = [(1, "step"), (2, "oscillation"), (3, "spike")]
 
 
 def G(t):
@@ -79,56 +80,52 @@ def main():
     keep[jump] = keep[jump + 1] = True
     lv, zk, tk = levels[keep], zeta[keep], slice(None, None, 10)
 
-    fig, ax = plt.subplots(figsize=(5.4, 4.4))
-    zoom = ax.inset_axes((0.6, 0.07, 0.37, 0.3), xlim=ZOOM[0], ylim=ZOOM[1])
+    fig, ax = plt.subplots(figsize=(5.2, 4.2))
+    zoom = ax.inset_axes((0.62, 0.06, 0.35, 0.34), xlim=ZOOM[0], ylim=ZOOM[1])
     eg, ink, jade = style.EGGPLANT, style.INK, style.JADE
-    for axes, lw in ((ax, 1.0), (zoom, 0.8)):
+    for axes, w in ((ax, 1.0), (zoom, 0.8)):
         axes.fill_betweenx(lv, -1, zk, color=style.tint(eg, 0.84), lw=0, zorder=0)
-        axes.plot(zk, lv, color=eg, lw=0.6 * lw, zorder=1)
-        axes.plot(
-            ts[tk],
-            barrier[tk],
-            color=ink,
-            lw=0.9 * lw,
-            ls=(0, (4, 2)),
-            zorder=4,
-            label=r"barrier $\overline{\varphi}$",
-        )
-        axes.plot(
-            ts[tk], phi[tk], color=jade, lw=1.4 * lw, zorder=3, label="solution within the bounds"
-        )
-    ax.plot(needle, (4, 4), color=eg, lw=3, solid_capstyle="butt", zorder=1)
-    ax.plot(
-        ts[a:][tk],
-        psi[a:][tk],
-        color=jade,
-        lw=1.4,
-        ls=(0, (1, 1.2)),
-        zorder=3,
-        label="second solution: leaves the bounds",
-    )
+        axes.plot(zk, lv, color=eg, lw=0.6 * w, zorder=1)
+        axes.plot(ts[tk], barrier[tk], color=ink, lw=0.9 * w, ls=(0, (4, 2)), zorder=4)
+        axes.plot(ts[tk], phi[tk], color=jade, lw=1.4 * w, zorder=3)
+    ax.plot(needle, (4, 4), color=eg, lw=2.4, solid_capstyle="butt", zorder=1)
+    ax.plot(ts[a:][tk], psi[a:][tk], color=jade, lw=1.4, ls=(0, (1, 1.2)), zorder=3)
     ax.plot(0, 0, "o", color=ink, ms=3, zorder=5, clip_on=False)
+
+    # The zoom: a frame round the comb, joined to the inset by two short lines in f > 0.
+    (t0, t1), (x0, x1) = ZOOM
+    ax.add_patch(plt.Rectangle((t0, x0), t1 - t0, x1 - x0, fill=False, ec=ink, lw=0.5))
+    for x, corner in ((x1, (0, 1)), (x0, (0, 0))):
+        ax.add_artist(
+            ConnectionPatch((t1, x), corner, "data", zoom.transAxes, axesA=ax, color=ink, lw=0.5)
+        )
     zoom.set(xticks=[3, 4], yticks=[2, 2.1])
     zoom.tick_params(labelsize=7, pad=2)
-    ax.indicate_inset_zoom(zoom, edgecolor=ink, lw=0.5, alpha=1)
 
     ax.set(xlim=(0, T_END), ylim=(0, X_MAX), xlabel=r"time $t$", ylabel=r"level $x$")
     ax.set_yticks(range(5))
     for x, name in LEVELS:
-        verdict = "fails" if x == 4 else "holds"
-        ax.text(T_END + 0.15, x, f"{name}: (Z) {verdict}", va="center", fontsize=8.5, color=ink)
-    ax.text(0.25, 4.5, r"$f(t,x) \leq 0$", color=eg, fontsize=11)
-    ax.text(2.4, 0.45, r"$f(t,x) > 0$", color=ink, fontsize=11)
-    ax.annotate(r"$(\tau,\xi)$", xy=(0, 0), xytext=(0.45, 0.04), color=ink, fontsize=9)
-    ax.annotate(
+        ax.text(T_END + 0.15, x, f"{name}: (Z) holds", va="center", fontsize=8.5)
+    ax.text(T_END + 0.15, 4, "cusp: (Z) fails", va="center", fontsize=8.5)
+    ax.text(
+        T_END + 0.15,
+        3.8,
         r"$\zeta(4) > \mathrm{ess\,lim\,sup}_{y \to 4}\, \zeta(y)$",
-        xy=(6.15, 4),
-        xytext=(2.6, 4.15),
-        color=eg,
-        fontsize=9,
-        arrowprops={"arrowstyle": "-", "color": eg, "lw": 0.6},
+        va="center",
+        fontsize=8.5,
     )
-    ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.83))
+    ax.text(0.25, 4.1, r"$f(t,x) \leq 0$", color=eg, fontsize=11)
+    ax.text(2.4, 0.45, r"$f(t,x) > 0$", fontsize=11)
+    ax.text(1.15, 1.62, r"barrier $\overline{\varphi}$", fontsize=9)
+    ax.text(2.95, 1.2, "solution", color=jade, fontsize=9)
+    ax.text(5.76, 4.3, "second\nsolution", color=jade, fontsize=8, linespacing=1.0)
+    ax.annotate(
+        r"$(\tau,\xi)$",
+        xy=(0.03, 0.01),
+        xytext=(0.75, 0.08),
+        fontsize=9,
+        arrowprops={"arrowstyle": "-", "color": ink, "lw": 0.5, "shrinkB": 0, "relpos": (0, 0.5)},
+    )
     style.save(fig, __file__)
 
 
