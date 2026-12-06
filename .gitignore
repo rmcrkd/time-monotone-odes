@@ -1,7 +1,7 @@
 # Private: never committed
 CLAUDE.local.md
 .claude/settings.local.json
-literature/local/
+local/
 
 # Build products
 lean/.lake/
