@@ -13,12 +13,15 @@ if [ "${1:-}" != "--no-lean" ]; then
   (cd lean && lake build --wfail)
 fi
 
-echo "== Python lint and format"
+echo "== Python: lint, format, types"
 uv run --locked ruff check .
 uv run --locked ruff format --check .
+uv run --locked ty check
 
-echo "== figures build"
-for f in figures/*.py; do [ -e "$f" ] && uv run --locked python "$f"; done
+echo "== figures build (into a temporary folder; the committed figures are not touched)"
+out=$(mktemp -d)
+for f in figures/*.py; do [ -e "$f" ] && FIGURES_OUT="$out" uv run --locked python "$f"; done
+rm -rf "$out"
 
 echo "== every citation is in the registry"
 keys=$(grep -o '^@[a-z]*{[^,]*' literature/references.bib | sed 's/.*{//' | sort -u)

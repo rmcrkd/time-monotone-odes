@@ -1,15 +1,19 @@
 [project]
 name = "time-monotone-odes"
-version = "0.1.0"
-description = "Figures for the time-monotone ODEs project"
+version = "0.0.0"
+description = "Figures and numerics for time-monotone ODEs"
 requires-python = ">=3.13"
 dependencies = ["matplotlib", "numpy"]
 
-[dependency-groups]
-dev = ["ruff"]
+[build-system]
+requires = ["uv_build>=0.9,<1"]
+build-backend = "uv_build"
 
-[tool.uv]
-package = false
+[dependency-groups]
+dev = [
+    "ruff",
+    "ty>=1.2.0",
+]
 
 [tool.ruff]
 line-length = 100
