@@ -1,0 +1,18 @@
+[project]
+name = "time-monotone-odes"
+version = "0.1.0"
+description = "Figures for the time-monotone ODEs project"
+requires-python = ">=3.13"
+dependencies = ["matplotlib", "numpy"]
+
+[dependency-groups]
+dev = ["ruff"]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

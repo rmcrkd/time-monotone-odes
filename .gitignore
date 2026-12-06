@@ -1,0 +1,13 @@
+# Private: never committed
+CLAUDE.local.md
+.claude/settings.local.json
+literature/pdf/
+
+# Build products
+lean/.lake/
+.venv/
+__pycache__/
+.ruff_cache/
+
+# macOS
+.DS_Store
