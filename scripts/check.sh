@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Every check the repository must pass. CI runs this script; run it locally before a push.
+# Every check the repository must pass. CI runs the same checks.
+# --no-lean skips the Lean build (CI builds Lean in its own job).
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 fail() { echo "check: $*" >&2; exit 1; }
@@ -7,11 +8,10 @@ fail() { echo "check: $*" >&2; exit 1; }
 echo "== no large files"
 git ls-files -z | xargs -0 -I{} find {} -size +2M -print | grep . && fail "file over 2 MB tracked" || true
 
-echo "== Lean builds, with no sorry"
-if grep -rn --include='*.lean' -w 'sorry' lean/TimeMonotoneODEs lean/TimeMonotoneODEs.lean; then
-  fail "sorry in Lean source"
+if [ "${1:-}" != "--no-lean" ]; then
+  echo "== Lean builds with no warnings (so no sorry)"
+  (cd lean && lake build --wfail)
 fi
-(cd lean && lake build)
 
 echo "== Python lint and format"
 uv run --locked ruff check .

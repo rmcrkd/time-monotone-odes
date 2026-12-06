@@ -1,18 +1,29 @@
 name: check
+
 on:
   push:
-    branches: [main]
   pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
+
 jobs:
-  check:
+  lean:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      # --wfail: any warning fails the build. axiom-audit: every declaration in the
+      # TimeMonotoneODEs namespace uses only Lean's three standard axioms (no sorry).
       - uses: leanprover/lean-action@v1
         with:
           lake-package-directory: lean
-          build: false
-          use-mathlib-cache: true
-      - uses: astral-sh/setup-uv@v6
-      - run: scripts/check.sh
+          build-args: --wfail
+          axiom-audit: true
+
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: scripts/check.sh --no-lean
