@@ -1,4 +1,4 @@
-# Keeps the GitHub Actions and the Python lock file current.
+# Keeps the GitHub Actions, the Python lock file and the dev container images current.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -7,5 +7,9 @@ updates:
       interval: monthly
   - package-ecosystem: uv
     directory: /
+    schedule:
+      interval: monthly
+  - package-ecosystem: docker
+    directory: /.devcontainer
     schedule:
       interval: monthly

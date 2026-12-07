@@ -3,6 +3,7 @@
 [![check](https://img.shields.io/github/actions/workflow/status/rmcrkd/time-monotone-odes/ci.yml?branch=main&label=check)](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/ci.yml)
 [![Mathlib](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Frmcrkd%2Ftime-monotone-odes%2Fmain%2Flean%2Flakefile.toml&query=%24.require%5B0%5D.rev&label=Mathlib&color=4F2683)](lean/lakefile.toml)
 [![licence](https://img.shields.io/github/license/rmcrkd/time-monotone-odes?label=licence&color=00A3AB)](LICENSE)
+[![open in Codespaces](https://img.shields.io/badge/open_in-Codespaces-73787A?logo=github)](https://codespaces.new/rmcrkd/time-monotone-odes)
 
 Two results on the scalar initial value problem
 
@@ -89,7 +90,7 @@ The Lean proofs use only Lean's three standard axioms; CI checks this on every p
 
 ## Build
 
-Needs [elan](https://lean-lang.org/install/) and [uv](https://docs.astral.sh/uv/). Versions are pinned (`lean/lean-toolchain`, `lean/lake-manifest.json`, `uv.lock`).
+Needs [elan](https://lean-lang.org/install/) and [uv](https://docs.astral.sh/uv/). Versions are pinned (`lean/lean-toolchain`, `lean/lake-manifest.json`, `uv.lock`). Or open a [Codespace](https://codespaces.new/rmcrkd/time-monotone-odes): its set-up installs the tools and downloads the compiled Mathlib.
 
 ```sh
 # the Lean proofs
