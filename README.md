@@ -10,6 +10,8 @@ $$x' = f(t, x), \qquad x(\tau) = \xi,$$
 
 for a continuous field $f$ that is non-decreasing in time and has no regularity in $x$. Both are proved in Lean 4 with Mathlib, and explained in [maths/](maths/) with proofs on paper and figures.
 
+To the best of my knowledge, both results are new in this generality; known special cases are cited in [maths/](maths/). Corrections are welcome.
+
 ## The objects
 
 - The **zero path** $\zeta(x) := \sup\lbrace t : f(t, x) \le 0 \rbrace$ is the last time at which the level $x$ is not positive. The zero set $\lbrace f \le 0 \rbrace$ is the region below its graph (shaded in the figures).
