@@ -151,6 +151,20 @@ def set_style() -> None:
         mpl.rcParams.update({"font.family": "serif", "mathtext.fontset": "cm"})
 
 
+# One layout for every figure, so that they show at the same size: the axes, then a right
+# margin for labels or a legend. Sizes in inches.
+FIGSIZE = (5.8, 3.8)
+AXES = (0.45, 0.42, 4.0, 3.3)  # left, bottom, width, height
+
+
+def figure() -> tuple[plt.Figure, plt.Axes]:
+    """A figure and axes in the shared layout, saved at exactly FIGSIZE (not trimmed)."""
+    plt.rcParams["savefig.bbox"] = "standard"
+    fig = plt.figure(figsize=FIGSIZE)
+    (w, h), (left, bottom, aw, ah) = FIGSIZE, AXES
+    return fig, fig.add_axes((left / w, bottom / h, aw / w, ah / h))
+
+
 def save(fig: plt.Figure, script: str) -> Path:
     """Write <name>.pdf and <name>.svg, where <name> is the stem of the figure script."""
     out_dir = Path(os.environ.get("FIGURES_OUT", Path(script).parent))

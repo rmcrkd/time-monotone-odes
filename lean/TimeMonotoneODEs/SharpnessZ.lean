@@ -15,8 +15,8 @@ The construction. Take times `σ < τ' < T < ζ x`, with `σ` above the essentia
 the levels `y` with `ζ y ≥ σ` form a null set; with the levels away from `x` they form a closed set
 `B`. The profile `h` (`profile`, in `Profile.lean`) is continuous and vanishes exactly on `B`, and
 `1 / h` is integrable near `x`. The field (`zeroPathField`) is the distance to the hypograph of
-`ζ`, capped at `1`, or the profile switched on after time `σ`, whichever is larger. Its zero set is
-the hypograph, so its zero path is `ζ`.
+`ζ`, capped at `1`, or the profile switched on after time `σ`, whichever is larger. It is not
+positive exactly on the hypograph, so its zero path is `ζ`.
 
 Mathlib has no Peano theorem, so the two solutions are limits of solutions of Lipschitz
 approximations (`Approximation.lean`), with the profile replaced by its partial sums:
@@ -115,7 +115,7 @@ theorem le_zeroPathField (hh : ∀ y, 0 ≤ h y) {τ' t : ℝ} (ht : τ' ≤ t) 
   le_max_of_le_right (mul_le_mul_of_nonneg_right
     (min_le_min le_rfl (max_le_max le_rfl (by linarith))) (hh y))
 
-/-- If the profile vanishes wherever `ζ ≥ σ`, the zero set of the field is the hypograph. -/
+/-- If the profile vanishes wherever `ζ ≥ σ`, the field is not positive exactly on the hypograph. -/
 theorem zeroPathField_nonpos_iff (hζ : UpperSemicontinuous ζ) (hne : (hypograph ζ).Nonempty)
     (hvan : ∀ y, h y ≠ 0 → ζ y < σ) {t y : ℝ} :
     zeroPathField ζ σ h t y ≤ 0 ↔ (t : EReal) ≤ ζ y := by

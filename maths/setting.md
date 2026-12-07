@@ -22,7 +22,7 @@ The *zero path* is the last time at which the level $x$ is not positive:
 
 $$\zeta(x) := \sup\lbrace t : f(t, x) \le 0 \rbrace \in [-\infty, \infty].$$
 
-Under (N) and continuity, $f(t, x) > 0$ exactly when $t > \zeta(x)$. So the zero set $\lbrace f \le 0 \rbrace$ is the region on or below the graph of $\zeta$, drawn with $t$ against $x$.
+Under (N) and continuity, $f(t, x) > 0$ exactly when $t > \zeta(x)$. So $\lbrace f \le 0 \rbrace$ is the *hypograph* of $\zeta$, the set where $t \le \zeta(x)$.
 
 The *barrier* is the first level at or above the start at which the field is not positive:
 

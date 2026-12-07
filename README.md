@@ -17,7 +17,7 @@ To the best of my knowledge, both results are new in this generality; known spec
 
 ## The objects
 
-- The **zero path** $\zeta(x) := \sup\lbrace t : f(t, x) \le 0 \rbrace$ is the last time at which the level $x$ is not positive. The zero set $\lbrace f \le 0 \rbrace$ is the region below its graph (shaded in the figures).
+- The **zero path** $\zeta(x) := \sup\lbrace t : f(t, x) \le 0 \rbrace$ is the last time at which the level $x$ is not positive. The set $\lbrace f \le 0 \rbrace$ is its hypograph, where $t \le \zeta(x)$ (shaded in the figures).
 - The **barrier** $\overline{\varphi}(t) := \inf\lbrace x \ge \xi : f(t, x) \le 0 \rbrace$ is the first level at or above the start where the field is not positive (dashed in the figures).
 
 Full definitions: [maths/setting.md](maths/setting.md).

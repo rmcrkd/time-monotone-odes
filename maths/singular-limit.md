@@ -6,7 +6,7 @@ Speed the field up: for $\varepsilon > 0$, consider
 
 $$\varepsilon x' = f(t, x), \qquad x(\tau) = \xi.$$
 
-The factor $1/\varepsilon$ does not change the zero set or the barrier. As $\varepsilon \to 0$, the solutions press against the barrier $\overline{\varphi}$, which can jump.
+The factor $1/\varepsilon$ does not change where $f \le 0$, so the zero path and the barrier do not change. As $\varepsilon \to 0$, the solutions press against the barrier $\overline{\varphi}$, which can jump.
 
 ## Statement
 

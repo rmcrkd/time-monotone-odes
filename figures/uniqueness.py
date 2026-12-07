@@ -80,7 +80,7 @@ def main():
     keep[jump] = keep[jump + 1] = True
     lv, zk, tk = levels[keep], zeta[keep], slice(None, None, 10)
 
-    fig, ax = plt.subplots(figsize=(5.2, 4.2))
+    fig, ax = style.figure()
     zoom = ax.inset_axes((0.62, 0.06, 0.35, 0.34), xlim=ZOOM[0], ylim=ZOOM[1])
     eg, ink, jade = style.EGGPLANT, style.INK, style.JADE
     for axes, w in ((ax, 1.0), (zoom, 0.8)):

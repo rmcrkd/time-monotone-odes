@@ -8,7 +8,6 @@ barrier is the first passage of zeta: phibar(t) = inf{x >= 0 : zeta(x) >= t}.
 
 import os
 
-import matplotlib.pyplot as plt
 import numpy as np
 
 import style
@@ -44,7 +43,7 @@ def barrier(ts):
 
 def main():
     style.set_style()
-    fig, ax = plt.subplots(figsize=(5.2, 4.2))  # as the uniqueness figure
+    fig, ax = style.figure()
 
     keep = slice(None, None, 4)
     ax.fill_betweenx(LEVELS[keep], -1, ZETA[keep], color=style.tint(style.EGGPLANT, 0.84), lw=0)
@@ -95,7 +94,7 @@ def main():
         fontsize=9,
         arrowprops={"arrowstyle": "->", "color": ink, "lw": 0.6},
     )
-    ax.legend(loc="lower right")
+    ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1.0), borderaxespad=0.0)
 
     style.save(fig, __file__)
 
