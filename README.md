@@ -1,5 +1,9 @@
 # Time-monotone ODEs
 
+[![check](https://img.shields.io/github/actions/workflow/status/rmcrkd/time-monotone-odes/ci.yml?branch=main&label=check)](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/ci.yml)
+[![Mathlib](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Frmcrkd%2Ftime-monotone-odes%2Fmain%2Flean%2Flakefile.toml&query=%24.require%5B0%5D.rev&label=Mathlib&color=4F2683)](lean/lakefile.toml)
+[![licence](https://img.shields.io/github/license/rmcrkd/time-monotone-odes?label=licence&color=00A3AB)](LICENSE)
+
 Two results on the scalar initial value problem
 
 $$x' = f(t, x), \qquad x(\tau) = \xi,$$
@@ -67,7 +71,7 @@ theorem singularLimit_hausdorff (hf : InClass f τ ξ) (hF : FiniteBarrier f τ 
 | --- | --- | --- |
 | 1. Uniqueness, and the solution is non-decreasing | proved | proved |
 | 1. (Z) is sharp | proved | proved |
-| 1. Existence (Peano) | classical | not yet |
+| 1. Existence (Peano) | classical | waits for Peano's theorem in Mathlib ([PR #42148](https://github.com/leanprover-community/mathlib4/pull/42148)) |
 | 2. Pointwise and Hausdorff limit | proved | proved |
 
 The Lean proofs use only Lean's three standard axioms; CI checks this on every push.
