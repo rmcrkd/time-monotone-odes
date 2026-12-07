@@ -19,6 +19,10 @@ The *completed graph* of $\overline{\varphi}$ over $[\tau, T]$ is its graph with
 
 *Status:* proved in Lean, as `TimeMonotoneODEs.singularLimit_pointwise` and `TimeMonotoneODEs.singularLimit_hausdorff`.
 
+<p align="center"><img alt="Solutions of εx′ = f(t,x) press against the barrier as ε falls" src="../figures/singular_limit.svg"></p>
+
+One field, $f(t,x) = t - \zeta(x)$, with a Brownian zero path $\zeta$. As $\varepsilon$ falls, the solutions press against the barrier, and on each of its jumps they climb the vertical segment of the completed graph.
+
 A solution within the bounds exists for each $\varepsilon$. It is global under (B). Under (P) and (Z), every solution stays within the bounds (Result 1), so the theorem applies to the unique solution. Uniqueness is not used.
 
 The convergence is from below, and there is no rate. This is a one-sided Tikhonov theorem without differentiability. Tikhonov asks that the root of $f(t, \cdot) = 0$ be an isolated, stable rest point ([Tikhonov 1952](#tikhonov1952systems)). Here the first root $\overline{\varphi}(t)$ attracts from below only, and nothing is differentiable.

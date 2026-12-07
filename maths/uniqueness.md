@@ -8,7 +8,7 @@ Notation and hypotheses are in [setting.md](setting.md).
 
 *Status:* proved in Lean, as `TimeMonotoneODEs.uniqueness` and `TimeMonotoneODEs.monotoneOn_solution`.
 
-![One field with four marked levels](../figures/uniqueness.svg)
+<p align="center"><img alt="One field with four marked levels" src="../figures/uniqueness.svg"></p>
 
 One field, with four marked levels. At a step, at an oscillation and at a spike of $\zeta$, (Z) holds: the solution waits on the barrier or passes, and it is unique. At the cusp, $\zeta(4)$ exceeds its essential upper limit, so (Z) fails, and a second solution leaves the bounds.
 

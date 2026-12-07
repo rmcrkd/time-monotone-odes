@@ -1,9 +1,11 @@
 # Time-monotone ODEs
 
-[![check](https://img.shields.io/github/actions/workflow/status/rmcrkd/time-monotone-odes/ci.yml?branch=main&label=check)](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/ci.yml)
-[![Mathlib](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Frmcrkd%2Ftime-monotone-odes%2Fmain%2Flean%2Flakefile.toml&query=%24.require%5B0%5D.rev&label=Mathlib&color=4F2683)](lean/lakefile.toml)
-[![licence](https://img.shields.io/github/license/rmcrkd/time-monotone-odes?label=licence&color=00A3AB)](LICENSE)
-[![open in Codespaces](https://img.shields.io/badge/open_in-Codespaces-73787A?logo=github)](https://codespaces.new/rmcrkd/time-monotone-odes)
+<p align="center">
+  <a href="https://github.com/rmcrkd/time-monotone-odes/actions/workflows/ci.yml"><img alt="check" src="https://img.shields.io/github/actions/workflow/status/rmcrkd/time-monotone-odes/ci.yml?branch=main&label=check"></a>
+  <a href="lean/lakefile.toml"><img alt="Mathlib" src="https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Frmcrkd%2Ftime-monotone-odes%2Fmain%2Flean%2Flakefile.toml&query=%24.require%5B0%5D.rev&label=Mathlib&color=4F2683"></a>
+  <a href="LICENSE"><img alt="licence" src="https://img.shields.io/github/license/rmcrkd/time-monotone-odes?label=licence&color=00A3AB"></a>
+  <a href="https://codespaces.new/rmcrkd/time-monotone-odes"><img alt="open in Codespaces" src="https://img.shields.io/badge/open_in-Codespaces-73787A?logo=github"></a>
+</p>
 
 Two results on the scalar initial value problem
 
@@ -26,7 +28,7 @@ Assume (P): $f(\tau, \cdot) > 0$ just below $\xi$; and (Z): $\zeta(x) = \mathrm{
 
 **Then any two solutions agree wherever both are defined, and the solution is non-decreasing.**
 
-![One field: where (Z) holds the solution waits on the barrier; where it fails, a second solution leaves the bounds](figures/uniqueness.svg)
+<p align="center"><img alt="One field: where (Z) holds the solution waits on the barrier; where it fails, a second solution leaves the bounds" src="figures/uniqueness.svg"></p>
 
 The field may vanish along the solution. The hypotheses read only where $f$ vanishes, and (Z) is the sharpest such condition on $\zeta$. [Proof and examples.](maths/uniqueness.md)
 
@@ -51,7 +53,7 @@ Assume the barrier is finite. Let $\varphi_\varepsilon$ solve $\varepsilon x' = 
 
 **Then, as $\varepsilon \to 0$, $\varphi_\varepsilon(t) \to \overline{\varphi}(t)$ for every $t > \tau$, and the graphs converge in Hausdorff distance to the completed graph of the barrier, its jumps filled in.**
 
-![Solutions of εx′ = f(t,x) from one start press against the barrier as ε falls](figures/singular_limit.svg)
+<p align="center"><img alt="Solutions of εx′ = f(t,x) from one start press against the barrier as ε falls" src="figures/singular_limit.svg"></p>
 
 No uniqueness and no differentiability are used. For special fields, the same limit is the quasistatic limit of rate-independent systems and the fast-reversion limit of square-root diffusions. [Proof and connections.](maths/singular-limit.md)
 
