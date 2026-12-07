@@ -1,4 +1,4 @@
-"""Citations in Markdown, from literature/references.bib.
+"""Citations in Markdown, from literature/references.bib, which holds only the cited works.
 
 A citation is a link to the entry's anchor: [Caballero et al. 2013](#caballero2013lamperti).
 For each file in maths/, this script checks that every cited key is in the bibliography and
@@ -152,6 +152,8 @@ def main() -> int:
     labs = labels(entries)
     bad = [k for k, e in entries.items() if not link(e)]
     errors = [f"references.bib: {k} has no DOI, arXiv id or URL" for k in bad]
+    cited = {m.group(2) for p in FILES for m in CITE.finditer(p.read_text())}
+    errors += [f"references.bib: {k} is not cited; remove it" for k in entries if k not in cited]
     for path in FILES:
         new, errs = render(path, entries, labs)
         errors += errs
