@@ -2,7 +2,7 @@
   "name": "time-monotone-odes",
   "remoteUser": "vscode",
   "build": { "dockerfile": "Dockerfile" },
-  "onCreateCommand": "cd lean && lake exe cache get && cd .. && uv sync --locked",
+  "onCreateCommand": "cd lean && lake exe cache get && rm -rf ~/.cache/mathlib && cd .. && uv sync --locked",
   "hostRequirements": { "cpus": 4, "memory": "8gb" },
   "customizations": {
     "vscode": { "extensions": ["leanprover.lean4", "charliermarsh.ruff", "astral-sh.ty"] }
