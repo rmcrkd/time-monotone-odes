@@ -2,9 +2,11 @@
 # Mathlib release builds, an issue when it does not.
 name: Update Mathlib
 
+# The schedule is off until upstream passes lake_package_directory to lean-action:
+# https://github.com/leanprover-community/mathlib-update-action/issues/12
 on:
-  schedule:
-    - cron: "0 8 * * 1"
+  # schedule:
+  #   - cron: "0 8 * * 1"
   workflow_dispatch:
 
 jobs:
