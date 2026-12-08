@@ -124,7 +124,7 @@ def entry(key: str, e: dict[str, str]) -> str:
         where = detex(e.get("journal") or e.get("note") or "")
     end = "" if title.endswith(("?", "!")) else "."
     parts = [f"{who} ({e.get('year', '')}). {title}{end}", where + "." if where else "", link(e)]
-    return f'- <a id="{key}" name="{key}"></a>' + " ".join(p for p in parts if p)
+    return f'<a id="{key}" name="{key}"></a>' + " ".join(p for p in parts if p)
 
 
 def render(path: Path, entries, labs) -> tuple[str, list[str]]:
@@ -143,7 +143,7 @@ def render(path: Path, entries, labs) -> tuple[str, list[str]]:
     if not cited:
         return body + "\n", errors
     cited.sort(key=lambda k: labs[k])
-    refs = "\n".join(entry(k, entries[k]) for k in cited)
+    refs = "\n\n".join(entry(k, entries[k]) for k in cited)
     return f"{body}\n\n## References\n\n{START}\n\n{refs}\n", errors
 
 

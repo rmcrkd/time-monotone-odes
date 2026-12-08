@@ -6,16 +6,7 @@ Notation and hypotheses are in [setting.md](setting.md).
 
 **Theorem 1.** Let $f$ be in the class, and assume (P) and (Z). Then any two solutions agree wherever both are defined, and every solution is non-decreasing.
 
-*Status:* proved in Lean ([axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)). The definitions are in [setting.md](setting.md).
-
-```lean
-theorem uniqueness (hf : InClass f τ ξ) (hP : PositiveBelowStart f τ ξ) (hZ : ConditionZ f τ ξ)
-    (h₁ : IsSolution f τ ξ T₁ φ₁) (h₂ : IsSolution f τ ξ T₂ φ₂) :
-    EqOn φ₁ φ₂ (Ico τ (min T₁ T₂))
-
-theorem monotoneOn_solution (hf : InClass f τ ξ) (hP : PositiveBelowStart f τ ξ)
-    (hZ : ConditionZ f τ ξ) (hφ : IsSolution f τ ξ T φ) : MonotoneOn φ (Ico τ T)
-```
+*Status:* proved in Lean ([statement](#in-lean); [axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)).
 
 <p align="center"><img alt="One field with four marked levels" src="../figures/uniqueness.svg"></p>
 
@@ -29,14 +20,7 @@ The field can vanish along the solution: at every time when the solution stands 
 
 **Theorem 1′.** If (Z) fails at a level $x$, then some field in the class with the same zero path has two different solutions from a start below $x$ at which (P) holds. One of them leaves the bounds.
 
-*Status:* proved in Lean ([axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)).
-
-```lean
-theorem sharpness (hf : InClass f τ ξ) {x : ℝ} (hx : zeroPath f x ≠ essLimsup (zeroPath f) x) :
-    ∃ (g : ℝ → ℝ → ℝ) (τ' ξ' : ℝ), ξ' < x ∧ InClass g τ' ξ' ∧ PositiveBelowStart g τ' ξ' ∧
-      zeroPath g = zeroPath f ∧ ∃ (T : ℝ) (φ₁ φ₂ : ℝ → ℝ), IsSolution g τ' ξ' T φ₁ ∧
-        IsSolution g τ' ξ' T φ₂ ∧ ¬ WithinBounds g τ' ξ' T φ₁ ∧ ¬ EqOn φ₁ φ₂ (Ico τ' T)
-```
+*Status:* proved in Lean ([statement](#in-lean); [axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)).
 
 So a condition on $\zeta$ alone that gives uniqueness for every field with that zero path, from every start with (P), implies (Z) at every level. (Z) is not necessary for a given field, and each other hypothesis is needed too: see [examples.md](examples.md).
 
@@ -79,8 +63,26 @@ This contradicts (Z).
 
 See [literature.md](literature.md).
 
+## In Lean
+
+The statements as Lean proves them, copied from [lean/](../lean/); the definitions are at the end of [setting.md](setting.md#in-lean).
+
+```lean
+theorem uniqueness (hf : InClass f τ ξ) (hP : PositiveBelowStart f τ ξ) (hZ : ConditionZ f τ ξ)
+    (h₁ : IsSolution f τ ξ T₁ φ₁) (h₂ : IsSolution f τ ξ T₂ φ₂) :
+    EqOn φ₁ φ₂ (Ico τ (min T₁ T₂))
+
+theorem monotoneOn_solution (hf : InClass f τ ξ) (hP : PositiveBelowStart f τ ξ)
+    (hZ : ConditionZ f τ ξ) (hφ : IsSolution f τ ξ T φ) : MonotoneOn φ (Ico τ T)
+
+theorem sharpness (hf : InClass f τ ξ) {x : ℝ} (hx : zeroPath f x ≠ essLimsup (zeroPath f) x) :
+    ∃ (g : ℝ → ℝ → ℝ) (τ' ξ' : ℝ), ξ' < x ∧ InClass g τ' ξ' ∧ PositiveBelowStart g τ' ξ' ∧
+      zeroPath g = zeroPath f ∧ ∃ (T : ℝ) (φ₁ φ₂ : ℝ → ℝ), IsSolution g τ' ξ' T φ₁ ∧
+        IsSolution g τ' ξ' T φ₂ ∧ ¬ WithinBounds g τ' ξ' T φ₁ ∧ ¬ EqOn φ₁ φ₂ (Ico τ' T)
+```
+
 ## References
 
 <!-- references: written by scripts/references.py; do not edit -->
 
-- <a id="hartman2002ordinary" name="hartman2002ordinary"></a>Philip Hartman (2002). *Ordinary Differential Equations*, second edition. SIAM. [doi:10.1137/1.9780898719222](https://doi.org/10.1137/1.9780898719222)
+<a id="hartman2002ordinary" name="hartman2002ordinary"></a>Philip Hartman (2002). *Ordinary Differential Equations*, second edition. SIAM. [doi:10.1137/1.9780898719222](https://doi.org/10.1137/1.9780898719222)

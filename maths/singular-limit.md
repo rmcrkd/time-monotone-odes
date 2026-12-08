@@ -17,31 +17,7 @@ The *completed graph* of $\overline{\varphi}$ over $[\tau, T]$ is its graph with
 1. $\varphi_\varepsilon(t) \to \overline{\varphi}(t)$ for every $t > \tau$;
 2. for every $T > \tau$, the graph of $\varphi_\varepsilon$ over $[\tau, T]$ converges to the completed graph of $\overline{\varphi}$ over $[\tau, T]$ in Hausdorff distance.
 
-*Status:* proved in Lean ([axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)). The definitions are in [setting.md](setting.md) and below.
-
-```lean
-theorem singularLimit_pointwise (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ) {T : ℝ}
-    {φ : ℝ → ℝ → ℝ} (hφ : ∀ ε > 0, IsSolution (fun t x => f t x / ε) τ ξ T (φ ε))
-    (hb : ∀ ε > 0, RespectsBounds f τ ξ T (φ ε)) {t : ℝ} (ht : t ∈ Ioo τ T) :
-    Tendsto (fun ε => φ ε t) (𝓝[>] 0) (𝓝 (barrier f ξ t))
-
-theorem singularLimit_hausdorff (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ)
-    (hφ : ∀ ε > 0, IsSolution (fun t x => f t x / ε) τ ξ T (φ ε))
-    (hb : ∀ ε > 0, RespectsBounds f τ ξ T (φ ε)) (hT₀ : T₀ ∈ Ioo τ T) :
-    Tendsto (fun ε => hausdorffDist (graphOn τ T₀ (φ ε)) (completedGraph f τ ξ T₀)) (𝓝[>] 0)
-      (𝓝 0)
-
-def graphOn (τ T₀ : ℝ) (ψ : ℝ → ℝ) : Set (ℝ × ℝ) := (fun t => (t, ψ t)) '' Icc τ T₀
-
-noncomputable def completedGraph (f : ℝ → ℝ → ℝ) (τ ξ T₀ : ℝ) : Set (ℝ × ℝ) :=
-  (fun r => (barrierArcTime f τ ξ T₀ r, r - barrierArcTime f τ ξ T₀ r)) ''
-    Icc (τ + ξ) (T₀ + barrier f ξ T₀)
-
-noncomputable def barrierArcTime (f : ℝ → ℝ → ℝ) (τ ξ T₀ : ℝ) (r : ℝ) : ℝ :=
-  sSup (insert τ {t | t ∈ Icc τ T₀ ∧ t + barrier f ξ t ≤ r})
-```
-
-Lean writes the completed graph through the arc coordinate $r = t + x$ of Step 3 below. Lean's distance on $\mathbb{R}^2$ is the maximum of the two coordinate distances, not the Euclidean one; the two are within a factor $\sqrt{2}$, so the limit is the same.
+*Status:* proved in Lean ([statement](#in-lean); [axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)).
 
 <p align="center"><img alt="Solutions of εx′ = f(t,x) press against the barrier as ε falls" src="../figures/singular_limit.svg"></p>
 
@@ -67,8 +43,36 @@ This fails once $\varepsilon < m(t - s)/(x_* - \xi)$. So $\overline{\varphi}(t) 
 
 The same limit appears in several fields under different names. See [literature.md](literature.md).
 
+## In Lean
+
+The statements as Lean proves them, and the two definitions they add, copied from [lean/](../lean/); the other definitions are at the end of [setting.md](setting.md#in-lean).
+
+```lean
+theorem singularLimit_pointwise (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ) {T : ℝ}
+    {φ : ℝ → ℝ → ℝ} (hφ : ∀ ε > 0, IsSolution (fun t x => f t x / ε) τ ξ T (φ ε))
+    (hb : ∀ ε > 0, RespectsBounds f τ ξ T (φ ε)) {t : ℝ} (ht : t ∈ Ioo τ T) :
+    Tendsto (fun ε => φ ε t) (𝓝[>] 0) (𝓝 (barrier f ξ t))
+
+theorem singularLimit_hausdorff (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ)
+    (hφ : ∀ ε > 0, IsSolution (fun t x => f t x / ε) τ ξ T (φ ε))
+    (hb : ∀ ε > 0, RespectsBounds f τ ξ T (φ ε)) (hT₀ : T₀ ∈ Ioo τ T) :
+    Tendsto (fun ε => hausdorffDist (graphOn τ T₀ (φ ε)) (completedGraph f τ ξ T₀)) (𝓝[>] 0)
+      (𝓝 0)
+
+def graphOn (τ T₀ : ℝ) (ψ : ℝ → ℝ) : Set (ℝ × ℝ) := (fun t => (t, ψ t)) '' Icc τ T₀
+
+noncomputable def completedGraph (f : ℝ → ℝ → ℝ) (τ ξ T₀ : ℝ) : Set (ℝ × ℝ) :=
+  (fun r => (barrierArcTime f τ ξ T₀ r, r - barrierArcTime f τ ξ T₀ r)) ''
+    Icc (τ + ξ) (T₀ + barrier f ξ T₀)
+
+noncomputable def barrierArcTime (f : ℝ → ℝ → ℝ) (τ ξ T₀ : ℝ) (r : ℝ) : ℝ :=
+  sSup (insert τ {t | t ∈ Icc τ T₀ ∧ t + barrier f ξ t ≤ r})
+```
+
+Lean writes the completed graph through the arc coordinate $r = t + x$ of Step 3. Lean's distance on $\mathbb{R}^2$ is the maximum of the two coordinate distances, not the Euclidean one; the two are within a factor $\sqrt{2}$, so the limit is the same.
+
 ## References
 
 <!-- references: written by scripts/references.py; do not edit -->
 
-- <a id="tikhonov1952systems" name="tikhonov1952systems"></a>A. N. Tikhonov (1952). Systems of differential equations containing small parameters in the derivatives. *Matematicheskii Sbornik (N.S.)* 31(73), 575–586. <https://www.mathnet.ru/eng/sm5548>
+<a id="tikhonov1952systems" name="tikhonov1952systems"></a>A. N. Tikhonov (1952). Systems of differential equations containing small parameters in the derivatives. *Matematicheskii Sbornik (N.S.)* 31(73), 575–586. <https://www.mathnet.ru/eng/sm5548>
