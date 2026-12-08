@@ -9,18 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  lean:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      # --wfail: any warning fails the build. axiom-audit: every declaration in the
-      # TimeMonotoneODEs namespace uses only Lean's three standard axioms (no sorry).
-      - uses: leanprover/lean-action@v1
-        with:
-          lake-package-directory: lean
-          build-args: --wfail
-          axiom-audit: true
-
+  # Everything except the Lean proofs, which lean.yml checks.
   python:
     runs-on: ubuntu-latest
     steps:

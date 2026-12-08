@@ -6,7 +6,16 @@ Notation and hypotheses are in [setting.md](setting.md).
 
 **Theorem 1.** Let $f$ be in the class, and assume (P) and (Z). Then any two solutions agree wherever both are defined, and every solution is non-decreasing.
 
-*Status:* proved in Lean, as `TimeMonotoneODEs.uniqueness` and `TimeMonotoneODEs.monotoneOn_solution`.
+*Status:* proved in Lean ([axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)). The definitions are in [setting.md](setting.md).
+
+```lean
+theorem uniqueness (hf : InClass f τ ξ) (hP : PositiveBelowStart f τ ξ) (hZ : ConditionZ f τ ξ)
+    (h₁ : IsSolution f τ ξ T₁ φ₁) (h₂ : IsSolution f τ ξ T₂ φ₂) :
+    EqOn φ₁ φ₂ (Ico τ (min T₁ T₂))
+
+theorem monotoneOn_solution (hf : InClass f τ ξ) (hP : PositiveBelowStart f τ ξ)
+    (hZ : ConditionZ f τ ξ) (hφ : IsSolution f τ ξ T φ) : MonotoneOn φ (Ico τ T)
+```
 
 <p align="center"><img alt="One field with four marked levels" src="../figures/uniqueness.svg"></p>
 
@@ -14,17 +23,22 @@ One field, with four marked levels. At a step, at an oscillation and at a spike 
 
 A solution exists by Peano's theorem, and so a unique maximal solution exists ([Hartman 2002](#hartman2002ordinary)). Under (B) it stays below the barrier, so it is global. *Status:* not yet in Lean; it waits for Peano's theorem in Mathlib ([PR #42148](https://github.com/leanprover-community/mathlib4/pull/42148)).
 
-The field can vanish along the solution: at every time when the solution stands still, $f = 0$ there. Classical criteria (Lipschitz, Osgood, Kamke) control $f$ near the solution in $x$. Here $f$ has no regularity in $x$. The hypotheses read only the zero set of $f$.
+The field can vanish along the solution: at every time when the solution stands still, $f = 0$ there. Classical criteria (Lipschitz, Osgood, Kamke) control $f$ near the solution in $x$. Here $f$ has no regularity in $x$. The hypotheses read only where $f$ vanishes.
 
-## Why each hypothesis is needed
+## (Z) is sharp
 
-- Without (Z): $f(t, x) = |x - 1|^{1/2}$ satisfies (P) from $(0, 0)$. The level $1$ is flat for all time. A solution reaches it at $t = 2$, then may stay there for any length of time before it leaves.
-- Without (P): for $f(t, x) = \sqrt{x \vee 0}$ from $(0, 0)$, the classical $x' = \sqrt{x}$, the solutions $0$ and $t^2/4$ both exist.
-- Without (N): $f(t, x) = 1 + \sqrt{|x - t|}$ is positive everywhere. With $y = x - t$ the equation becomes $y' = \sqrt{|y|}$, which has many solutions.
+**Theorem 1′.** If (Z) fails at a level $x$, then some field in the class with the same zero path has two different solutions from a start below $x$ at which (P) holds. One of them leaves the bounds.
 
-(Z) is sharp as a condition on $\zeta$. If (Z) fails at a level $x$, then some field in the class with the same zero path has two different solutions from a start below $x$ at which (P) holds. One of them leaves the bounds. *Status:* proved in Lean, as `TimeMonotoneODEs.sharpness`.
+*Status:* proved in Lean ([axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)).
 
-(Z) is not necessary for a given field. For example, $f(t, x) = |x - 1|$ fails (Z), but it is Lipschitz, so its solutions are unique. (Z) is the weakest condition that reads $\zeta$ alone.
+```lean
+theorem sharpness (hf : InClass f τ ξ) {x : ℝ} (hx : zeroPath f x ≠ essLimsup (zeroPath f) x) :
+    ∃ (g : ℝ → ℝ → ℝ) (τ' ξ' : ℝ), ξ' < x ∧ InClass g τ' ξ' ∧ PositiveBelowStart g τ' ξ' ∧
+      zeroPath g = zeroPath f ∧ ∃ (T : ℝ) (φ₁ φ₂ : ℝ → ℝ), IsSolution g τ' ξ' T φ₁ ∧
+        IsSolution g τ' ξ' T φ₂ ∧ ¬ WithinBounds g τ' ξ' T φ₁ ∧ ¬ EqOn φ₁ φ₂ (Ico τ' T)
+```
+
+So a condition on $\zeta$ alone that gives uniqueness for every field with that zero path, from every start with (P), implies (Z) at every level. (Z) is not necessary for a given field, and each other hypothesis is needed too: see [examples.md](examples.md).
 
 ## Idea of the proof
 
@@ -63,20 +77,10 @@ This contradicts (Z).
 
 ## Prior work
 
-- For separable fields $f(t, x) = F(x) + G(t)$: uniqueness when $G$ is strictly increasing ([Caballero et al. 2013](#caballero2013lamperti)), and among solutions with no "spontaneous generation" ([Caballero et al. 2017](#caballero2017affine)). For continuous fields, such solutions are exactly those within the bounds. Step 2 is their comparison argument, extended to fields that need not be separable.
-- For fields strictly increasing in time ([McCrickerd 2021](#mccrickerd2021spatially)). There $\zeta$ is continuous, so (Z) holds at every level.
-- Wend's time-change proof ([Wend 1969](#wend1969existence)) also gives Step 2, if its use of absolute continuity is replaced by Lebesgue's inequality for monotone functions.
-- For autonomous fields, the classical criterion asks how fast $f$ vanishes: $\int dx / f$ must diverge into the zero set ([Fjordholm 2018](#fjordholm2018sharp)). (Z) asks only where $f$ vanishes.
-- Separable fields of this kind are the time-change equations of continuous-state branching processes with immigration ([Caballero et al. 2013](#caballero2013lamperti)) and rate-independent systems under a non-decreasing loading ([Mielke et al. 2012](#mielke2012bv)).
+See [literature.md](literature.md).
 
 ## References
 
 <!-- references: written by scripts/references.py; do not edit -->
 
-- <a id="caballero2013lamperti" name="caballero2013lamperti"></a>M. Emilia Caballero, José Luis Pérez Garmendia and Gerónimo Uribe Bravo (2013). A Lamperti-type representation of continuous-state branching processes with immigration. *The Annals of Probability* 41, 1585–1627. [doi:10.1214/12-aop766](https://doi.org/10.1214/12-aop766)
-- <a id="caballero2017affine" name="caballero2017affine"></a>M. Emilia Caballero, José Luis Pérez Garmendia and Gerónimo Uribe Bravo (2017). Affine processes on $\mathbb{R}_+^m \times \mathbb{R}^n$ and multiparameter time changes. *Annales de l'Institut Henri Poincaré, Probabilités et Statistiques* 53, 1280–1304. [doi:10.1214/16-AIHP755](https://doi.org/10.1214/16-AIHP755)
-- <a id="fjordholm2018sharp" name="fjordholm2018sharp"></a>Ulrik Skre Fjordholm (2018). Sharp uniqueness conditions for one-dimensional, autonomous ordinary differential equations. *Comptes Rendus Mathématique* 356, 916–921. [doi:10.1016/j.crma.2018.07.008](https://doi.org/10.1016/j.crma.2018.07.008)
 - <a id="hartman2002ordinary" name="hartman2002ordinary"></a>Philip Hartman (2002). *Ordinary Differential Equations*, second edition. SIAM. [doi:10.1137/1.9780898719222](https://doi.org/10.1137/1.9780898719222)
-- <a id="mccrickerd2021spatially" name="mccrickerd2021spatially"></a>Ryan McCrickerd (2021). On spatially irregular ordinary differential equations and a pathwise volatility modelling framework. PhD thesis, Imperial College London. [doi:10.25560/92202](https://doi.org/10.25560/92202)
-- <a id="mielke2012bv" name="mielke2012bv"></a>Alexander Mielke, Riccarda Rossi and Giuseppe Savaré (2012). BV solutions and viscosity approximations of rate-independent systems. *ESAIM: Control, Optimisation and Calculus of Variations* 18, 36–80. [doi:10.1051/cocv/2010054](https://doi.org/10.1051/cocv/2010054)
-- <a id="wend1969existence" name="wend1969existence"></a>D. V. V. Wend (1969). Existence and uniqueness of solutions of ordinary differential equations. *Proceedings of the American Mathematical Society* 23, 27–33. [doi:10.1090/S0002-9939-1969-0245879-4](https://doi.org/10.1090/S0002-9939-1969-0245879-4)

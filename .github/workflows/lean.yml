@@ -1,0 +1,33 @@
+name: Lean proofs
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      # --wfail: any warning, such as a `sorry`, fails the build.
+      # axiom-audit: every declaration uses only Lean's three standard axioms.
+      - uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          build-args: --wfail
+          axiom-audit: true
+      - name: Axioms of the main results
+        working-directory: lean
+        run: |
+          lake env lean Axioms.lean | tee axioms.txt
+          {
+            echo "### Axioms of the main results"
+            echo
+            echo "| Theorem | Axioms |"
+            echo "| --- | --- |"
+            sed -E 's/^.TimeMonotoneODEs\.([A-Za-z_]+). depends on axioms: \[(.*)\]$/| `\1` | \2 |/' axioms.txt
+          } >> "$GITHUB_STEP_SUMMARY"

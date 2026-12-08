@@ -1,7 +1,8 @@
 # Time-monotone ODEs
 
 <p align="center">
-  <a href="https://github.com/rmcrkd/time-monotone-odes/actions/workflows/ci.yml"><img alt="check" src="https://img.shields.io/github/actions/workflow/status/rmcrkd/time-monotone-odes/ci.yml?branch=main&label=check"></a>
+  <a href="https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml"><img alt="Lean proofs" src="https://img.shields.io/github/actions/workflow/status/rmcrkd/time-monotone-odes/lean.yml?branch=main&label=Lean%20proofs"></a>
+  <a href="https://github.com/rmcrkd/time-monotone-odes/actions/workflows/ci.yml"><img alt="checks" src="https://img.shields.io/github/actions/workflow/status/rmcrkd/time-monotone-odes/ci.yml?branch=main&label=checks"></a>
   <a href="lean/lakefile.toml"><img alt="Mathlib" src="https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Frmcrkd%2Ftime-monotone-odes%2Fmain%2Flean%2Flakefile.toml&query=%24.require%5B0%5D.rev&label=Mathlib&color=4F2683"></a>
   <a href="LICENSE"><img alt="licence" src="https://img.shields.io/github/license/rmcrkd/time-monotone-odes?label=licence&color=00A3AB"></a>
   <a href="https://codespaces.new/rmcrkd/time-monotone-odes"><img alt="open in Codespaces" src="https://img.shields.io/badge/open_in-Codespaces-73787A?logo=github"></a>
@@ -13,7 +14,7 @@ $$x' = f(t, x), \qquad x(\tau) = \xi,$$
 
 for a continuous field $f$ that is non-decreasing in time and has no regularity in $x$. Both are proved in Lean 4 with Mathlib, and explained in [maths/](maths/) with proofs on paper and figures.
 
-To the best of my knowledge, both results are new in this generality; known special cases are cited in [maths/](maths/). Corrections are welcome.
+To the best of my knowledge, both results are new in this generality; known special cases are in [maths/literature.md](maths/literature.md). Corrections are welcome.
 
 ## The objects
 
@@ -30,7 +31,7 @@ Assume (P): $f(\tau, \cdot) > 0$ just below $\xi$; and (Z): $\zeta(x) = \mathrm{
 
 <p align="center"><img alt="One field: where (Z) holds the solution waits on the barrier; where it fails, a second solution leaves the bounds" src="figures/uniqueness.svg"></p>
 
-The field may vanish along the solution. The hypotheses read only where $f$ vanishes, and (Z) is the sharpest such condition on $\zeta$. [Proof and examples.](maths/uniqueness.md)
+The field may vanish along the solution. The hypotheses read only where $f$ vanishes, and (Z) is the sharpest such condition on $\zeta$. [Proof](maths/uniqueness.md); [examples and counterexamples](maths/examples.md).
 
 ```lean
 theorem uniqueness (hf : InClass f τ ξ) (hP : PositiveBelowStart f τ ξ) (hZ : ConditionZ f τ ξ)
@@ -55,12 +56,12 @@ Assume the barrier is finite. Let $\varphi_\varepsilon$ solve $\varepsilon x' = 
 
 <p align="center"><img alt="Solutions of εx′ = f(t,x) from one start press against the barrier as ε falls" src="figures/singular_limit.svg"></p>
 
-No uniqueness and no differentiability are used. For special fields, the same limit is the quasistatic limit of rate-independent systems and the fast-reversion limit of square-root diffusions. [Proof and connections.](maths/singular-limit.md)
+No uniqueness and no differentiability are used. For special fields, the same limit is the quasistatic limit of rate-independent systems and the fast-reversion limit of square-root diffusions. [Proof](maths/singular-limit.md); [connections](maths/literature.md#the-singular-limit).
 
 ```lean
-theorem singularLimit_pointwise (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ)
-    (hφ : ∀ ε > 0, IsSolution (fun t x => f t x / ε) τ ξ T (φ ε))
-    (hb : ∀ ε > 0, RespectsBounds f τ ξ T (φ ε)) (ht : t ∈ Ioo τ T) :
+theorem singularLimit_pointwise (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ) {T : ℝ}
+    {φ : ℝ → ℝ → ℝ} (hφ : ∀ ε > 0, IsSolution (fun t x => f t x / ε) τ ξ T (φ ε))
+    (hb : ∀ ε > 0, RespectsBounds f τ ξ T (φ ε)) {t : ℝ} (ht : t ∈ Ioo τ T) :
     Tendsto (fun ε => φ ε t) (𝓝[>] 0) (𝓝 (barrier f ξ t))
 
 theorem singularLimit_hausdorff (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ)
@@ -79,7 +80,11 @@ theorem singularLimit_hausdorff (hf : InClass f τ ξ) (hF : FiniteBarrier f τ 
 | 1. Existence (Peano) | classical | waits for Peano's theorem in Mathlib ([PR #42148](https://github.com/leanprover-community/mathlib4/pull/42148)) |
 | 2. Pointwise and Hausdorff limit | proved | proved |
 
-The Lean proofs use only Lean's three standard axioms; CI checks this on every push.
+## What Lean checks
+
+On every push, [CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml) builds the proofs with warnings as errors, so no step is left unproved (`sorry`). Lean's kernel checks each proof. CI then checks that the proofs use only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), and the summary of each run lists the axioms of each main result.
+
+So a reader need not check the proofs, only that the Lean definitions and statements say what the text says. Each is shown beside its written form: the statements above and in [maths/](maths/), the definitions in [maths/setting.md](maths/setting.md). CI checks that the Lean shown is copied exactly from [lean/](lean/).
 
 ## Layout
 

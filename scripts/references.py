@@ -122,7 +122,8 @@ def entry(key: str, e: dict[str, str]) -> str:
         where = "PhD thesis, " + detex(e.get("school", ""))
     else:
         where = detex(e.get("journal") or e.get("note") or "")
-    parts = [f"{who} ({e.get('year', '')}). {title}.", where + "." if where else "", link(e)]
+    end = "" if title.endswith(("?", "!")) else "."
+    parts = [f"{who} ({e.get('year', '')}). {title}{end}", where + "." if where else "", link(e)]
     return f'- <a id="{key}" name="{key}"></a>' + " ".join(p for p in parts if p)
 
 

@@ -17,7 +17,31 @@ The *completed graph* of $\overline{\varphi}$ over $[\tau, T]$ is its graph with
 1. $\varphi_\varepsilon(t) \to \overline{\varphi}(t)$ for every $t > \tau$;
 2. for every $T > \tau$, the graph of $\varphi_\varepsilon$ over $[\tau, T]$ converges to the completed graph of $\overline{\varphi}$ over $[\tau, T]$ in Hausdorff distance.
 
-*Status:* proved in Lean, as `TimeMonotoneODEs.singularLimit_pointwise` and `TimeMonotoneODEs.singularLimit_hausdorff`.
+*Status:* proved in Lean ([axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)). The definitions are in [setting.md](setting.md) and below.
+
+```lean
+theorem singularLimit_pointwise (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ) {T : ℝ}
+    {φ : ℝ → ℝ → ℝ} (hφ : ∀ ε > 0, IsSolution (fun t x => f t x / ε) τ ξ T (φ ε))
+    (hb : ∀ ε > 0, RespectsBounds f τ ξ T (φ ε)) {t : ℝ} (ht : t ∈ Ioo τ T) :
+    Tendsto (fun ε => φ ε t) (𝓝[>] 0) (𝓝 (barrier f ξ t))
+
+theorem singularLimit_hausdorff (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ)
+    (hφ : ∀ ε > 0, IsSolution (fun t x => f t x / ε) τ ξ T (φ ε))
+    (hb : ∀ ε > 0, RespectsBounds f τ ξ T (φ ε)) (hT₀ : T₀ ∈ Ioo τ T) :
+    Tendsto (fun ε => hausdorffDist (graphOn τ T₀ (φ ε)) (completedGraph f τ ξ T₀)) (𝓝[>] 0)
+      (𝓝 0)
+
+def graphOn (τ T₀ : ℝ) (ψ : ℝ → ℝ) : Set (ℝ × ℝ) := (fun t => (t, ψ t)) '' Icc τ T₀
+
+noncomputable def completedGraph (f : ℝ → ℝ → ℝ) (τ ξ T₀ : ℝ) : Set (ℝ × ℝ) :=
+  (fun r => (barrierArcTime f τ ξ T₀ r, r - barrierArcTime f τ ξ T₀ r)) ''
+    Icc (τ + ξ) (T₀ + barrier f ξ T₀)
+
+noncomputable def barrierArcTime (f : ℝ → ℝ → ℝ) (τ ξ T₀ : ℝ) (r : ℝ) : ℝ :=
+  sSup (insert τ {t | t ∈ Icc τ T₀ ∧ t + barrier f ξ t ≤ r})
+```
+
+Lean writes the completed graph through the arc coordinate $r = t + x$ of Step 3 below. Lean's distance on $\mathbb{R}^2$ is the maximum of the two coordinate distances, not the Euclidean one; the two are within a factor $\sqrt{2}$, so the limit is the same.
 
 <p align="center"><img alt="Solutions of εx′ = f(t,x) press against the barrier as ε falls" src="../figures/singular_limit.svg"></p>
 
@@ -41,25 +65,10 @@ This fails once $\varepsilon < m(t - s)/(x_* - \xi)$. So $\overline{\varphi}(t) 
 
 ## Connections
 
-The same limit appears in several fields under different names.
-
-- **Rate-independent systems.** For separable fields with a smooth loading, this is the quasistatic, or vanishing-viscosity, limit ([Mielke et al. 2012](#mielke2012bv); [Rossi and Savaré 2013](#rossi2013characterization)). Step 3 uses the arc-length parametrisation introduced there ([Efendiev and Mielke 2006](#efendiev2006rate)).
-- **Probability and finance.** For the square-root diffusion, it is the fast-reversion limit, in which the reversion speed and the volatility grow together ([Mechkov 2015](#mechkov2015fast)). For fields strictly increasing in time, the limit and the convergence of the inverses are in [McCrickerd 2021](#mccrickerd2021spatially).
-- **Physics.** The quasistatic limit of a driven domain wall ([Alessandro et al. 1990](#alessandro1990domain)) is a standard object ([Colaiori 2008](#colaiori2008exactly)). It is written as a first passage and a running maximum in [Le Doussal and Wiese 2009](#ledoussal2009driven).
-- **Path spaces.** Hausdorff convergence of completed graphs is Skorokhod's $M_2$ convergence ([Skorokhod 1956](#skorokhod1956limit); [Whitt 2002](#whitt2002stochastic)).
+The same limit appears in several fields under different names. See [literature.md](literature.md).
 
 ## References
 
 <!-- references: written by scripts/references.py; do not edit -->
 
-- <a id="alessandro1990domain" name="alessandro1990domain"></a>Bruno Alessandro, Cinzia Beatrice, Giorgio Bertotti and Arianna Montorsi (1990). Domain-wall dynamics and Barkhausen effect in metallic ferromagnetic materials. I. Theory. *Journal of Applied Physics* 68, 2901–2907. [doi:10.1063/1.346423](https://doi.org/10.1063/1.346423)
-- <a id="colaiori2008exactly" name="colaiori2008exactly"></a>Francesca Colaiori (2008). Exactly solvable model of avalanches dynamics for Barkhausen crackling noise. *Advances in Physics* 57, 287–359. [doi:10.1080/00018730802420614](https://doi.org/10.1080/00018730802420614)
-- <a id="efendiev2006rate" name="efendiev2006rate"></a>Messoud Efendiev and Alexander Mielke (2006). On the rate-independent limit of systems with dry friction and small viscosity. *Journal of Convex Analysis* 13, 151–167. [doi:10.68381/jca13010](https://doi.org/10.68381/jca13010)
-- <a id="ledoussal2009driven" name="ledoussal2009driven"></a>Pierre Le Doussal and Kay Jörg Wiese (2009). Driven particle in a random landscape: disorder correlator, avalanche distribution, and extreme value statistics of records. *Physical Review E* 79, 051105. [doi:10.1103/PhysRevE.79.051105](https://doi.org/10.1103/PhysRevE.79.051105)
-- <a id="mccrickerd2021spatially" name="mccrickerd2021spatially"></a>Ryan McCrickerd (2021). On spatially irregular ordinary differential equations and a pathwise volatility modelling framework. PhD thesis, Imperial College London. [doi:10.25560/92202](https://doi.org/10.25560/92202)
-- <a id="mechkov2015fast" name="mechkov2015fast"></a>Serguei Mechkov (2015). Fast-Reversion Limit of the Heston Model. SSRN preprint. [doi:10.2139/ssrn.2418631](https://doi.org/10.2139/ssrn.2418631)
-- <a id="mielke2012bv" name="mielke2012bv"></a>Alexander Mielke, Riccarda Rossi and Giuseppe Savaré (2012). BV solutions and viscosity approximations of rate-independent systems. *ESAIM: Control, Optimisation and Calculus of Variations* 18, 36–80. [doi:10.1051/cocv/2010054](https://doi.org/10.1051/cocv/2010054)
-- <a id="rossi2013characterization" name="rossi2013characterization"></a>Riccarda Rossi and Giuseppe Savaré (2013). A characterization of energetic and BV solutions to one-dimensional rate-independent systems. *Discrete and Continuous Dynamical Systems, Series S* 6, 167–191. [doi:10.3934/dcdss.2013.6.167](https://doi.org/10.3934/dcdss.2013.6.167)
-- <a id="skorokhod1956limit" name="skorokhod1956limit"></a>A. V. Skorokhod (1956). Limit theorems for stochastic processes. *Theory of Probability and its Applications* 1, 261–290. [doi:10.1137/1101022](https://doi.org/10.1137/1101022)
 - <a id="tikhonov1952systems" name="tikhonov1952systems"></a>A. N. Tikhonov (1952). Systems of differential equations containing small parameters in the derivatives. *Matematicheskii Sbornik (N.S.)* 31(73), 575–586. <https://www.mathnet.ru/eng/sm5548>
-- <a id="whitt2002stochastic" name="whitt2002stochastic"></a>Ward Whitt (2002). *Stochastic-Process Limits*. Springer. [doi:10.1007/b97479](https://doi.org/10.1007/b97479)
