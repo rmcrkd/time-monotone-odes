@@ -15,7 +15,7 @@ Compared with this work, here the field need not be separable, a condition on th
 **Monotonicity in time.** [Wend 1967](#wend1967uniqueness) and [Wend 1969](#wend1969existence) start this line; [Agarwal and Lakshmikantham 1993](#agarwal1993uniqueness) reproduce it. Wend assumes that $f$ is non-decreasing in time and positive along every solution. His proof compares two solutions through a time change, which is absolutely continuous because both solutions are strictly increasing. With Lebesgue's inequality for monotone functions in place of absolute continuity, it gives Step 2. The work that followed is built on $x' = k(t) x^\alpha$ with $\alpha < 1$, which rests at zero until $k$ turns positive:
 
 - [Bownds 1970](#bownds1970uniqueness) factors the field and asks for a positive factor along solutions; [Bownds and Diaz 1973](#bownds1973restricted) prove uniqueness among solutions that stay in a region, which is the idea of the bounds, for $C^1$ fields.
-- [Bernfeld et al. 1976](#bernfeld1976uniqueness) cover $x' = h(x) + k(t)$ with $k$ non-decreasing, under an integrability condition on $1/h$ that (Z) does not need.
+- [Bernfeld et al. 1975](#bernfeld1975uniqueness) cover $x' = h(x) + k(t)$ with $k$ non-decreasing, under an integrability condition on $1/h$ that (Z) does not need.
 - [Kaper and Kwong 1988](#kaper1988uniqueness) treat $x' = p(t) x^\alpha + q(t)$ among positive solutions, and allow $q$ to change sign.
 - [Hanke and Porz 2020](#hanke2020unique) needed this for a cloud model and found none of these results applicable to a start at zero.
 
@@ -45,7 +45,7 @@ The limit of Result 2 appears in several fields under different names.
 
 <a id="alessandro1990domain" name="alessandro1990domain"></a>Bruno Alessandro, Cinzia Beatrice, Giorgio Bertotti and Arianna Montorsi (1990). Domain-wall dynamics and Barkhausen effect in metallic ferromagnetic materials. I. Theory. *Journal of Applied Physics* 68, 2901–2907. [doi:10.1063/1.346423](https://doi.org/10.1063/1.346423)
 
-<a id="bernfeld1976uniqueness" name="bernfeld1976uniqueness"></a>Stephen R. Bernfeld, Rodney D. Driver and V. Lakshmikantham (1976). Uniqueness for ordinary differential equations. *Mathematical Systems Theory* 9, 359–367. [doi:10.1007/BF01715361](https://doi.org/10.1007/BF01715361)
+<a id="bernfeld1975uniqueness" name="bernfeld1975uniqueness"></a>Stephen R. Bernfeld, Rodney D. Driver and V. Lakshmikantham (1975). Uniqueness for ordinary differential equations. *Mathematical Systems Theory* 9, 359–367. [doi:10.1007/BF01715361](https://doi.org/10.1007/BF01715361)
 
 <a id="bownds1970uniqueness" name="bownds1970uniqueness"></a>John M. Bownds (1970). A uniqueness theorem for $y' = f(x,y)$ using a certain factorization of $f$. *Journal of Differential Equations* 7, 227–231. [doi:10.1016/0022-0396(70)90107-5](https://doi.org/10.1016/0022-0396(70)90107-5)
 
