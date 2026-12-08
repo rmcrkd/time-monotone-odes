@@ -1,4 +1,4 @@
-name: check
+name: upkeep
 
 on:
   push:
@@ -9,8 +9,8 @@ permissions:
   contents: read
 
 jobs:
-  # Everything except the Lean proofs, which lean.yml checks.
-  python:
+  # Python style, figures, citations, file lengths. The Lean checks are in lean.yml.
+  upkeep:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

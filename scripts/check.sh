@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Every check the repository must pass. CI runs the same checks.
-# --no-lean skips the Lean build (CI builds Lean in its own workflow, lean.yml).
+# --no-lean skips the Lean checks: CI runs them in their own workflow, lean.yml.
 set -euo pipefail
 cd "$(git rev-parse --show-toplevel)"
 fail() { echo "check: $*" >&2; exit 1; }
@@ -11,6 +11,8 @@ git ls-files -z | xargs -0 -I{} find {} -size +2M -print | grep . && fail "file 
 if [ "${1:-}" != "--no-lean" ]; then
   echo "== Lean builds with no warnings (so no sorry)"
   (cd lean && lake build --wfail)
+  echo "== Lean shown in the Markdown is copied exactly from lean/"
+  python3 scripts/statements.py || fail "Lean blocks differ from lean/"
 fi
 
 echo "== Python: lint, format, types"
@@ -25,9 +27,6 @@ rm -rf "$out"
 
 echo "== citations: every key is in the registry, and the reference lists are up to date"
 uv run --locked python scripts/references.py --check || fail "citations (run: uv run python scripts/references.py)"
-
-echo "== Lean shown in the Markdown is copied exactly from lean/"
-uv run --locked python scripts/statements.py || fail "Lean blocks differ from lean/"
 
 echo "== maths renders on GitHub (Markdown eats backslash-punctuation; GitHub forbids some macros)"
 bad=$(grep -nE '\\(operatorname|[,;:!{}])' ./*.md maths/*.md || true)

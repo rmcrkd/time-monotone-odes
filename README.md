@@ -1,8 +1,7 @@
 # Time-monotone ODEs
 
 <p align="center">
-  <a href="https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml"><img alt="Lean proofs" src="https://img.shields.io/github/actions/workflow/status/rmcrkd/time-monotone-odes/lean.yml?branch=main&label=Lean%20proofs"></a>
-  <a href="https://github.com/rmcrkd/time-monotone-odes/actions/workflows/ci.yml"><img alt="checks" src="https://img.shields.io/github/actions/workflow/status/rmcrkd/time-monotone-odes/ci.yml?branch=main&label=checks"></a>
+  <a href="#what-lean-checks"><img alt="Lean proofs" src="https://img.shields.io/github/actions/workflow/status/rmcrkd/time-monotone-odes/lean.yml?branch=main&label=Lean%20proofs"></a>
   <a href="lean/lakefile.toml"><img alt="Mathlib" src="https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2Frmcrkd%2Ftime-monotone-odes%2Fmain%2Flean%2Flakefile.toml&query=%24.require%5B0%5D.rev&label=Mathlib&color=4F2683"></a>
   <a href="LICENSE"><img alt="licence" src="https://img.shields.io/github/license/rmcrkd/time-monotone-odes?label=licence&color=00A3AB"></a>
   <a href="https://codespaces.new/rmcrkd/time-monotone-odes"><img alt="open in Codespaces" src="https://img.shields.io/badge/open_in-Codespaces-73787A?logo=github"></a>
@@ -82,9 +81,9 @@ theorem singularLimit_hausdorff (hf : InClass f τ ξ) (hF : FiniteBarrier f τ 
 
 ## What Lean checks
 
-On every push, [CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml) builds the proofs with warnings as errors, so no step is left unproved (`sorry`). Lean's kernel checks each proof. CI then checks that the proofs use only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), and the summary of each run lists the axioms of each main result.
+On every push, CI builds the proofs with warnings as errors, so no step is left unproved (`sorry`), and Lean's kernel checks each proof. CI also checks that the proofs use only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), and that the Lean shown in the text is copied exactly from [lean/](lean/). The "Lean proofs" badge shows the result of the latest run. The summary of [each run](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml?query=branch%3Amain) lists the axioms of each main result.
 
-So a reader need not check the proofs, only that the Lean definitions and statements say what the text says. Each is shown beside its written form: the statements above and in [maths/](maths/), the definitions in [maths/setting.md](maths/setting.md). CI checks that the Lean shown is copied exactly from [lean/](lean/).
+So a reader need not check the proofs, only that the Lean definitions and statements say what the text says. Each is shown beside its written form: the statements above and in [maths/](maths/), the definitions in [maths/setting.md](maths/setting.md).
 
 ## Layout
 

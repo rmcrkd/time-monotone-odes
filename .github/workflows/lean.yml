@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: The Lean shown in the Markdown is copied exactly from lean/
+        run: python3 scripts/statements.py
       # --wfail: any warning, such as a `sorry`, fails the build.
       # axiom-audit: every declaration uses only Lean's three standard axioms.
       - uses: leanprover/lean-action@v1
