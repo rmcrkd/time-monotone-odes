@@ -59,6 +59,10 @@ This contradicts (Z).
 
 **Conclusion.** By Steps 3 and 4, every solution stays within the bounds. By Step 2, any two solutions agree. By Step 1, the solution is non-decreasing. ∎
 
+## Where (Z) comes from
+
+(Z) came in three steps. In [McCrickerd 2021](#mccrickerd2021spatially), the zero path is continuous. The author weakened this: at each level, $\zeta$ must be continuous from the left or from the right. Claude (Anthropic) helped to weaken it further, to (Z). By Theorem 1′, no weaker condition on $\zeta$ alone gives uniqueness.
+
 ## Prior work
 
 See [literature.md](literature.md).
@@ -86,3 +90,5 @@ theorem sharpness (hf : InClass f τ ξ) {x : ℝ} (hx : zeroPath f x ≠ essLim
 <!-- references: written by scripts/references.py; do not edit -->
 
 <a id="hartman2002ordinary" name="hartman2002ordinary"></a>Philip Hartman (2002). *Ordinary Differential Equations*, second edition. SIAM. [doi:10.1137/1.9780898719222](https://doi.org/10.1137/1.9780898719222)
+
+<a id="mccrickerd2021spatially" name="mccrickerd2021spatially"></a>Ryan McCrickerd (2021). On spatially irregular ordinary differential equations and a pathwise volatility modelling framework. PhD thesis, Imperial College London. [doi:10.25560/92202](https://doi.org/10.25560/92202)

@@ -41,6 +41,8 @@ This fails once $\varepsilon < m(t - s)/(x_* - \xi)$. So $\overline{\varphi}(t) 
 
 ## Connections
 
+The Hausdorff limit comes from [McCrickerd 2021](#mccrickerd2021spatially), which uses the right-continuous version of the barrier, defined with $f < 0$ in place of $f \le 0$. Claude (Anthropic) saw that the left-continuous version, used here, also gives the pointwise limit at every time.
+
 The same limit appears in several fields under different names. See [literature.md](literature.md).
 
 ## In Lean
@@ -74,5 +76,7 @@ Lean writes the completed graph through the arc coordinate $r = t + x$ of Step 3
 ## References
 
 <!-- references: written by scripts/references.py; do not edit -->
+
+<a id="mccrickerd2021spatially" name="mccrickerd2021spatially"></a>Ryan McCrickerd (2021). On spatially irregular ordinary differential equations and a pathwise volatility modelling framework. PhD thesis, Imperial College London. [doi:10.25560/92202](https://doi.org/10.25560/92202)
 
 <a id="tikhonov1952systems" name="tikhonov1952systems"></a>A. N. Tikhonov (1952). Systems of differential equations containing small parameters in the derivatives. *Matematicheskii Sbornik (N.S.)* 31(73), 575–586. <https://www.mathnet.ru/eng/sm5548>
