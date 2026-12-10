@@ -9,7 +9,7 @@ Let `B ⊆ ℝ` be closed, and let `δₖ > 0` be radii. The profile is the cont
 `h (y) = ∑ₖ 2⁻ᵏ min (1, d (y) / δₖ)`, where `d` is the distance to `B`. It vanishes exactly on `B`.
 If `B` is null in `[a, b]` and the `δₖ` are chosen small (`exists_radius`), then `1 / h` is
 integrable on `[a, b]` (`integrableOn_inv_profile`). So a solution of `y' = h (y)` passes the
-levels of `B`, at which `h = 0`, in finite time. The proof of `sharpness` (`SharpnessZ.lean`) uses
+levels of `B`, at which `h = 0`, in finite time. The proof of `sharpness` (`Sharpness.lean`) uses
 this near the level at which (Z) fails.
 
 The partial sums of `h`, and the partial sums plus a bound on the tail, are Lipschitz

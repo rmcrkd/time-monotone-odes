@@ -1,66 +1,21 @@
 module
 
-public import Mathlib
+public import TimeMonotoneODEs.Defs
 
 /-!
-# Time-monotone ODEs: the objects
+# Time-monotone ODEs: basic facts
 
-The field is `f t x`, at time `t` and level `x`; the start is `(τ, ξ)`, and a solution of
-`x' = f (t, x)`, `x (τ) = ξ` lives on `[τ, T)`. This file defines time-monotone fields (continuous
-and non-decreasing in time), positivity just below the start, the barrier (the first level at or
-above `ξ` at which `f t ·` is not positive), solutions and the bounds `ξ ≤ φ ≤ barrier`, and the
-zero path `ζ x = sup {t | f t x ≤ 0}`. It proves the basic facts about the barrier and the zero
-path, and that a solution within the bounds is non-decreasing.
+Basic facts about the barrier, the bounds, the zero path and (Z): the field is positive below the
+barrier and vanishes on it, the barrier is non-decreasing, a solution within the bounds is
+non-decreasing, `f t x > 0` exactly when `t` is past the zero path of `x`, the zero path is upper
+semicontinuous, and so (Z) is the inequality `ζ x ≤ essLimsup ζ x` (`conditionZ_iff_le`).
 -/
 
 @[expose] public section
 
-open Set Filter Topology
+open Set Filter Topology MeasureTheory
 
 namespace TimeMonotoneODEs
-
-section definitions
-
-variable (f : ℝ → ℝ → ℝ) (τ ξ : ℝ)
-
-/-- A time-monotone field: `f` is continuous, and non-decreasing in time, (N). In the pointwise
-order on `ℝ → ℝ`, `Monotone f` says `f s x ≤ f t x` for `s ≤ t` and every level `x`. -/
-structure TimeMonotone : Prop where
-  continuous : Continuous (Function.uncurry f)
-  monotone : Monotone f
-
-/-- (P): `f τ ·` is positive just below the start: at every level `x < ξ` close enough to `ξ`. -/
-def PositiveBelowStart : Prop := ∀ᶠ x in 𝓝[<] ξ, 0 < f τ x
-/-- The zero levels at time `t`: the levels at or above `ξ` at which `f t ·` is not positive. -/
-def zeroLevels (t : ℝ) : Set ℝ := {x | ξ ≤ x ∧ f t x ≤ 0}
-
-/-- The barrier: the first zero level at time `t`. Where there is no zero level the barrier is
-`+∞`; in Lean `sInf ∅ = 0`, so statements about its value assume `FiniteBarrier`. -/
-noncomputable def barrier (t : ℝ) : ℝ := sInf (zeroLevels f ξ t)
-
-/-- The barrier is finite: at every time `t ≥ τ` some zero level exists. -/
-def FiniteBarrier : Prop := ∀ t ≥ τ, (zeroLevels f ξ t).Nonempty
-
-/-- A solution of `x' = f (t, x)`, `x (τ) = ξ` on `[τ, T)`; the derivative at `τ` is one-sided. -/
-structure IsSolution (T : ℝ) (φ : ℝ → ℝ) : Prop where
-  init : φ τ = ξ
-  deriv : ∀ t ∈ Ico τ T, HasDerivWithinAt φ (f t (φ t)) (Ico τ T) t
-
-/-- The level `x` lies at or below every zero level at time `t`: `x ≤ barrier t`, read so that it
-holds vacuously where the barrier is `+∞`. -/
-def BelowZeroLevels (t x : ℝ) : Prop := ∀ y ∈ zeroLevels f ξ t, x ≤ y
-
-/-- A solution is within the bounds if `ξ ≤ φ` and `φ` lies below every zero level, at every time
-of its domain. This reads `ξ ≤ φ ≤ barrier` without assuming the barrier finite. -/
-def WithinBounds (T : ℝ) (φ : ℝ → ℝ) : Prop :=
-  ∀ t ∈ Ico τ T, ξ ≤ φ t ∧ BelowZeroLevels f ξ t (φ t)
-
-/-- The zero path: the last time at which `f · x` is not positive, in the extended reals;
-`-∞` if `f · x` is positive throughout and `+∞` if it is never positive. -/
-noncomputable def zeroPath (x : ℝ) : EReal :=
-  sSup ((fun t : ℝ ↦ (t : EReal)) '' {t | f t x ≤ 0})
-
-end definitions
 
 variable {f : ℝ → ℝ → ℝ} {τ ξ : ℝ}
 
@@ -232,5 +187,26 @@ theorem upperSemicontinuous_zeroPath (hf : TimeMonotone f) :
   exact hev.mono fun x' hx' ↦ lt_trans ((zeroPath_lt_iff hf).mpr hx') hy'₂
 
 end zeroPath
+
+section conditionZ
+
+/-- The essential upper limit is the larger of the two one-sided ones. -/
+theorem essLimsup_eq_sup (ζ : ℝ → EReal) (x : ℝ) :
+    essLimsup ζ x = limsup ζ (𝓝[<] x ⊓ ae volume) ⊔ limsup ζ (𝓝[>] x ⊓ ae volume) := by
+  rw [essLimsup, ← nhdsLT_sup_nhdsGT, inf_sup_right, limsup_sup_filter]
+
+/-- The essential upper limit of an upper semicontinuous function is at most its value. -/
+theorem essLimsup_le_of_upperSemicontinuous {ζ : ℝ → EReal} (hζ : UpperSemicontinuous ζ)
+    (x : ℝ) : essLimsup ζ x ≤ ζ x :=
+  (limsup_le_limsup_of_le (inf_le_left.trans nhdsWithin_le_nhds)).trans (hζ.limsup_le x)
+
+/-- The zero path being upper semicontinuous, (Z) is the inequality `ζ x ≤ essLimsup ζ x`. -/
+theorem conditionZ_iff_le (hf : TimeMonotone f) :
+    ConditionZ f τ ξ ↔ ∀ x, ξ ≤ x → (τ : EReal) < zeroPath f x →
+      zeroPath f x ≤ essLimsup (zeroPath f) x :=
+  forall₃_congr fun x _ _ ↦ ⟨Eq.le, fun h ↦ le_antisymm h
+    (essLimsup_le_of_upperSemicontinuous (upperSemicontinuous_zeroPath hf) x)⟩
+
+end conditionZ
 
 end TimeMonotoneODEs

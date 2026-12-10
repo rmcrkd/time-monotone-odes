@@ -1,6 +1,7 @@
 module
 
 public import TimeMonotoneODEs.Basic
+public import TimeMonotoneODEs.ForMathlib.Crossing
 
 /-!
 # Uniqueness within the bounds
@@ -20,48 +21,6 @@ open Set Filter Topology
 namespace TimeMonotoneODEs
 
 variable {f : ℝ → ℝ → ℝ} {τ ξ : ℝ}
-
-/-- A continuous function on `[a, b]` which is non-negative at `a` and negative at `b` has a
-zero `r < b` after which it is negative at points arbitrarily close to `r`. -/
-theorem exists_first_crossing {g : ℝ → ℝ} {a b : ℝ} (hg : ContinuousOn g (Icc a b))
-    (ha : 0 ≤ g a) (hb : g b < 0) (hab : a ≤ b) :
-    ∃ r ∈ Ico a b, g r = 0 ∧ ∀ δ > 0, ∃ t ∈ Ioc r b, t < r + δ ∧ g t < 0 := by
-  obtain ⟨S, hS⟩ : ∃ S : Set ℝ, ∀ t, t ∈ S ↔ (t ∈ Icc a b ∧ g t < 0) :=
-    ⟨{t | t ∈ Icc a b ∧ g t < 0}, fun t ↦ Iff.rfl⟩
-  have hSne : S.Nonempty := ⟨b, (hS b).mpr ⟨⟨hab, le_rfl⟩, hb⟩⟩
-  have hSbdd : BddBelow S := ⟨a, fun t ht ↦ ((hS t).mp ht).1.1⟩
-  have hra : a ≤ sInf S := le_csInf hSne fun t ht ↦ ((hS t).mp ht).1.1
-  have hrb : sInf S ≤ b := csInf_le hSbdd ((hS b).mpr ⟨⟨hab, le_rfl⟩, hb⟩)
-  -- `g ≤ 0` at the infimum, a limit of points where `g < 0`
-  have h1 : g (sInf S) ≤ 0 := by
-    have hcl : IsClosed (Icc a b ∩ g ⁻¹' Iic 0) :=
-      hg.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Iic
-    have hsub : S ⊆ Icc a b ∩ g ⁻¹' Iic 0 := fun t ht ↦
-      ⟨((hS t).mp ht).1, le_of_lt ((hS t).mp ht).2⟩
-    exact (closure_minimal hsub hcl (csInf_mem_closure hSne hSbdd)).2
-  -- `0 ≤ g` at the infimum, since `0 ≤ g` before it
-  have h2 : 0 ≤ g (sInf S) := by
-    rcases eq_or_lt_of_le hra with h | h
-    · rw [← h]; exact ha
-    · have hcl : IsClosed (Icc a b ∩ g ⁻¹' Ici 0) :=
-        hg.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici
-      have hsub : Ico a (sInf S) ⊆ Icc a b ∩ g ⁻¹' Ici 0 := by
-        intro t ht
-        refine ⟨⟨ht.1, ht.2.le.trans hrb⟩, ?_⟩
-        by_contra hneg
-        have htS : t ∈ S := (hS t).mpr ⟨⟨ht.1, ht.2.le.trans hrb⟩, not_le.mp hneg⟩
-        exact absurd (csInf_le hSbdd htS) (not_le.mpr ht.2)
-      have hmem : sInf S ∈ closure (Ico a (sInf S)) := by
-        rw [closure_Ico h.ne]; exact ⟨hra, le_rfl⟩
-      exact (closure_minimal hsub hcl hmem).2
-  have h0 : g (sInf S) = 0 := le_antisymm h1 h2
-  have hrltb : sInf S < b := lt_of_le_of_ne hrb (fun h ↦ by rw [h] at h0; linarith)
-  refine ⟨sInf S, ⟨hra, hrltb⟩, h0, fun δ hδ ↦ ?_⟩
-  obtain ⟨t, ht, htδ⟩ := exists_lt_of_csInf_lt hSne (show sInf S < sInf S + δ by linarith)
-  have hgt : g t < 0 := ((hS t).mp ht).2
-  have hlt : sInf S < t :=
-    lt_of_le_of_ne (csInf_le hSbdd ht) (fun h ↦ by rw [h] at h0; linarith)
-  exact ⟨t, ⟨hlt, ((hS t).mp ht).1.2⟩, htδ, hgt⟩
 
 /-- A solution within the bounds lies at or below any other solution within the bounds, wherever
 both are defined. -/

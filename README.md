@@ -90,7 +90,7 @@ So a reader need not check the proofs, only that the Lean definitions and statem
 | Folder | Contents |
 | --- | --- |
 | [`maths/`](maths/) | statements and proofs, in Markdown |
-| [`lean/`](lean/) | the Lean 4 proofs, on Mathlib |
+| [`lean/`](lean/) | the Lean 4 proofs, on Mathlib: one file per main result, with its lemmas in a folder of the same name |
 | [`figures/`](figures/) | one Python script per figure, its output, and the shared style |
 | [`literature/references.bib`](literature/references.bib) | every cited work, with a DOI or other link |
 

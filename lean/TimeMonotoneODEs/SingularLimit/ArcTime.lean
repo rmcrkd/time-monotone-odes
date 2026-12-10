@@ -1,6 +1,7 @@
 module
 
-public import TimeMonotoneODEs.Basic
+public import TimeMonotoneODEs.ForMathlib.Polya
+public import TimeMonotoneODEs.SingularLimit.Scaled
 
 /-!
 # Arc times
@@ -10,6 +11,9 @@ The graph of a path and the completed graph of the barrier are parametrised by t
 `[τ, T₀]` at which `t + φ t ≥ r`; for the barrier, `barrierArcTime f τ ξ T₀ r` is the last time in
 `[τ, T₀]` at which `t + barrier t ≤ r`, and `τ` when there is none. For a continuous
 non-decreasing path, and for the barrier, both are non-decreasing and `1`-Lipschitz in `r`.
+As `ε → 0`, if the solutions converge pointwise to the barrier, their arc times converge to
+those of the barrier, uniformly on compact ranges of `r` by Pólya's lemma
+(`tendstoUniformlyOn_arcTime`).
 -/
 
 @[expose] public section
@@ -207,5 +211,81 @@ theorem barrierArcTime_mono_lipschitz (hf : TimeMonotone f) (hB : FiniteBarrier 
       linarith
 
 end barrierArcTime
+
+section convergence
+
+variable {T T₀ : ℝ} {φ : ℝ → ℝ → ℝ}
+
+/-- Pointwise convergence of the arc times: `arcTime (φ ε) r → barrierArcTime r` as `ε → 0`, for
+every `r`. Before the barrier's arc time `t + φ ε t ≤ t + barrier t < r`, so the solution's arc
+time is later; after it `t + barrier t > r`, which the pointwise limit carries to `φ ε` for small
+`ε`, so the solution's arc time is earlier. -/
+theorem tendsto_arcTime (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ)
+    (hφ : ∀ ε > 0, IsSolution (fun t x ↦ f t x / ε) τ ξ T (φ ε))
+    (hW : ∀ ε > 0, WithinBounds f τ ξ T (φ ε))
+    (hlim : ∀ s ∈ Ioo τ T, Tendsto (fun ε ↦ φ ε s) (𝓝[>] 0) (𝓝 (barrier f ξ s)))
+    (hT₀ : T₀ ∈ Ioo τ T) (r : ℝ) :
+    Tendsto (fun ε ↦ arcTime τ T₀ (φ ε) r) (𝓝[>] 0) (𝓝 (barrierArcTime f τ ξ T₀ r)) := by
+  have hτ : τ ≤ T₀ := hT₀.1.le
+  have hT₀' : T₀ ∈ Ico τ T := ⟨hT₀.1.le, hT₀.2⟩
+  have hsub : Icc τ T₀ ⊆ Ico τ T := fun t ht ↦ ⟨ht.1, lt_of_le_of_lt ht.2 hT₀.2⟩
+  have hBI := barrierArcTime_mem_Icc (f := f) (ξ := ξ) hτ r
+  refine tendsto_order.2 ⟨fun a ha ↦ ?_, fun b hb' ↦ ?_⟩
+  · filter_upwards [self_mem_nhdsWithin] with ε hε
+    obtain ⟨hcont, hmono⟩ := scaled_continuousOn_monotoneOn hf hε (hφ ε hε) (hW ε hε) hT₀'
+    rcases lt_or_ge a τ with haτ | haτ
+    · exact lt_of_lt_of_le haτ (arcTime_mem_Icc hτ r).1
+    · have hlt := lt_of_lt_barrierArcTime hf hB hτ haτ ha
+      have haI : a ∈ Icc τ T₀ := ⟨haτ, ha.le.trans hBI.2⟩
+      have hbound := (hW ε hε).le_barrier hf hB (hsub haI)
+      by_contra hle
+      have hle' : arcTime τ T₀ (φ ε) r ≤ a := not_lt.mp hle
+      by_cases hr₂ : r ≤ T₀ + φ ε T₀
+      · have hmem := arcTime_mem hτ hcont hr₂
+        have := hmono hmem.1 haI hle'
+        linarith [hmem.2]
+      · rw [arcTime_eq_horizon hτ hmono (not_le.mp hr₂)] at hle'
+        linarith [hBI.2]
+  · rcases le_or_gt b T₀ with hbT | hbT
+    · set s := (barrierArcTime f τ ξ T₀ r + b) / 2 with hs
+      have hsI : s ∈ Icc τ T₀ := ⟨by linarith [hBI.1], by linarith⟩
+      have hsτ : τ < s := by linarith [hBI.1]
+      have hsgt : barrierArcTime f τ ξ T₀ r < s := by linarith
+      have hr : r < s + barrier f ξ s := lt_of_barrierArcTime_lt hτ hsI hsgt
+      have hlim := hlim s ⟨hsτ, lt_of_le_of_lt hsI.2 hT₀.2⟩
+      filter_upwards [hlim.eventually (lt_mem_nhds (by linarith : r - s < barrier f ξ s))]
+        with ε hε
+      have hcand : s ∈ insert T₀ {t | t ∈ Icc τ T₀ ∧ r ≤ t + φ ε t} :=
+        mem_insert_of_mem T₀ ⟨hsI, by linarith⟩
+      exact lt_of_le_of_lt (csInf_le (arcTime_bddBelow hτ r) hcand) (by linarith)
+    · filter_upwards [self_mem_nhdsWithin] with ε hε
+      exact lt_of_le_of_lt (arcTime_mem_Icc hτ r).2 hbT
+
+/-- Uniform convergence of the arc times on every compact range of `r`, by Pólya's lemma: the
+arc times are non-decreasing in `r`, the limit is continuous. -/
+theorem tendstoUniformlyOn_arcTime (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ)
+    (hφ : ∀ ε > 0, IsSolution (fun t x ↦ f t x / ε) τ ξ T (φ ε))
+    (hW : ∀ ε > 0, WithinBounds f τ ξ T (φ ε))
+    (hlim : ∀ s ∈ Ioo τ T, Tendsto (fun ε ↦ φ ε s) (𝓝[>] 0) (𝓝 (barrier f ξ s)))
+    (hT₀ : T₀ ∈ Ioo τ T) {a b : ℝ} (hab : a ≤ b) :
+    TendstoUniformlyOn (fun ε r ↦ arcTime τ T₀ (φ ε) r) (barrierArcTime f τ ξ T₀) (𝓝[>] 0)
+      (Icc a b) := by
+  have hT₀' : T₀ ∈ Ico τ T := ⟨hT₀.1.le, hT₀.2⟩
+  refine tendstoUniformlyOn_Icc_of_monotoneOn hab ?_ ?_
+    (fun r _ ↦ tendsto_arcTime hf hB hφ hW hlim hT₀ r)
+  · filter_upwards [self_mem_nhdsWithin] with ε hε
+    obtain ⟨hcont, hmono⟩ := scaled_continuousOn_monotoneOn hf hε (hφ ε hε) (hW ε hε) hT₀'
+    intro r _ r' _ hrr
+    exact (arcTime_mono_lipschitz hT₀.1.le hcont hmono hrr).1
+  · refine (LipschitzWith.continuous (K := 1) ?_).continuousOn
+    refine LipschitzWith.of_dist_le_mul fun r r' ↦ ?_
+    rw [Real.dist_eq, Real.dist_eq, NNReal.coe_one, one_mul]
+    rcases le_total r r' with h | h
+    · have := barrierArcTime_mono_lipschitz hf hB hT₀.1.le (f := f) (ξ := ξ) h
+      rw [abs_le, abs_of_nonpos (by linarith : r - r' ≤ 0)]; constructor <;> linarith
+    · have := barrierArcTime_mono_lipschitz hf hB hT₀.1.le (f := f) (ξ := ξ) h
+      rw [abs_le, abs_of_nonneg (by linarith : 0 ≤ r - r')]; constructor <;> linarith
+
+end convergence
 
 end TimeMonotoneODEs

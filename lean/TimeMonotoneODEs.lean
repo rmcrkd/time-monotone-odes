@@ -1,14 +1,33 @@
 module
 
-public import TimeMonotoneODEs.Basic
-public import TimeMonotoneODEs.Comparison
-public import TimeMonotoneODEs.ConditionZ
-public import TimeMonotoneODEs.WithinBounds
 public import TimeMonotoneODEs.Uniqueness
-public import TimeMonotoneODEs.Approximation
-public import TimeMonotoneODEs.Profile
-public import TimeMonotoneODEs.SharpnessZ
-public import TimeMonotoneODEs.Polya
-public import TimeMonotoneODEs.ArcTime
+public import TimeMonotoneODEs.Sharpness
 public import TimeMonotoneODEs.SingularLimit
-public import TimeMonotoneODEs.Main
+
+/-!
+# Time-monotone ODEs
+
+Two results on `x' = f (t, x)`, `x (τ) = ξ`, for a field `f` that is continuous and non-decreasing
+in time (`TimeMonotone`), with no regularity in the level `x`. The definitions are in
+`TimeMonotoneODEs/Defs.lean`. The mathematics, with proofs on paper, is in `maths/` of the
+repository.
+
+## Main statements
+
+* `TimeMonotoneODEs.uniqueness`: if `f` is positive just below the start (`PositiveBelowStart`,
+  (P)) and its zero path satisfies (Z) (`ConditionZ`), any two solutions agree wherever both are
+  defined. `TimeMonotoneODEs.monotoneOn_solution`: every solution is then non-decreasing.
+* `TimeMonotoneODEs.sharpness`: (Z) is sharp. Where it fails, some time-monotone field with the
+  same zero path has two different solutions from a start at which (P) holds.
+* `TimeMonotoneODEs.singularLimit_pointwise`: if the barrier is finite (`FiniteBarrier`), the
+  solutions of `ε x' = f (t, x)` within the bounds converge to the barrier as `ε → 0`, at every
+  time after the start.
+* `TimeMonotoneODEs.singularLimit_hausdorff`: their graphs converge in Hausdorff distance to the
+  completed graph of the barrier (`completedGraph`).
+
+## Layout
+
+Each main result has a file at the top level, and the lemmas that only it uses are in the folder
+of the same name. `Defs.lean` and `Basic.lean` hold the shared definitions and facts, and
+`ForMathlib/` general lemmas that are not specific to this work.
+-/

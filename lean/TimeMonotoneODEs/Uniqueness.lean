@@ -1,15 +1,26 @@
 module
 
-public import TimeMonotoneODEs.Comparison
-public import TimeMonotoneODEs.WithinBounds
+public import TimeMonotoneODEs.Uniqueness.Comparison
+public import TimeMonotoneODEs.Uniqueness.WithinBounds
 
 /-!
 # Forward uniqueness under (P) and (Z)
 
-If `f` is time-monotone, positive just below the start, and satisfies (Z), then any two solutions
-from `(τ, ξ)` agree wherever both are defined, and every solution is non-decreasing. The barrier
-need not be finite. Every solution is within the bounds (`IsSolution.withinBounds`), and uniqueness
-within the bounds (`eqOn_of_withinBounds`) applies.
+## Main statements
+
+* `uniqueness`: if `f` is time-monotone, positive just below the start, and satisfies (Z), then
+  any two solutions from `(τ, ξ)` agree wherever both are defined.
+* `monotoneOn_solution`: under the same hypotheses, every solution is non-decreasing.
+
+## Implementation notes
+
+The barrier need not be finite. Every solution is within the bounds
+(`IsSolution.withinBounds`, in `Uniqueness/WithinBounds.lean`), and two solutions within the bounds
+agree (`eqOn_of_withinBounds`, in `Uniqueness/Comparison.lean`).
+
+## References
+
+* `maths/uniqueness.md`, Theorem 1
 -/
 
 @[expose] public section
