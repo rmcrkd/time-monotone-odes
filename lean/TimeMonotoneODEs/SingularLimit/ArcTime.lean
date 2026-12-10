@@ -1,3 +1,8 @@
+/-
+Copyright (c) 2026 Ryan McCrickerd. All rights reserved.
+Released under MIT license as described in the file LICENSE.
+Authors: Ryan McCrickerd
+-/
 module
 
 public import TimeMonotoneODEs.ForMathlib.Polya

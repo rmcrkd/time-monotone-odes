@@ -1,8 +1,24 @@
+/-
+Copyright (c) 2026 Ryan McCrickerd. All rights reserved.
+Released under MIT license as described in the file LICENSE.
+Authors: Ryan McCrickerd
+-/
 module
 
-public import TimeMonotoneODEs.Uniqueness
+public import TimeMonotoneODEs.Basic
+public import TimeMonotoneODEs.Defs
+public import TimeMonotoneODEs.ForMathlib.Crossing
+public import TimeMonotoneODEs.ForMathlib.Polya
 public import TimeMonotoneODEs.Sharpness
+public import TimeMonotoneODEs.Sharpness.Approximation
+public import TimeMonotoneODEs.Sharpness.Field
+public import TimeMonotoneODEs.Sharpness.Profile
 public import TimeMonotoneODEs.SingularLimit
+public import TimeMonotoneODEs.SingularLimit.ArcTime
+public import TimeMonotoneODEs.SingularLimit.Scaled
+public import TimeMonotoneODEs.Uniqueness
+public import TimeMonotoneODEs.Uniqueness.Comparison
+public import TimeMonotoneODEs.Uniqueness.WithinBounds
 
 /-!
 # Time-monotone ODEs

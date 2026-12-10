@@ -3,6 +3,9 @@
 Each ```lean block in README.md and maths/*.md is split at blank lines into pieces. Comment
 lines (starting with --) are dropped. Each piece must then occur in a file of lean/, up to white
 space. So a statement that a reader checks against the text is the statement that Lean proves.
+
+Also check that the root file imports every Lean file of the library. Lake builds only the files
+that the root imports, and the header linter checks only those files.
 """
 
 import re
@@ -22,6 +25,14 @@ def main() -> int:
     files = [p for p in (ROOT / "lean").rglob("*.lean") if ".lake" not in p.parts]
     source = squash(" ".join(p.read_text() for p in files))
     errors = []
+    lib = ROOT / "lean"
+    imports = set(
+        re.findall(r"^public import (\S+)$", (lib / "TimeMonotoneODEs.lean").read_text(), re.M)
+    )
+    for p in sorted((lib / "TimeMonotoneODEs").rglob("*.lean")):
+        module = ".".join(p.relative_to(lib).with_suffix("").parts)
+        if module not in imports:
+            errors.append(f"lean/TimeMonotoneODEs.lean: does not import {module}")
     for doc in DOCS:
         for block in BLOCK.findall(doc.read_text()):
             for piece in re.split(r"\n\s*\n", block):

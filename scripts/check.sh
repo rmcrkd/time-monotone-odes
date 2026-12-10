@@ -11,8 +11,8 @@ git ls-files -z | xargs -0 -I{} find {} -size +2M -print | grep . && fail "file 
 if [ "${1:-}" != "--no-lean" ]; then
   echo "== Lean builds with no warnings (so no sorry)"
   (cd lean && lake build --wfail)
-  echo "== Lean shown in the Markdown is copied exactly from lean/"
-  python3 scripts/statements.py || fail "Lean blocks differ from lean/"
+  echo "== Lean shown in the Markdown is copied exactly from lean/; the root imports every file"
+  python3 scripts/statements.py || fail "Lean blocks differ from lean/, or the root misses a file"
 fi
 
 echo "== Python: lint, format, types"
