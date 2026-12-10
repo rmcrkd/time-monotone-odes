@@ -33,15 +33,15 @@ Assume (P): $f(\tau, \cdot) > 0$ just below $\xi$; and (Z): $\zeta(x) = \mathrm{
 The field may vanish along the solution. The hypotheses read only where $f$ vanishes, and (Z) is the sharpest such condition on $\zeta$. [Proof](maths/uniqueness.md); [examples and counterexamples](maths/examples.md).
 
 ```lean
-theorem uniqueness (hf : InClass f τ ξ) (hP : PositiveBelowStart f τ ξ) (hZ : ConditionZ f τ ξ)
+theorem uniqueness (hf : TimeMonotone f) (hP : PositiveBelowStart f τ ξ) (hZ : ConditionZ f τ ξ)
     (h₁ : IsSolution f τ ξ T₁ φ₁) (h₂ : IsSolution f τ ξ T₂ φ₂) :
     EqOn φ₁ φ₂ (Ico τ (min T₁ T₂))
 
 -- (Z) is sharp: where it fails, a field with the same zero path has two solutions
-theorem sharpness (hf : InClass f τ ξ) {x : ℝ} (hx : zeroPath f x ≠ essLimsup (zeroPath f) x) :
-    ∃ (g : ℝ → ℝ → ℝ) (τ' ξ' : ℝ), ξ' < x ∧ InClass g τ' ξ' ∧ PositiveBelowStart g τ' ξ' ∧
-      zeroPath g = zeroPath f ∧ ∃ (T : ℝ) (φ₁ φ₂ : ℝ → ℝ), IsSolution g τ' ξ' T φ₁ ∧
-        IsSolution g τ' ξ' T φ₂ ∧ ¬ WithinBounds g τ' ξ' T φ₁ ∧ ¬ EqOn φ₁ φ₂ (Ico τ' T)
+theorem sharpness (hf : TimeMonotone f) {x : ℝ} (hx : zeroPath f x ≠ essLimsup (zeroPath f) x) :
+    ∃ (g : ℝ → ℝ → ℝ) (τ ξ : ℝ), ξ < x ∧ TimeMonotone g ∧ PositiveBelowStart g τ ξ ∧
+      zeroPath g = zeroPath f ∧ ∃ (T : ℝ) (φ₁ φ₂ : ℝ → ℝ), IsSolution g τ ξ T φ₁ ∧
+        IsSolution g τ ξ T φ₂ ∧ ¬ WithinBounds g τ ξ T φ₁ ∧ ¬ EqOn φ₁ φ₂ (Ico τ T)
 
 def ConditionZ (f : ℝ → ℝ → ℝ) (τ ξ : ℝ) : Prop :=
   ∀ x, ξ ≤ x → (τ : EReal) < zeroPath f x → zeroPath f x = essLimsup (zeroPath f) x
@@ -58,15 +58,15 @@ Assume the barrier is finite. Let $\varphi_\varepsilon$ solve $\varepsilon x' = 
 No uniqueness and no differentiability are used. For special fields, the same limit is the quasistatic limit of rate-independent systems and the fast-reversion limit of square-root diffusions. [Proof](maths/singular-limit.md); [connections](maths/literature.md#the-singular-limit).
 
 ```lean
-theorem singularLimit_pointwise (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ) {T : ℝ}
-    {φ : ℝ → ℝ → ℝ} (hφ : ∀ ε > 0, IsSolution (fun t x => f t x / ε) τ ξ T (φ ε))
-    (hb : ∀ ε > 0, RespectsBounds f τ ξ T (φ ε)) {t : ℝ} (ht : t ∈ Ioo τ T) :
-    Tendsto (fun ε => φ ε t) (𝓝[>] 0) (𝓝 (barrier f ξ t))
+theorem singularLimit_pointwise (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ) {T : ℝ}
+    {φ : ℝ → ℝ → ℝ} (hφ : ∀ ε > 0, IsSolution (fun t x ↦ f t x / ε) τ ξ T (φ ε))
+    (hW : ∀ ε > 0, WithinBounds f τ ξ T (φ ε)) {t : ℝ} (ht : t ∈ Ioo τ T) :
+    Tendsto (fun ε ↦ φ ε t) (𝓝[>] 0) (𝓝 (barrier f ξ t))
 
-theorem singularLimit_hausdorff (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ)
-    (hφ : ∀ ε > 0, IsSolution (fun t x => f t x / ε) τ ξ T (φ ε))
-    (hb : ∀ ε > 0, RespectsBounds f τ ξ T (φ ε)) (hT₀ : T₀ ∈ Ioo τ T) :
-    Tendsto (fun ε => hausdorffDist (graphOn τ T₀ (φ ε)) (completedGraph f τ ξ T₀))
+theorem singularLimit_hausdorff (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ)
+    (hφ : ∀ ε > 0, IsSolution (fun t x ↦ f t x / ε) τ ξ T (φ ε))
+    (hW : ∀ ε > 0, WithinBounds f τ ξ T (φ ε)) (hT₀ : T₀ ∈ Ioo τ T) :
+    Tendsto (fun ε ↦ hausdorffEDist ((Icc τ T₀).graphOn (φ ε)) (completedGraph f τ ξ T₀))
       (𝓝[>] 0) (𝓝 0)
 ```
 

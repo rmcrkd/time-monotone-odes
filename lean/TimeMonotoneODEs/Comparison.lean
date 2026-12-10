@@ -27,16 +27,16 @@ theorem exists_first_crossing {g : ℝ → ℝ} {a b : ℝ} (hg : ContinuousOn g
     (ha : 0 ≤ g a) (hb : g b < 0) (hab : a ≤ b) :
     ∃ r ∈ Ico a b, g r = 0 ∧ ∀ δ > 0, ∃ t ∈ Ioc r b, t < r + δ ∧ g t < 0 := by
   obtain ⟨S, hS⟩ : ∃ S : Set ℝ, ∀ t, t ∈ S ↔ (t ∈ Icc a b ∧ g t < 0) :=
-    ⟨{t | t ∈ Icc a b ∧ g t < 0}, fun t => Iff.rfl⟩
+    ⟨{t | t ∈ Icc a b ∧ g t < 0}, fun t ↦ Iff.rfl⟩
   have hSne : S.Nonempty := ⟨b, (hS b).mpr ⟨⟨hab, le_rfl⟩, hb⟩⟩
-  have hSbdd : BddBelow S := ⟨a, fun t ht => ((hS t).mp ht).1.1⟩
-  have hra : a ≤ sInf S := le_csInf hSne fun t ht => ((hS t).mp ht).1.1
+  have hSbdd : BddBelow S := ⟨a, fun t ht ↦ ((hS t).mp ht).1.1⟩
+  have hra : a ≤ sInf S := le_csInf hSne fun t ht ↦ ((hS t).mp ht).1.1
   have hrb : sInf S ≤ b := csInf_le hSbdd ((hS b).mpr ⟨⟨hab, le_rfl⟩, hb⟩)
   -- `g ≤ 0` at the infimum, a limit of points where `g < 0`
   have h1 : g (sInf S) ≤ 0 := by
     have hcl : IsClosed (Icc a b ∩ g ⁻¹' Iic 0) :=
       hg.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Iic
-    have hsub : S ⊆ Icc a b ∩ g ⁻¹' Iic 0 := fun t ht =>
+    have hsub : S ⊆ Icc a b ∩ g ⁻¹' Iic 0 := fun t ht ↦
       ⟨((hS t).mp ht).1, le_of_lt ((hS t).mp ht).2⟩
     exact (closure_minimal hsub hcl (csInf_mem_closure hSne hSbdd)).2
   -- `0 ≤ g` at the infimum, since `0 ≤ g` before it
@@ -55,17 +55,17 @@ theorem exists_first_crossing {g : ℝ → ℝ} {a b : ℝ} (hg : ContinuousOn g
         rw [closure_Ico h.ne]; exact ⟨hra, le_rfl⟩
       exact (closure_minimal hsub hcl hmem).2
   have h0 : g (sInf S) = 0 := le_antisymm h1 h2
-  have hrltb : sInf S < b := lt_of_le_of_ne hrb (fun h => by rw [h] at h0; linarith)
-  refine ⟨sInf S, ⟨hra, hrltb⟩, h0, fun δ hδ => ?_⟩
+  have hrltb : sInf S < b := lt_of_le_of_ne hrb (fun h ↦ by rw [h] at h0; linarith)
+  refine ⟨sInf S, ⟨hra, hrltb⟩, h0, fun δ hδ ↦ ?_⟩
   obtain ⟨t, ht, htδ⟩ := exists_lt_of_csInf_lt hSne (show sInf S < sInf S + δ by linarith)
   have hgt : g t < 0 := ((hS t).mp ht).2
   have hlt : sInf S < t :=
-    lt_of_le_of_ne (csInf_le hSbdd ht) (fun h => by rw [h] at h0; linarith)
+    lt_of_le_of_ne (csInf_le hSbdd ht) (fun h ↦ by rw [h] at h0; linarith)
   exact ⟨t, ⟨hlt, ((hS t).mp ht).1.2⟩, htδ, hgt⟩
 
 /-- A solution within the bounds lies at or below any other solution within the bounds, wherever
 both are defined. -/
-theorem le_of_withinBounds (hf : InClass f τ ξ) {T₁ T₂ : ℝ}
+theorem le_of_withinBounds (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ) {T₁ T₂ : ℝ}
     {φ ψ : ℝ → ℝ} (hφ : IsSolution f τ ξ T₁ φ) (bφ : WithinBounds f τ ξ T₁ φ)
     (hψ : IsSolution f τ ξ T₂ ψ) (bψ : WithinBounds f τ ξ T₂ ψ) {t₁ : ℝ}
     (ht₁ : t₁ ∈ Ico τ (min T₁ T₂)) : φ t₁ ≤ ψ t₁ := by
@@ -74,9 +74,9 @@ theorem le_of_withinBounds (hf : InClass f τ ξ) {T₁ T₂ : ℝ}
   have hτt₁ : τ ≤ t₁ := ht₁.1
   have ht₁T₁ : t₁ < T₁ := ht₁.2.trans_le (min_le_left _ _)
   have ht₁T₂ : t₁ < T₂ := ht₁.2.trans_le (min_le_right _ _)
-  have cφ : ContinuousOn φ (Ico τ T₁) := fun t ht => (hφ.deriv t ht).continuousWithinAt
-  have cψ : ContinuousOn ψ (Ico τ T₂) := fun t ht => (hψ.deriv t ht).continuousWithinAt
-  have mψ : MonotoneOn ψ (Ico τ T₂) := monotoneOn_of_withinBounds hf hψ bψ
+  have cφ : ContinuousOn φ (Ico τ T₁) := fun t ht ↦ (hφ.deriv t ht).continuousWithinAt
+  have cψ : ContinuousOn ψ (Ico τ T₂) := fun t ht ↦ (hψ.deriv t ht).continuousWithinAt
+  have mψ : MonotoneOn ψ (Ico τ T₂) := monotoneOn_of_withinBounds hf h₀ hψ bψ
   -- `ψ < φ t₁` just after `t₁` as well
   obtain ⟨ε, hε, hball⟩ := Metric.mem_nhdsWithin_iff.mp
     ((cψ t₁ ⟨hτt₁, ht₁T₂⟩).eventually (gt_mem_nhds hlt))
@@ -92,7 +92,7 @@ theorem le_of_withinBounds (hf : InClass f τ ξ) {T₁ T₂ : ℝ}
     rw [div_mul_eq_mul_div, div_lt_iff₀ (by positivity)]
     nlinarith [mul_pos hmpos hDpos]
   obtain ⟨c, hc⟩ : ∃ c : ℝ → ℝ, ∀ t, c t = t + η * (1 + (t - τ)) :=
-    ⟨fun t => t + η * (1 + (t - τ)), fun t => rfl⟩
+    ⟨fun t ↦ t + η * (1 + (t - τ)), fun t ↦ rfl⟩
   have hc_gt : ∀ t, τ ≤ t → t < c t := by
     intro t ht
     rw [hc]
@@ -104,12 +104,12 @@ theorem le_of_withinBounds (hf : InClass f τ ξ) {T₁ T₂ : ℝ}
   have hcd : ∀ t, HasDerivAt c (1 + η) t := by
     intro t
     have h := ((hasDerivAt_id t).const_mul (1 + η)).add_const (η * (1 - τ))
-    have hfun : c = fun y => (1 + η) * id y + η * (1 - τ) := by
+    have hfun : c = fun y ↦ (1 + η) * id y + η * (1 - τ) := by
       funext y; rw [hc]; simp only [id]; ring
     rw [hfun]
     convert h using 1
     ring
-  have hcc : Continuous c := continuous_iff_continuousAt.mpr fun t => (hcd t).continuousAt
+  have hcc : Continuous c := continuous_iff_continuousAt.mpr fun t ↦ (hcd t).continuousAt
   have hct₁ : c t₁ < t₁ + m := by rw [hc, ← hD]; linarith
   have hcT₂ : c t₁ < T₂ := by linarith
   have hψc : ψ (c t₁) < φ t₁ := by
@@ -118,11 +118,11 @@ theorem le_of_withinBounds (hf : InClass f τ ξ) {T₁ T₂ : ℝ}
       rw [Metric.mem_ball, Real.dist_eq]
       exact abs_lt.mpr ⟨by linarith [hc_gt t₁ hτt₁], by linarith⟩
     exact hball hmem
-  have hmaps : ∀ t ∈ Icc τ t₁, c t ∈ Ico τ T₂ := fun t ht =>
+  have hmaps : ∀ t ∈ Icc τ t₁, c t ∈ Ico τ T₂ := fun t ht ↦
     ⟨ht.1.trans (hc_gt t ht.1).le, (hc_mono t t₁ ht.2).trans_lt hcT₂⟩
-  have hsubφ : Icc τ t₁ ⊆ Ico τ T₁ := fun t ht => ⟨ht.1, ht.2.trans_lt ht₁T₁⟩
+  have hsubφ : Icc τ t₁ ⊆ Ico τ T₁ := fun t ht ↦ ⟨ht.1, ht.2.trans_lt ht₁T₁⟩
   -- the copy minus `φ`: non-negative at `τ`, negative at `t₁`
-  have hgc : ContinuousOn (fun t => ψ (c t) - φ t) (Icc τ t₁) :=
+  have hgc : ContinuousOn (fun t ↦ ψ (c t) - φ t) (Icc τ t₁) :=
     (cψ.comp hcc.continuousOn hmaps).sub (cφ.mono hsubφ)
   have hgτ : 0 ≤ ψ (c τ) - φ τ := by
     rw [hφ.init]
@@ -135,15 +135,15 @@ theorem le_of_withinBounds (hf : InClass f τ ξ) {T₁ T₂ : ℝ}
   have hrT₁ : r ∈ Ico τ T₁ := ⟨hr.1, hr.2.trans ht₁T₁⟩
   have hcr : c r ∈ Ico τ T₂ := hmaps r ⟨hr.1, hr.2.le⟩
   have hx : ξ ≤ φ r := (bφ r hrT₁).1
-  have hF0 : 0 ≤ f r (φ r) := nonneg_of_withinBounds hf bφ hrT₁
+  have hF0 : 0 ≤ f r (φ r) := nonneg_of_withinBounds hf h₀ bφ hrT₁
   have hmono : f r (φ r) ≤ f (c r) (φ r) := hf.mono (φ r) (hc_gt r hr.1).le
   -- the derivative of the difference at `r`, from the right
   have hφd : HasDerivWithinAt φ (f r (φ r)) (Icc r t₁) r :=
-    (hφ.deriv r hrT₁).mono fun t ht => ⟨hr.1.trans ht.1, ht.2.trans_lt ht₁T₁⟩
+    (hφ.deriv r hrT₁).mono fun t ht ↦ ⟨hr.1.trans ht.1, ht.2.trans_lt ht₁T₁⟩
   have hψd : HasDerivWithinAt (ψ ∘ c) (f (c r) (ψ (c r)) * (1 + η)) (Icc r t₁) r :=
     (hψ.deriv (c r) hcr).comp r (hcd r).hasDerivWithinAt
-      fun t ht => hmaps t ⟨hr.1.trans ht.1, ht.2⟩
-  have hgd : HasDerivWithinAt (fun t => ψ (c t) - φ t)
+      fun t ht ↦ hmaps t ⟨hr.1.trans ht.1, ht.2⟩
+  have hgd : HasDerivWithinAt (fun t ↦ ψ (c t) - φ t)
       (f (c r) (ψ (c r)) * (1 + η) - f r (φ r)) (Icc r t₁) r := hψd.sub hφd
   rw [hgr'] at hgd
   rcases lt_or_ge 0 (f (c r) (φ r) * (1 + η) - f r (φ r)) with hd | hd
@@ -155,7 +155,7 @@ theorem le_of_withinBounds (hf : InClass f τ ξ) {T₁ T₂ : ℝ}
       refine ⟨?_, ⟨⟨ht.1.le, ht.2⟩, ne_of_gt ht.1⟩⟩
       rw [Metric.mem_ball, Real.dist_eq]
       exact abs_lt.mpr ⟨by linarith [ht.1], by linarith⟩
-    have hpos : 0 < slope (fun t => ψ (c t) - φ t) r t := hb' hmem
+    have hpos : 0 < slope (fun t ↦ ψ (c t) - φ t) r t := hb' hmem
     rw [slope_def_field] at hpos
     have hnum := mul_pos hpos (sub_pos.mpr ht.1)
     rw [div_mul_cancel₀ _ (sub_pos.mpr ht.1).ne'] at hnum
@@ -182,11 +182,11 @@ theorem le_of_withinBounds (hf : InClass f τ ξ) {T₁ T₂ : ℝ}
 
 /-- Uniqueness within the bounds: two solutions within the bounds agree wherever both are
 defined. -/
-theorem eqOn_of_withinBounds (hf : InClass f τ ξ) {T₁ T₂ : ℝ}
+theorem eqOn_of_withinBounds (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ) {T₁ T₂ : ℝ}
     {φ₁ φ₂ : ℝ → ℝ} (h₁ : IsSolution f τ ξ T₁ φ₁) (b₁ : WithinBounds f τ ξ T₁ φ₁)
     (h₂ : IsSolution f τ ξ T₂ φ₂) (b₂ : WithinBounds f τ ξ T₂ φ₂) :
-    EqOn φ₁ φ₂ (Ico τ (min T₁ T₂)) := fun _ ht =>
-  le_antisymm (le_of_withinBounds hf h₁ b₁ h₂ b₂ ht)
-    (le_of_withinBounds hf h₂ b₂ h₁ b₁ (by rwa [min_comm]))
+    EqOn φ₁ φ₂ (Ico τ (min T₁ T₂)) := fun _ ht ↦
+  le_antisymm (le_of_withinBounds hf h₀ h₁ b₁ h₂ b₂ ht)
+    (le_of_withinBounds hf h₀ h₂ b₂ h₁ b₁ (by rwa [min_comm]))
 
 end TimeMonotoneODEs

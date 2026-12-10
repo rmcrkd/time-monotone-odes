@@ -6,11 +6,11 @@ $$x' = f(t, x), \qquad x(\tau) = \xi,$$
 
 where $f : \mathbb{R}^2 \to \mathbb{R}$ is continuous. The field need not be Lipschitz, or even differentiable, in $x$.
 
-## The class
+## Time-monotone fields
 
 **(N)** Each $f(\cdot, x)$ is non-decreasing.
 
-The field and the start are *in the class* if $f$ is continuous, satisfies (N), and $f(\tau, \xi) \ge 0$.
+The field is *time-monotone* if it is continuous and satisfies (N). The results put no separate condition on the start: (P) gives $f(\tau, \xi) \ge 0$ by continuity, and so does any solution that does not fall below $\xi$.
 
 ## Solutions
 
@@ -55,19 +55,16 @@ The essential upper limit ignores null sets of levels. Since $\zeta$ is upper se
 Each definition as Lean states it, in the order above, copied from [lean/](../lean/) (CI checks the copy). Lean proves the theorems from these definitions, so they are what a reader must check against the text. Where the two differ in form, a note says why they agree.
 
 ```lean
-def NondecreasingInTime : Prop := ∀ x, Monotone fun t => f t x
-
-structure InClass : Prop where
+structure TimeMonotone : Prop where
   continuous : Continuous (Function.uncurry f)
-  mono : NondecreasingInTime f
-  nonneg_start : 0 ≤ f τ ξ
+  monotone : Monotone f
 
 structure IsSolution (T : ℝ) (φ : ℝ → ℝ) : Prop where
   init : φ τ = ξ
   deriv : ∀ t ∈ Ico τ T, HasDerivWithinAt φ (f t (φ t)) (Ico τ T) t
 
 noncomputable def zeroPath (x : ℝ) : EReal :=
-  sSup ((fun t : ℝ => (t : EReal)) '' {t | f t x ≤ 0})
+  sSup ((fun t : ℝ ↦ (t : EReal)) '' {t | f t x ≤ 0})
 
 def zeroLevels (t : ℝ) : Set ℝ := {x | ξ ≤ x ∧ f t x ≤ 0}
 
@@ -78,10 +75,7 @@ def BelowZeroLevels (t x : ℝ) : Prop := ∀ y ∈ zeroLevels f ξ t, x ≤ y
 def WithinBounds (T : ℝ) (φ : ℝ → ℝ) : Prop :=
   ∀ t ∈ Ico τ T, ξ ≤ φ t ∧ BelowZeroLevels f ξ t (φ t)
 
-def RespectsBounds (T : ℝ) (φ : ℝ → ℝ) : Prop :=
-  ∀ t ∈ Ico τ T, ξ ≤ φ t ∧ φ t ≤ barrier f ξ t
-
-def PositiveBelowStart : Prop := ∃ δ > 0, ∀ x ∈ Ico (ξ - δ) ξ, 0 < f τ x
+def PositiveBelowStart : Prop := ∀ᶠ x in 𝓝[<] ξ, 0 < f τ x
 
 noncomputable def essLimsup (ζ : ℝ → EReal) (x : ℝ) : EReal :=
   limsup ζ (𝓝[≠] x ⊓ ae volume)
@@ -89,9 +83,11 @@ noncomputable def essLimsup (ζ : ℝ → EReal) (x : ℝ) : EReal :=
 def ConditionZ (f : ℝ → ℝ → ℝ) (τ ξ : ℝ) : Prop :=
   ∀ x, ξ ≤ x → (τ : EReal) < zeroPath f x → zeroPath f x = essLimsup (zeroPath f) x
 
-def FiniteBarrier : Prop := ∀ t, τ ≤ t → (zeroLevels f ξ t).Nonempty
+def FiniteBarrier : Prop := ∀ t ≥ τ, (zeroLevels f ξ t).Nonempty
 ```
 
 In Lean, $T$ is finite; a solution over $[\tau, \infty)$ is one over every $[\tau, T)$. Lean asks only for the derivative. It is continuous, as $f$ and $\varphi$ are, so $\varphi$ is $C^1$.
 
-In Lean the barrier is a real number, and $\inf \emptyset$ is $0$, not $\infty$. So `WithinBounds` reads $\varphi \le \overline{\varphi}$ as "$\varphi$ lies at or below every zero level", which is right also where $\overline{\varphi} = \infty$. `RespectsBounds` reads it literally; it is used only under (B), where the two agree (`respectsBounds_iff_withinBounds`).
+`Monotone f` uses the pointwise order on functions: $s \le t$ gives $f(s, x) \le f(t, x)$ at every level $x$, which is (N). `PositiveBelowStart` reads "for every $x < \xi$ close enough to $\xi$, $f(\tau, x) > 0$", which is (P) (`positiveBelowStart_iff`).
+
+In Lean the barrier is a real number, and $\inf \emptyset$ is $0$, not $\infty$. So `WithinBounds` reads $\varphi \le \overline{\varphi}$ as "$\varphi$ lies at or below every zero level", which is right also where $\overline{\varphi} = \infty$.

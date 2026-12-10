@@ -29,7 +29,7 @@ variable {f : ℝ → ℝ → ℝ} {τ ξ : ℝ}
 
 /-- Below the barrier at time `t` the field is bounded away from zero on a rectangle
 `[s, t] × [ξ, x]` with `s < t`. -/
-theorem exists_pos_lower_bound (hf : InClass f τ ξ) {t x : ℝ} (hτt : τ < t) (hξx : ξ ≤ x)
+theorem exists_pos_lower_bound (hf : TimeMonotone f) {t x : ℝ} (hτt : τ < t) (hξx : ξ ≤ x)
     (hx : x < barrier f ξ t) :
     ∃ s ∈ Ico τ t, ∃ c > 0, ∀ u ∈ Icc s t, ∀ y ∈ Icc ξ x, c ≤ f u y := by
   have hopen : IsOpen {p : ℝ × ℝ | 0 < f p.1 p.2} := isOpen_lt continuous_const hf.continuous
@@ -58,31 +58,39 @@ theorem exists_pos_lower_bound (hf : InClass f τ ξ) {t x : ℝ} (hτt : τ < t
   have hcomp : IsCompact (Icc s t ×ˢ Icc ξ x) := isCompact_Icc.prod isCompact_Icc
   have hne : (Icc s t ×ˢ Icc ξ x).Nonempty := ⟨(t, ξ), ⟨hst.le, le_rfl⟩, ⟨le_rfl, hξx⟩⟩
   obtain ⟨p, hp, hmin⟩ := hcomp.exists_isMinOn hne hf.continuous.continuousOn
-  refine ⟨s, ⟨hτs, hst⟩, Function.uncurry f p, hrect hp, fun u hu y hy => ?_⟩
+  refine ⟨s, ⟨hτs, hst⟩, Function.uncurry f p, hrect hp, fun u hu y hy ↦ ?_⟩
   exact isMinOn_iff.mp hmin (u, y) ⟨hu, hy⟩
 
 /-- A solution of `ε x' = f (t, x)` within the bounds is non-decreasing. -/
-theorem monotoneOn_of_scaled (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ) {T ε : ℝ}
-    (hε : 0 < ε) {ψ : ℝ → ℝ} (hψ : IsSolution (fun t x => f t x / ε) τ ξ T ψ)
-    (hb : RespectsBounds f τ ξ T ψ) : MonotoneOn ψ (Ico τ T) :=
-  hψ.monotoneOn fun _ ht => div_nonneg (nonneg_of_respectsBounds hf hF hb ht) hε.le
+theorem monotoneOn_of_scaled (hf : TimeMonotone f) {T ε : ℝ}
+    (hε : 0 < ε) {ψ : ℝ → ℝ} (hψ : IsSolution (fun t x ↦ f t x / ε) τ ξ T ψ)
+    (hW : WithinBounds f τ ξ T ψ) : MonotoneOn ψ (Ico τ T) :=
+  by
+  rcases lt_or_ge τ T with hT | hT
+  · have h₀ : 0 ≤ f τ ξ := by
+      have h := mul_nonneg (hψ.nonneg_start hT fun t ht ↦ (hW t ht).1) hε.le
+      rwa [div_mul_cancel₀ _ hε.ne'] at h
+    exact hψ.monotoneOn fun _ ht ↦ div_nonneg (nonneg_of_withinBounds hf h₀ hW ht) hε.le
+  · rw [Ico_eq_empty (not_lt.mpr hT)]
+    exact fun _ h ↦ h.elim
 
 /-- The singular limit at every time: for each `ε > 0` let `φ ε` solve `ε x' = f (t, x)` from
 `(τ, ξ)` on `[τ, T)` within the bounds. Then `φ ε t` tends to the barrier at `t` as `ε → 0`, at
 every `t ∈ (τ, T)`. -/
-theorem singularLimit_pointwise (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ) {T : ℝ}
-    {φ : ℝ → ℝ → ℝ} (hφ : ∀ ε > 0, IsSolution (fun t x => f t x / ε) τ ξ T (φ ε))
-    (hb : ∀ ε > 0, RespectsBounds f τ ξ T (φ ε)) {t : ℝ} (ht : t ∈ Ioo τ T) :
-    Tendsto (fun ε => φ ε t) (𝓝[>] 0) (𝓝 (barrier f ξ t)) := by
+theorem singularLimit_pointwise (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ) {T : ℝ}
+    {φ : ℝ → ℝ → ℝ} (hφ : ∀ ε > 0, IsSolution (fun t x ↦ f t x / ε) τ ξ T (φ ε))
+    (hW : ∀ ε > 0, WithinBounds f τ ξ T (φ ε)) {t : ℝ} (ht : t ∈ Ioo τ T) :
+    Tendsto (fun ε ↦ φ ε t) (𝓝[>] 0) (𝓝 (barrier f ξ t)) := by
   rw [Metric.tendsto_nhdsWithin_nhds]
   intro η hη
   have htI : t ∈ Ico τ T := ⟨ht.1.le, ht.2⟩
   by_cases hx : barrier f ξ t - η / 2 ≤ ξ
   · refine ⟨1, one_pos, ?_⟩
     intro ε hε _
-    have h := hb ε hε t htI
+    have h := hW ε hε t htI
+    have h2 := (hW ε hε).le_barrier hf hB htI
     rw [Real.dist_eq]
-    exact abs_lt.mpr ⟨by linarith [h.1], by linarith [h.2]⟩
+    exact abs_lt.mpr ⟨by linarith [h.1], by linarith [h2]⟩
   · have hx' : ξ < barrier f ξ t - η / 2 := not_le.mp hx
     obtain ⟨s, hs, c, hc, hlow⟩ := exists_pos_lower_bound hf ht.1 hx'.le
       (by linarith : barrier f ξ t - η / 2 < barrier f ξ t)
@@ -96,22 +104,22 @@ theorem singularLimit_pointwise (hf : InClass f τ ξ) (hF : FiniteBarrier f τ 
     have hεlt : ε < c * (t - s) / (x - ξ) := by
       rw [Real.dist_eq, sub_zero] at hdist
       exact (abs_lt.mp hdist).2
-    have hbε := hb ε hε0
+    have hbε := hW ε hε0
     have hsol := hφ ε hε0
     have hge : x ≤ φ ε t := by
       by_contra hcon
       have hlt : φ ε t < x := not_le.mp hcon
-      have hsubI : Icc s t ⊆ Ico τ T := fun u hu => ⟨hs.1.trans hu.1, hu.2.trans_lt ht.2⟩
-      have cφ : ContinuousOn (φ ε) (Icc s t) := fun u hu =>
+      have hsubI : Icc s t ⊆ Ico τ T := fun u hu ↦ ⟨hs.1.trans hu.1, hu.2.trans_lt ht.2⟩
+      have cφ : ContinuousOn (φ ε) (Icc s t) := fun u hu ↦
         ((hsol.deriv u (hsubI hu)).continuousWithinAt).mono hsubI
       -- the solution is non-decreasing on `[s, t]`, so it stays in the rectangle
       have hmono : MonotoneOn (φ ε) (Icc s t) :=
-        (monotoneOn_of_scaled hf hF hε0 hsol hbε).mono hsubI
+        (monotoneOn_of_scaled hf hε0 hsol hbε).mono hsubI
       -- there its slope is at least `c / ε`
-      have hmono2 : MonotoneOn (fun u => φ ε u - c / ε * u) (Icc s t) := by
+      have hmono2 : MonotoneOn (fun u ↦ φ ε u - c / ε * u) (Icc s t) := by
         refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc s t)
           (cφ.sub (continuousOn_const.mul continuousOn_id))
-          (f' := fun u => f u (φ ε u) / ε - c / ε * 1) ?_ ?_
+          (f' := fun u ↦ f u (φ ε u) / ε - c / ε * 1) ?_ ?_
         · intro u hu
           rw [interior_Icc] at hu ⊢
           exact ((hsol.deriv u (hsubI (Ioo_subset_Icc_self hu))).mono
@@ -134,10 +142,10 @@ theorem singularLimit_pointwise (hf : InClass f τ ξ) (hF : FiniteBarrier f τ 
       rw [div_lt_iff₀ hε0] at h7
       have h8 : ε * (x - ξ) < c * (t - s) := (lt_div_iff₀ (by linarith : (0 : ℝ) < x - ξ)).mp hεlt
       nlinarith
-    have h := hbε t htI
+    have h := hbε.le_barrier hf hB htI
     rw [hxdef] at hge
     rw [Real.dist_eq]
-    exact abs_lt.mpr ⟨by linarith, by linarith [h.2]⟩
+    exact abs_lt.mpr ⟨by linarith, by linarith [h]⟩
 
 section convergence
 
@@ -145,34 +153,34 @@ variable {T T₀ : ℝ} {φ : ℝ → ℝ → ℝ}
 
 /-- A solution of `ε x' = f (t, x)` within the bounds is continuous and non-decreasing on the
 horizon `[τ, T₀]`. -/
-theorem scaled_continuousOn_monotoneOn (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ) {ε : ℝ}
-    (hε : 0 < ε) {ψ : ℝ → ℝ} (hψ : IsSolution (fun t x => f t x / ε) τ ξ T ψ)
-    (hbψ : RespectsBounds f τ ξ T ψ) (hT₀ : T₀ ∈ Ico τ T) :
+theorem scaled_continuousOn_monotoneOn (hf : TimeMonotone f) {ε : ℝ}
+    (hε : 0 < ε) {ψ : ℝ → ℝ} (hψ : IsSolution (fun t x ↦ f t x / ε) τ ξ T ψ)
+    (hW : WithinBounds f τ ξ T ψ) (hT₀ : T₀ ∈ Ico τ T) :
     ContinuousOn ψ (Icc τ T₀) ∧ MonotoneOn ψ (Icc τ T₀) := by
-  have hsub : Icc τ T₀ ⊆ Ico τ T := fun t ht => ⟨ht.1, lt_of_le_of_lt ht.2 hT₀.2⟩
-  exact ⟨fun t ht => ((hψ.deriv t (hsub ht)).continuousWithinAt).mono hsub,
-    (monotoneOn_of_scaled hf hF hε hψ hbψ).mono hsub⟩
+  have hsub : Icc τ T₀ ⊆ Ico τ T := fun t ht ↦ ⟨ht.1, lt_of_le_of_lt ht.2 hT₀.2⟩
+  exact ⟨fun t ht ↦ ((hψ.deriv t (hsub ht)).continuousWithinAt).mono hsub,
+    (monotoneOn_of_scaled hf hε hψ hW).mono hsub⟩
 
 /-- Pointwise convergence of the arc times: `arcTime (φ ε) r → barrierArcTime r` as `ε → 0`, for
 every `r`. Before the barrier's arc time `t + φ ε t ≤ t + barrier t < r`, so the solution's arc
 time is later; after it `t + barrier t > r`, which the pointwise limit carries to `φ ε` for small
 `ε`, so the solution's arc time is earlier. -/
-theorem tendsto_arcTime (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ)
-    (hφ : ∀ ε > 0, IsSolution (fun t x => f t x / ε) τ ξ T (φ ε))
-    (hb : ∀ ε > 0, RespectsBounds f τ ξ T (φ ε)) (hT₀ : T₀ ∈ Ioo τ T) (r : ℝ) :
-    Tendsto (fun ε => arcTime τ T₀ (φ ε) r) (𝓝[>] 0) (𝓝 (barrierArcTime f τ ξ T₀ r)) := by
+theorem tendsto_arcTime (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ)
+    (hφ : ∀ ε > 0, IsSolution (fun t x ↦ f t x / ε) τ ξ T (φ ε))
+    (hW : ∀ ε > 0, WithinBounds f τ ξ T (φ ε)) (hT₀ : T₀ ∈ Ioo τ T) (r : ℝ) :
+    Tendsto (fun ε ↦ arcTime τ T₀ (φ ε) r) (𝓝[>] 0) (𝓝 (barrierArcTime f τ ξ T₀ r)) := by
   have hτ : τ ≤ T₀ := hT₀.1.le
   have hT₀' : T₀ ∈ Ico τ T := ⟨hT₀.1.le, hT₀.2⟩
-  have hsub : Icc τ T₀ ⊆ Ico τ T := fun t ht => ⟨ht.1, lt_of_le_of_lt ht.2 hT₀.2⟩
-  have hB := barrierArcTime_mem_Icc (f := f) (ξ := ξ) hτ r
-  refine tendsto_order.2 ⟨fun a ha => ?_, fun b hb' => ?_⟩
+  have hsub : Icc τ T₀ ⊆ Ico τ T := fun t ht ↦ ⟨ht.1, lt_of_le_of_lt ht.2 hT₀.2⟩
+  have hBI := barrierArcTime_mem_Icc (f := f) (ξ := ξ) hτ r
+  refine tendsto_order.2 ⟨fun a ha ↦ ?_, fun b hb' ↦ ?_⟩
   · filter_upwards [self_mem_nhdsWithin] with ε hε
-    obtain ⟨hcont, hmono⟩ := scaled_continuousOn_monotoneOn hf hF hε (hφ ε hε) (hb ε hε) hT₀'
+    obtain ⟨hcont, hmono⟩ := scaled_continuousOn_monotoneOn hf hε (hφ ε hε) (hW ε hε) hT₀'
     rcases lt_or_ge a τ with haτ | haτ
     · exact lt_of_lt_of_le haτ (arcTime_mem_Icc hτ r).1
-    · have hlt := lt_of_lt_barrierArcTime hf hF hτ haτ ha
-      have haI : a ∈ Icc τ T₀ := ⟨haτ, ha.le.trans hB.2⟩
-      have hbound := (hb ε hε a (hsub haI)).2
+    · have hlt := lt_of_lt_barrierArcTime hf hB hτ haτ ha
+      have haI : a ∈ Icc τ T₀ := ⟨haτ, ha.le.trans hBI.2⟩
+      have hbound := (hW ε hε).le_barrier hf hB (hsub haI)
       by_contra hle
       have hle' : arcTime τ T₀ (φ ε) r ≤ a := not_lt.mp hle
       by_cases hr₂ : r ≤ T₀ + φ ε T₀
@@ -180,14 +188,14 @@ theorem tendsto_arcTime (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ)
         have := hmono hmem.1 haI hle'
         linarith [hmem.2]
       · rw [arcTime_eq_horizon hτ hmono (not_le.mp hr₂)] at hle'
-        linarith [hB.2]
+        linarith [hBI.2]
   · rcases le_or_gt b T₀ with hbT | hbT
     · set s := (barrierArcTime f τ ξ T₀ r + b) / 2 with hs
-      have hsI : s ∈ Icc τ T₀ := ⟨by linarith [hB.1], by linarith⟩
-      have hsτ : τ < s := by linarith [hB.1]
+      have hsI : s ∈ Icc τ T₀ := ⟨by linarith [hBI.1], by linarith⟩
+      have hsτ : τ < s := by linarith [hBI.1]
       have hsgt : barrierArcTime f τ ξ T₀ r < s := by linarith
       have hr : r < s + barrier f ξ s := lt_of_barrierArcTime_lt hτ hsI hsgt
-      have hlim := singularLimit_pointwise hf hF hφ hb (t := s) ⟨hsτ, lt_of_le_of_lt hsI.2 hT₀.2⟩
+      have hlim := singularLimit_pointwise hf hB hφ hW (t := s) ⟨hsτ, lt_of_le_of_lt hsI.2 hT₀.2⟩
       filter_upwards [hlim.eventually (lt_mem_nhds (by linarith : r - s < barrier f ξ s))]
         with ε hε
       have hcand : s ∈ insert T₀ {t | t ∈ Icc τ T₀ ∧ r ≤ t + φ ε t} :=
@@ -198,25 +206,25 @@ theorem tendsto_arcTime (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ)
 
 /-- Uniform convergence of the arc times on every compact range of `r`, by Pólya's lemma: the
 arc times are non-decreasing in `r`, the limit is continuous. -/
-theorem tendstoUniformlyOn_arcTime (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ)
-    (hφ : ∀ ε > 0, IsSolution (fun t x => f t x / ε) τ ξ T (φ ε))
-    (hb : ∀ ε > 0, RespectsBounds f τ ξ T (φ ε)) (hT₀ : T₀ ∈ Ioo τ T) {a b : ℝ} (hab : a ≤ b) :
-    TendstoUniformlyOn (fun ε r => arcTime τ T₀ (φ ε) r) (barrierArcTime f τ ξ T₀) (𝓝[>] 0)
+theorem tendstoUniformlyOn_arcTime (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ)
+    (hφ : ∀ ε > 0, IsSolution (fun t x ↦ f t x / ε) τ ξ T (φ ε))
+    (hW : ∀ ε > 0, WithinBounds f τ ξ T (φ ε)) (hT₀ : T₀ ∈ Ioo τ T) {a b : ℝ} (hab : a ≤ b) :
+    TendstoUniformlyOn (fun ε r ↦ arcTime τ T₀ (φ ε) r) (barrierArcTime f τ ξ T₀) (𝓝[>] 0)
       (Icc a b) := by
   have hT₀' : T₀ ∈ Ico τ T := ⟨hT₀.1.le, hT₀.2⟩
   refine tendstoUniformlyOn_Icc_of_monotoneOn hab ?_ ?_
-    (fun r _ => tendsto_arcTime hf hF hφ hb hT₀ r)
+    (fun r _ ↦ tendsto_arcTime hf hB hφ hW hT₀ r)
   · filter_upwards [self_mem_nhdsWithin] with ε hε
-    obtain ⟨hcont, hmono⟩ := scaled_continuousOn_monotoneOn hf hF hε (hφ ε hε) (hb ε hε) hT₀'
+    obtain ⟨hcont, hmono⟩ := scaled_continuousOn_monotoneOn hf hε (hφ ε hε) (hW ε hε) hT₀'
     intro r _ r' _ hrr
     exact (arcTime_mono_lipschitz hT₀.1.le hcont hmono hrr).1
   · refine (LipschitzWith.continuous (K := 1) ?_).continuousOn
-    refine LipschitzWith.of_dist_le_mul fun r r' => ?_
+    refine LipschitzWith.of_dist_le_mul fun r r' ↦ ?_
     rw [Real.dist_eq, Real.dist_eq, NNReal.coe_one, one_mul]
     rcases le_total r r' with h | h
-    · have := barrierArcTime_mono_lipschitz hf hF hT₀.1.le (f := f) (ξ := ξ) h
+    · have := barrierArcTime_mono_lipschitz hf hB hT₀.1.le (f := f) (ξ := ξ) h
       rw [abs_le, abs_of_nonpos (by linarith : r - r' ≤ 0)]; constructor <;> linarith
-    · have := barrierArcTime_mono_lipschitz hf hF hT₀.1.le (f := f) (ξ := ξ) h
+    · have := barrierArcTime_mono_lipschitz hf hB hT₀.1.le (f := f) (ξ := ξ) h
       rw [abs_le, abs_of_nonneg (by linarith : 0 ≤ r - r')]; constructor <;> linarith
 
 end convergence
@@ -225,14 +233,11 @@ section hausdorff
 
 variable {T T₀ : ℝ} {φ : ℝ → ℝ → ℝ}
 
-/-- The graph of a path over `[τ, T₀]`, as a set of the plane. -/
-def graphOn (τ T₀ : ℝ) (ψ : ℝ → ℝ) : Set (ℝ × ℝ) := (fun t => (t, ψ t)) '' Icc τ T₀
-
 /-- The completed graph of the barrier over `[τ, T₀]`: its graph with a vertical segment across
 each jump and one at `τ` from `ξ`, traced in the arc coordinate by
 `r ↦ (barrierArcTime r, r - barrierArcTime r)` for `r ∈ [τ + ξ, T₀ + barrier T₀]`. -/
 noncomputable def completedGraph (f : ℝ → ℝ → ℝ) (τ ξ T₀ : ℝ) : Set (ℝ × ℝ) :=
-  (fun r => (barrierArcTime f τ ξ T₀ r, r - barrierArcTime f τ ξ T₀ r)) ''
+  (fun r ↦ (barrierArcTime f τ ξ T₀ r, r - barrierArcTime f τ ξ T₀ r)) ''
     Icc (τ + ξ) (T₀ + barrier f ξ T₀)
 
 /-- The singular limit of the graphs: for each `ε > 0` let `φ ε` solve `ε x' = f (t, x)` from
@@ -240,41 +245,44 @@ noncomputable def completedGraph (f : ℝ → ℝ → ℝ) (τ ξ T₀ : ℝ) : 
 `φ ε` converges in Hausdorff distance to the completed graph of the barrier as `ε → 0`. The plane
 `ℝ × ℝ` carries the sup metric; the Euclidean distance is at most `√2` times it, so the
 convergence holds for the Euclidean metric as well. -/
-theorem singularLimit_hausdorff (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ)
-    (hφ : ∀ ε > 0, IsSolution (fun t x => f t x / ε) τ ξ T (φ ε))
-    (hb : ∀ ε > 0, RespectsBounds f τ ξ T (φ ε)) (hT₀ : T₀ ∈ Ioo τ T) :
-    Tendsto (fun ε => hausdorffDist (graphOn τ T₀ (φ ε)) (completedGraph f τ ξ T₀)) (𝓝[>] 0)
-      (𝓝 0) := by
+theorem singularLimit_hausdorff (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ)
+    (hφ : ∀ ε > 0, IsSolution (fun t x ↦ f t x / ε) τ ξ T (φ ε))
+    (hW : ∀ ε > 0, WithinBounds f τ ξ T (φ ε)) (hT₀ : T₀ ∈ Ioo τ T) :
+    Tendsto (fun ε ↦ hausdorffEDist ((Icc τ T₀).graphOn (φ ε)) (completedGraph f τ ξ T₀))
+      (𝓝[>] 0) (𝓝 0) := by
   have hτ : τ ≤ T₀ := hT₀.1.le
   have hT₀' : T₀ ∈ Ico τ T := ⟨hT₀.1.le, hT₀.2⟩
-  have hsub : Icc τ T₀ ⊆ Ico τ T := fun t ht => ⟨ht.1, lt_of_le_of_lt ht.2 hT₀.2⟩
-  have hξT : ξ ≤ barrier f ξ T₀ := le_barrier hf hF hτ
+  have hsub : Icc τ T₀ ⊆ Ico τ T := fun t ht ↦ ⟨ht.1, lt_of_le_of_lt ht.2 hT₀.2⟩
+  have hξT : ξ ≤ barrier f ξ T₀ := le_barrier hf hB hτ
   set R := T₀ + barrier f ξ T₀ with hR
   have hτξR : τ + ξ ≤ R := by linarith
   -- the uniform convergence of the arc times on `[τ + ξ, R]`, and the pointwise limit at `T₀`
-  have hunif := tendstoUniformlyOn_arcTime hf hF hφ hb hT₀ hτξR
+  have hunif := tendstoUniformlyOn_arcTime hf hB hφ hW hT₀ hτξR
   rw [Metric.tendstoUniformlyOn_iff] at hunif
-  have hT₀lim := singularLimit_pointwise hf hF hφ hb (t := T₀) hT₀
-  rw [Metric.tendsto_nhds]
-  intro η hη
+  have hT₀lim := singularLimit_pointwise hf hB hφ hW (t := T₀) hT₀
+  rw [ENNReal.tendsto_nhds_zero]
+  intro e he
+  obtain ⟨η, -, hηpos, hηe⟩ := ENNReal.lt_iff_exists_real_btwn.mp he
+  have hη : 0 < η := ENNReal.ofReal_pos.mp hηpos
   filter_upwards [hunif (η / 2) (by positivity), hT₀lim.eventually (lt_mem_nhds
     (by linarith : barrier f ξ T₀ - η / 4 < barrier f ξ T₀)), self_mem_nhdsWithin]
     with ε hεu hεT hε
-  obtain ⟨hcont, hmono⟩ := scaled_continuousOn_monotoneOn hf hF hε (hφ ε hε) (hb ε hε) hT₀'
+  obtain ⟨hcont, hmono⟩ := scaled_continuousOn_monotoneOn hf hε (hφ ε hε) (hW ε hε) hT₀'
   have hinit : φ ε τ = ξ := (hφ ε hε).init
-  have hbT : φ ε T₀ ≤ barrier f ξ T₀ := (hb ε hε T₀ (hsub ⟨hτ, le_rfl⟩)).2
+  have hbT : φ ε T₀ ≤ barrier f ξ T₀ := (hW ε hε).le_barrier hf hB (hsub ⟨hτ, le_rfl⟩)
   have hgap : barrier f ξ T₀ - φ ε T₀ < η / 4 := by linarith
-  rw [Real.dist_eq, sub_zero, abs_of_nonneg hausdorffDist_nonneg]
-  refine lt_of_le_of_lt (hausdorffDist_le_of_mem_dist (r := η / 2) (by positivity) ?_ ?_)
-    (by linarith)
+  refine (hausdorffEDist_le_of_mem_edist (r := ENNReal.ofReal (η / 2)) ?_ ?_).trans
+    ((ENNReal.ofReal_le_ofReal (by linarith)).trans hηe.le)
   · -- a graph point `(t, φ ε t)` is the arc point at `r = t + φ ε t`, within `η / 2` of the
     -- barrier's arc point at the same `r`
     rintro _ ⟨t, ht, rfl⟩
     have hrI : t + φ ε t ∈ Icc (τ + ξ) R := by
       refine ⟨?_, ?_⟩
-      · have := (hb ε hε t (hsub ht)).1; linarith [ht.1]
+      · have := (hW ε hε t (hsub ht)).1; linarith [ht.1]
       · have := hmono ht ⟨hτ, le_rfl⟩ ht.2; linarith [ht.2]
     refine ⟨_, ⟨t + φ ε t, hrI, rfl⟩, ?_⟩
+    rw [edist_dist]
+    refine ENNReal.ofReal_le_ofReal ?_
     have hA := arcTime_add hτ hcont hmono ht
     have hd := hεu _ hrI
     rw [hA, Real.dist_eq] at hd
@@ -291,6 +299,8 @@ theorem singularLimit_hausdorff (hf : InClass f τ ξ) (hF : FiniteBarrier f τ 
     by_cases hcap : r ≤ T₀ + φ ε T₀
     · have hm := arcTime_mem hτ hcont hcap
       refine ⟨(arcTime τ T₀ (φ ε) r, φ ε (arcTime τ T₀ (φ ε) r)), ⟨_, hm.1, rfl⟩, ?_⟩
+      rw [edist_dist]
+      refine ENNReal.ofReal_le_ofReal ?_
       have heq := arcTime_eq hτ hcont hinit hrI.1 hcap
       have hd := hεu r hrI
       rw [Real.dist_eq] at hd
@@ -303,8 +313,10 @@ theorem singularLimit_hausdorff (hf : InClass f τ ξ) (hF : FiniteBarrier f τ 
     · -- `r ∈ (T₀ + φ ε T₀, R]`: here `T₀ - t̄ r ≤ R - r < η / 4`, and the second coordinate is
       -- within `η / 2` of `φ ε T₀`
       refine ⟨(T₀, φ ε T₀), ⟨T₀, ⟨hτ, le_rfl⟩, rfl⟩, ?_⟩
-      have hB := barrierArcTime_mem_Icc (f := f) (ξ := ξ) hτ r
-      have hL := (barrierArcTime_mono_lipschitz hf hF hτ (f := f) (ξ := ξ) hrI.2).2
+      rw [edist_dist]
+      refine ENNReal.ofReal_le_ofReal ?_
+      have hBI := barrierArcTime_mem_Icc (f := f) (ξ := ξ) hτ r
+      have hL := (barrierArcTime_mono_lipschitz hf hB hτ (f := f) (ξ := ξ) hrI.2).2
       have hRR : barrierArcTime f τ ξ T₀ R = T₀ := by
         refine le_antisymm (barrierArcTime_mem_Icc hτ R).2 ?_
         exact le_csSup (barrierArcTime_bddAbove hτ R) (mem_insert_of_mem τ ⟨⟨hτ, le_rfl⟩, le_rfl⟩)
@@ -313,8 +325,8 @@ theorem singularLimit_hausdorff (hf : InClass f τ ξ) (hF : FiniteBarrier f τ 
       have h2 : R - r < η / 4 := by linarith [not_le.mp hcap]
       rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq, max_le_iff]
       constructor
-      · rw [abs_le]; constructor <;> linarith [hB.2]
-      · rw [abs_le]; constructor <;> linarith [not_le.mp hcap, hB.2]
+      · rw [abs_le]; constructor <;> linarith [hBI.2]
+      · rw [abs_le]; constructor <;> linarith [not_le.mp hcap, hBI.2]
 
 end hausdorff
 

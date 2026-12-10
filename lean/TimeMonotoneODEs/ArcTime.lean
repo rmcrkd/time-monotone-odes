@@ -56,14 +56,14 @@ infimum is a member with `r ≤ t + φ t`. -/
 theorem arcTime_mem (hτ : τ ≤ T₀) (hcont : ContinuousOn φ (Icc τ T₀)) {r : ℝ}
     (hr₂ : r ≤ T₀ + φ T₀) : arcTime τ T₀ φ r ∈ {t | t ∈ Icc τ T₀ ∧ r ≤ t + φ t} := by
   have hclosed : IsClosed {t | t ∈ Icc τ T₀ ∧ r ≤ t + φ t} := by
-    have : {t | t ∈ Icc τ T₀ ∧ r ≤ t + φ t} = Icc τ T₀ ∩ (fun t => t + φ t) ⁻¹' Ici r := by
+    have : {t | t ∈ Icc τ T₀ ∧ r ≤ t + φ t} = Icc τ T₀ ∩ (fun t ↦ t + φ t) ⁻¹' Ici r := by
       ext t; simp [mem_Ici]
     rw [this]
     exact (continuousOn_id.add hcont).preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici
   have hins : insert T₀ {t | t ∈ Icc τ T₀ ∧ r ≤ t + φ t} = {t | t ∈ Icc τ T₀ ∧ r ≤ t + φ t} :=
     insert_eq_of_mem ⟨⟨hτ, le_rfl⟩, hr₂⟩
   unfold arcTime; rw [hins]
-  exact hclosed.csInf_mem ⟨T₀, ⟨hτ, le_rfl⟩, hr₂⟩ ⟨τ, fun t ht => ht.1.1⟩
+  exact hclosed.csInf_mem ⟨T₀, ⟨hτ, le_rfl⟩, hr₂⟩ ⟨τ, fun t ht ↦ ht.1.1⟩
 
 /-- Before the arc time, within the horizon, `t + φ t < r`. -/
 theorem lt_of_lt_arcTime (hτ : τ ≤ T₀) {r t : ℝ} (hτt : τ ≤ t) (ht : t < arcTime τ T₀ φ r) :
@@ -92,7 +92,7 @@ theorem arcTime_eq (hτ : τ ≤ T₀) (hcont : ContinuousOn φ (Icc τ T₀)) (
   rcases eq_or_lt_of_le hmem.1.1 with heq | hlt
   · rw [← heq, hinit] at hgt'
     linarith
-  · have hcont' : ContinuousWithinAt (fun t => t + φ t) (Icc τ T₀) (arcTime τ T₀ φ r) :=
+  · have hcont' : ContinuousWithinAt (fun t ↦ t + φ t) (Icc τ T₀) (arcTime τ T₀ φ r) :=
       continuousWithinAt_id.add (hcont _ hmem.1)
     obtain ⟨δ, hδ, hball⟩ := Metric.continuousWithinAt_iff.mp hcont'
       (arcTime τ T₀ φ r + φ (arcTime τ T₀ φ r) - r) (by linarith)
@@ -171,12 +171,12 @@ theorem barrierArcTime_mem_Icc (hτ : τ ≤ T₀) (r : ℝ) : barrierArcTime f 
   · exact ht.1.2
 
 /-- Before the barrier's arc time, `t + barrier t < r`. -/
-theorem lt_of_lt_barrierArcTime (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ) (hτ : τ ≤ T₀)
+theorem lt_of_lt_barrierArcTime (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ) (hτ : τ ≤ T₀)
     {r t : ℝ} (hτt : τ ≤ t) (ht : t < barrierArcTime f τ ξ T₀ r) : t + barrier f ξ t < r := by
   obtain ⟨t', ht', htt'⟩ := exists_lt_of_lt_csSup (insert_nonempty τ _) ht
   rcases ht' with rfl | ht'
   · exact absurd htt' (not_lt.mpr hτt)
-  · have := barrier_monotone hf hF hτt htt'.le
+  · have := monotoneOn_barrier hf hB hτt (hτt.trans htt'.le) htt'.le
     linarith [ht'.2]
 
 /-- After the barrier's arc time, within the horizon, `t + barrier t > r`. -/
@@ -187,13 +187,13 @@ theorem lt_of_barrierArcTime_lt (hτ : τ ≤ T₀) {r t : ℝ} (ht : t ∈ Icc 
     (not_le.mpr hlt)
 
 /-- `barrierArcTime` is non-decreasing and `1`-Lipschitz in `r`. -/
-theorem barrierArcTime_mono_lipschitz (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ) (hτ : τ ≤ T₀)
+theorem barrierArcTime_mono_lipschitz (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ) (hτ : τ ≤ T₀)
     {r r' : ℝ} (hrr : r ≤ r') :
     barrierArcTime f τ ξ T₀ r ≤ barrierArcTime f τ ξ T₀ r' ∧
       barrierArcTime f τ ξ T₀ r' ≤ barrierArcTime f τ ξ T₀ r + (r' - r) := by
   constructor
   · exact csSup_le_csSup (barrierArcTime_bddAbove hτ r') (insert_nonempty τ _)
-      (insert_subset_insert fun t ht => ⟨ht.1, ht.2.trans hrr⟩)
+      (insert_subset_insert fun t ht ↦ ⟨ht.1, ht.2.trans hrr⟩)
   · have hτ' := (barrierArcTime_mem_Icc (f := f) (ξ := ξ) hτ r).1
     refine csSup_le (insert_nonempty τ _) ?_
     rintro t (ht | ⟨htI, hle⟩)
@@ -202,7 +202,8 @@ theorem barrierArcTime_mono_lipschitz (hf : InClass f τ ξ) (hF : FiniteBarrier
       have hgt' : barrierArcTime f τ ξ T₀ r + (r' - r) < t := not_le.mp hgt
       have huI : t - (r' - r) ∈ Icc τ T₀ := ⟨by linarith, by linarith [htI.2]⟩
       have h1 := lt_of_barrierArcTime_lt hτ huI (by linarith)
-      have h2 := barrier_monotone hf hF huI.1 (by linarith : t - (r' - r) ≤ t)
+      have h2 := monotoneOn_barrier hf hB huI.1 (huI.1.trans (by linarith : t - (r' - r) ≤ t))
+        (by linarith : t - (r' - r) ≤ t)
       linarith
 
 end barrierArcTime

@@ -21,7 +21,7 @@ namespace TimeMonotoneODEs
 continuous on `[a, b]`, converge uniformly on `[a, b]`. -/
 theorem tendstoUniformlyOn_Icc_of_monotoneOn {ι : Type*} {l : Filter ι} {g : ι → ℝ → ℝ}
     {G : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b) (hmono : ∀ᶠ i in l, MonotoneOn (g i) (Icc a b))
-    (hG : ContinuousOn G (Icc a b)) (hpt : ∀ t ∈ Icc a b, Tendsto (fun i => g i t) l (𝓝 (G t))) :
+    (hG : ContinuousOn G (Icc a b)) (hpt : ∀ t ∈ Icc a b, Tendsto (fun i ↦ g i t) l (𝓝 (G t))) :
     TendstoUniformlyOn g G l (Icc a b) := by
   rw [Metric.tendstoUniformlyOn_iff]
   intro η hη
@@ -53,7 +53,7 @@ theorem tendstoUniformlyOn_Icc_of_monotoneOn {ι : Type*} {l : Filter ι} {g : �
     rw [Filter.eventually_all_finset]
     intro k hk
     have := Metric.tendsto_nhds.mp (hpt _ (hgrid k hk)) (η / 3) (by positivity)
-    exact this.mono fun i hi => by rw [dist_comm]; exact hi
+    exact this.mono fun i hi ↦ by rw [dist_comm]; exact hi
   filter_upwards [hev, hmono] with i hi hm
   intro t ht
   -- The grid points on either side of `t`.

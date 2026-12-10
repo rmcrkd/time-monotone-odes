@@ -4,7 +4,7 @@ Notation and hypotheses are in [setting.md](setting.md). Each claim below is che
 
 ## How (Z) holds and fails
 
-Let $G(t) := \min(t, 1) + (t - 2)^+$, which pauses at the value $1$ for $t \in [1, 2]$, and let $f(t, x) := G(t) - m(x)$ with $m$ continuous. The field is in the class, and $f(\cdot, x)$ vanishes on a time interval exactly when $m(x) = 1$; there $\zeta(x) = 2$. How $m$ passes through the value $1$ decides (Z) at such a level. Put $r(x) := \mathrm{sgn}(x - 1)\ |x - 1|^{1/2}$, so that $f$ is not Lipschitz in $x$ at the level $1$.
+Let $G(t) := \min(t, 1) + (t - 2)^+$, which pauses at the value $1$ for $t \in [1, 2]$, and let $f(t, x) := G(t) - m(x)$ with $m$ continuous. The field is time-monotone, and $f(\cdot, x)$ vanishes on a time interval exactly when $m(x) = 1$; there $\zeta(x) = 2$. How $m$ passes through the value $1$ decides (Z) at such a level. Put $r(x) := \mathrm{sgn}(x - 1)\ |x - 1|^{1/2}$, so that $f$ is not Lipschitz in $x$ at the level $1$.
 
 | $m$ near $x = 1$ | $\zeta$ near $1$ | (Z) at $1$ |
 | --- | --- | --- |
@@ -14,7 +14,7 @@ Let $G(t) := \min(t, 1) + (t - 2)^+$, which pauses at the value $1$ for $t \in [
 
 The [uniqueness figure](../figures/uniqueness.svg) shows these three cases in one field, and a fourth: a spike of $\zeta$ that is continuous, where (Z) holds. In the last case of the table, start at $(1, 1)$; (P) holds. For each $s \in [1, 2]$ there is a solution which stays at the level $1$ until $s$ and then leaves it; until $t = 2$ it follows $1 + (t - s)^2/4$.
 
-**(Z) where $\zeta$ is continuous from neither side.** Let $C \subset [1, 2]$ be a fat Cantor set: closed, nowhere dense, and of positive measure near each of its points. The autonomous field $f(t, x) := \mathrm{dist}(x, C)^{1/2}$ is in the class from $(0, 0)$, with (P). Its zero path is $+\infty$ on $C$ and $-\infty$ off $C$. So (Z) holds at every level, and the solution is unique. This agrees with the classical criterion for autonomous equations ([Fjordholm 2018](#fjordholm2018sharp)).
+**(Z) where $\zeta$ is continuous from neither side.** Let $C \subset [1, 2]$ be a fat Cantor set: closed, nowhere dense, and of positive measure near each of its points. The autonomous field $f(t, x) := \mathrm{dist}(x, C)^{1/2}$ is time-monotone, and (P) holds at the start $(0, 0)$. Its zero path is $+\infty$ on $C$ and $-\infty$ off $C$. So (Z) holds at every level, and the solution is unique. This agrees with the classical criterion for autonomous equations ([Fjordholm 2018](#fjordholm2018sharp)).
 
 ## Each hypothesis is needed
 

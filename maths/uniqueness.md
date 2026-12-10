@@ -4,7 +4,7 @@ Notation and hypotheses are in [setting.md](setting.md).
 
 ## Statement
 
-**Theorem 1.** Let $f$ be in the class, and assume (P) and (Z). Then any two solutions agree wherever both are defined, and every solution is non-decreasing.
+**Theorem 1.** Let $f$ be time-monotone, and assume (P) and (Z). Then any two solutions agree wherever both are defined, and every solution is non-decreasing.
 
 *Status:* proved in Lean ([statement](#in-lean); [axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)).
 
@@ -18,7 +18,7 @@ The field can vanish along the solution: at every time when the solution stands 
 
 ## (Z) is sharp
 
-**Theorem 1′.** If (Z) fails at a level $x$, then some field in the class with the same zero path has two different solutions from a start below $x$ at which (P) holds. One of them leaves the bounds.
+**Theorem 1′.** If (Z) fails at a level $x$, then some time-monotone field with the same zero path has two different solutions from a start below $x$ at which (P) holds. One of them leaves the bounds.
 
 *Status:* proved in Lean ([statement](#in-lean); [axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)).
 
@@ -72,17 +72,17 @@ See [literature.md](literature.md).
 The statements as Lean proves them, copied from [lean/](../lean/); the definitions are at the end of [setting.md](setting.md#in-lean).
 
 ```lean
-theorem uniqueness (hf : InClass f τ ξ) (hP : PositiveBelowStart f τ ξ) (hZ : ConditionZ f τ ξ)
+theorem uniqueness (hf : TimeMonotone f) (hP : PositiveBelowStart f τ ξ) (hZ : ConditionZ f τ ξ)
     (h₁ : IsSolution f τ ξ T₁ φ₁) (h₂ : IsSolution f τ ξ T₂ φ₂) :
     EqOn φ₁ φ₂ (Ico τ (min T₁ T₂))
 
-theorem monotoneOn_solution (hf : InClass f τ ξ) (hP : PositiveBelowStart f τ ξ)
+theorem monotoneOn_solution (hf : TimeMonotone f) (hP : PositiveBelowStart f τ ξ)
     (hZ : ConditionZ f τ ξ) (hφ : IsSolution f τ ξ T φ) : MonotoneOn φ (Ico τ T)
 
-theorem sharpness (hf : InClass f τ ξ) {x : ℝ} (hx : zeroPath f x ≠ essLimsup (zeroPath f) x) :
-    ∃ (g : ℝ → ℝ → ℝ) (τ' ξ' : ℝ), ξ' < x ∧ InClass g τ' ξ' ∧ PositiveBelowStart g τ' ξ' ∧
-      zeroPath g = zeroPath f ∧ ∃ (T : ℝ) (φ₁ φ₂ : ℝ → ℝ), IsSolution g τ' ξ' T φ₁ ∧
-        IsSolution g τ' ξ' T φ₂ ∧ ¬ WithinBounds g τ' ξ' T φ₁ ∧ ¬ EqOn φ₁ φ₂ (Ico τ' T)
+theorem sharpness (hf : TimeMonotone f) {x : ℝ} (hx : zeroPath f x ≠ essLimsup (zeroPath f) x) :
+    ∃ (g : ℝ → ℝ → ℝ) (τ ξ : ℝ), ξ < x ∧ TimeMonotone g ∧ PositiveBelowStart g τ ξ ∧
+      zeroPath g = zeroPath f ∧ ∃ (T : ℝ) (φ₁ φ₂ : ℝ → ℝ), IsSolution g τ ξ T φ₁ ∧
+        IsSolution g τ ξ T φ₂ ∧ ¬ WithinBounds g τ ξ T φ₁ ∧ ¬ EqOn φ₁ φ₂ (Ico τ T)
 ```
 
 ## References

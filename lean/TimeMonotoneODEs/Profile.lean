@@ -46,26 +46,26 @@ theorem profileTerm_le (k : ℕ) (y : ℝ) : profileTerm B δ k y ≤ (1 / 2) ^ 
   mul_le_of_le_one_right (by positivity) (min_le_left _ _)
 
 theorem summable_profileTerm (hδ : ∀ k, 0 < δ k) (y : ℝ) :
-    Summable fun k => profileTerm B δ k y :=
+    Summable fun k ↦ profileTerm B δ k y :=
   summable_geometric_two.of_nonneg_of_le (profileTerm_nonneg hδ · y) (profileTerm_le · y)
 
 theorem continuous_profileTerm (k : ℕ) : Continuous (profileTerm B δ k) :=
   continuous_const.mul (continuous_const.min ((continuous_infDist_pt B).div_const _))
 
 theorem continuous_profile (hδ : ∀ k, 0 < δ k) : Continuous (profile B δ) :=
-  continuous_tsum continuous_profileTerm summable_geometric_two fun k y => by
+  continuous_tsum continuous_profileTerm summable_geometric_two fun k y ↦ by
     rw [Real.norm_eq_abs, abs_of_nonneg (profileTerm_nonneg hδ k y)]
     exact profileTerm_le k y
 
 theorem continuous_partialProfile (n : ℕ) : Continuous (partialProfile B δ n) :=
-  continuous_finsetSum _ fun k _ => continuous_profileTerm k
+  continuous_finsetSum _ fun k _ ↦ continuous_profileTerm k
 
 theorem profile_nonneg (hδ : ∀ k, 0 < δ k) (y : ℝ) : 0 ≤ profile B δ y :=
   tsum_nonneg (profileTerm_nonneg hδ · y)
 
 theorem partialProfile_nonneg (hδ : ∀ k, 0 < δ k) (n : ℕ) (y : ℝ) :
     0 ≤ partialProfile B δ n y :=
-  Finset.sum_nonneg fun k _ => profileTerm_nonneg hδ k y
+  Finset.sum_nonneg fun k _ ↦ profileTerm_nonneg hδ k y
 
 theorem profile_le_two (hδ : ∀ k, 0 < δ k) (y : ℝ) : profile B δ y ≤ 2 :=
   ((summable_profileTerm hδ y).tsum_le_tsum (profileTerm_le · y)
@@ -73,7 +73,7 @@ theorem profile_le_two (hδ : ∀ k, 0 < δ k) (y : ℝ) : profile B δ y ≤ 2 
 
 theorem partialProfile_le (hδ : ∀ k, 0 < δ k) (n : ℕ) (y : ℝ) :
     partialProfile B δ n y ≤ profile B δ y :=
-  (summable_profileTerm hδ y).sum_le_tsum _ fun k _ => profileTerm_nonneg hδ k y
+  (summable_profileTerm hδ y).sum_le_tsum _ fun k _ ↦ profileTerm_nonneg hδ k y
 
 /-- The tail of the profile after `n` terms is at most `2 · 2⁻ⁿ`. -/
 theorem profile_le_partialProfile_add (hδ : ∀ k, 0 < δ k) (n : ℕ) (y : ℝ) :
@@ -82,7 +82,7 @@ theorem profile_le_partialProfile_add (hδ : ∀ k, 0 < δ k) (n : ℕ) (y : ℝ
   rw [profile, ← hs.sum_add_tsum_nat_add n, partialProfile]
   gcongr
   calc ∑' k, profileTerm B δ (k + n) y ≤ ∑' k : ℕ, (1 / 2 : ℝ) ^ n * (1 / 2) ^ k :=
-        ((summable_nat_add_iff n).mpr hs).tsum_le_tsum (fun k => by
+        ((summable_nat_add_iff n).mpr hs).tsum_le_tsum (fun k ↦ by
           rw [← pow_add, add_comm]; exact profileTerm_le _ y) (summable_geometric_two.mul_left _)
     _ = 2 * (1 / 2) ^ n := by rw [tsum_mul_left, tsum_geometric_two, mul_comm]
 
@@ -91,7 +91,7 @@ theorem abs_partialProfile_sub_le (hδ : ∀ k, 0 < δ k) (n : ℕ) (y z : ℝ) 
     |partialProfile B δ n y - partialProfile B δ n z| ≤
       (∑ k ∈ Finset.range n, (1 / 2) ^ k / δ k) * |y - z| := by
   rw [partialProfile, partialProfile, ← Finset.sum_sub_distrib, Finset.sum_mul]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ => ?_)
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ ↦ ?_)
   have hd : |infDist y B - infDist z B| ≤ |y - z| := by
     simpa [Real.dist_eq] using (lipschitz_infDist_pt B).dist_le_mul y z
   have hmin : |min 1 (infDist y B / δ k) - min 1 (infDist z B / δ k)| ≤ |y - z| / δ k := by
@@ -112,7 +112,7 @@ theorem partialProfile_eq_zero {y : ℝ} (hy : y ∈ B) (n : ℕ) : partialProfi
 /-- Off the closed set `B`, the profile is positive. -/
 theorem profile_pos (hδ : ∀ k, 0 < δ k) (hB : IsClosed B) (hne : B.Nonempty) {y : ℝ}
     (hy : y ∉ B) : 0 < profile B δ y := by
-  have hd : 0 < infDist y B := lt_of_le_of_ne infDist_nonneg fun h =>
+  have hd : 0 < infDist y B := lt_of_le_of_ne infDist_nonneg fun h ↦
     hy ((hB.mem_iff_infDist_zero hne).mpr h.symm)
   refine (summable_profileTerm hδ y).tsum_pos (profileTerm_nonneg hδ · y) 0 ?_
   simp only [profileTerm, pow_zero, one_mul]
@@ -141,8 +141,8 @@ integrable on `[a, b]`: pointwise, `1 / h ≤ 1 + ∑ₖ 2ᵏ 1[d < δₖ]`. -/
 theorem integrableOn_inv_profile (hδ : ∀ k, 0 < δ k) (hδ2 : ∀ k, δ k ≤ (1 / 2) ^ k)
     (hne : B.Nonempty) {a b : ℝ}
     (hvol : ∀ k, volume (thickening (δ k) B ∩ Icc a b) ≤ (2 ^ k)⁻¹ * (2 ^ k)⁻¹) :
-    IntegrableOn (fun y => 1 / profile B δ y) (Icc a b) := by
-  have hmeas : ∀ k, MeasurableSet (thickening (δ k) B) := fun k =>
+    IntegrableOn (fun y ↦ 1 / profile B δ y) (Icc a b) := by
+  have hmeas : ∀ k, MeasurableSet (thickening (δ k) B) := fun k ↦
     isOpen_thickening.measurableSet
   have hpt : ∀ y, ENNReal.ofReal (1 / profile B δ y) ≤
       1 + ∑' k, 2 ^ k * (thickening (δ k) B).indicator 1 y := by
@@ -156,10 +156,10 @@ theorem integrableOn_inv_profile (hδ : ∀ k, 0 < δ k) (hδ2 : ∀ k, δ k ≤
       exact ⟨m, (hδ2 m).trans hm.le⟩
     classical
     obtain ⟨m, hm, hmin⟩ : ∃ m, δ m ≤ infDist y B ∧ ∀ k < m, ¬ δ k ≤ infDist y B :=
-      ⟨Nat.find hex, Nat.find_spec hex, fun k hk => Nat.find_min hex hk⟩
+      ⟨Nat.find hex, Nat.find_spec hex, fun k hk ↦ Nat.find_min hex hk⟩
     have hh : (1 / 2) ^ m ≤ profile B δ y := by
       refine le_trans (le_of_eq ?_)
-        ((summable_profileTerm hδ y).le_tsum m fun k _ => profileTerm_nonneg hδ k y)
+        ((summable_profileTerm hδ y).le_tsum m fun k _ ↦ profileTerm_nonneg hδ k y)
       rw [profileTerm, min_eq_left ((one_le_div (hδ m)).mpr hm), mul_one]
     have hgeom : ∀ m : ℕ, (2 : ℝ≥0∞) ^ m ≤ 1 + ∑ k ∈ Finset.range m, 2 ^ k := by
       intro m
@@ -174,17 +174,17 @@ theorem integrableOn_inv_profile (hδ : ∀ k, 0 < δ k) (hδ2 : ∀ k, δ k ≤
       _ = 2 ^ m := by rw [ENNReal.ofReal_pow (by norm_num), ENNReal.ofReal_ofNat]
       _ ≤ 1 + ∑ k ∈ Finset.range m, 2 ^ k := hgeom m
       _ = 1 + ∑ k ∈ Finset.range m, 2 ^ k * (thickening (δ k) B).indicator 1 y := by
-          refine congrArg _ (Finset.sum_congr rfl fun k hk => ?_)
+          refine congrArg _ (Finset.sum_congr rfl fun k hk ↦ ?_)
           rw [indicator_of_mem ((mem_thickening_iff_infDist_lt hne).mpr
             (not_le.mp (hmin k (Finset.mem_range.mp hk))))]
           simp
       _ ≤ 1 + ∑' k, 2 ^ k * (thickening (δ k) B).indicator 1 y := by
           gcongr; exact sum_le_tsum _
   refine ⟨(measurable_const.div (continuous_profile hδ).measurable).aestronglyMeasurable,
-    (hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun y =>
+    (hasFiniteIntegral_iff_ofReal (Eventually.of_forall fun y ↦
       one_div_nonneg.mpr (profile_nonneg hδ y))).mpr ?_⟩
   have htsum : ∑' k : ℕ, (2 : ℝ≥0∞) ^ k * ((2 ^ k)⁻¹ * (2 ^ k)⁻¹) < ⊤ := by
-    have h1 : ∀ k : ℕ, (2 : ℝ≥0∞) ^ k * ((2 ^ k)⁻¹ * (2 ^ k)⁻¹) = 2⁻¹ ^ k := fun k => by
+    have h1 : ∀ k : ℕ, (2 : ℝ≥0∞) ^ k * ((2 ^ k)⁻¹ * (2 ^ k)⁻¹) = 2⁻¹ ^ k := fun k ↦ by
       rw [← mul_assoc, ENNReal.mul_inv_cancel (pow_ne_zero _ two_ne_zero)
         (ENNReal.pow_ne_top ENNReal.ofNat_ne_top), one_mul, ENNReal.inv_pow]
     simp_rw [h1]
@@ -194,15 +194,15 @@ theorem integrableOn_inv_profile (hδ : ∀ k, 0 < δ k) (hδ2 : ∀ k, δ k ≤
       ≤ ∫⁻ y in Icc a b, (1 + ∑' k, 2 ^ k * (thickening (δ k) B).indicator 1 y) :=
         lintegral_mono hpt
     _ = volume (Icc a b) + ∑' k, 2 ^ k * volume (thickening (δ k) B ∩ Icc a b) := by
-        rw [lintegral_add_left measurable_const, lintegral_tsum fun k =>
+        rw [lintegral_add_left measurable_const, lintegral_tsum fun k ↦
           ((measurable_one.indicator (hmeas k)).const_mul _).aemeasurable]
         simp only [lintegral_const, Measure.restrict_apply_univ, one_mul]
         congr 1
-        refine tsum_congr fun k => ?_
+        refine tsum_congr fun k ↦ ?_
         rw [lintegral_const_mul _ (measurable_one.indicator (hmeas k)),
           lintegral_indicator_one (hmeas k), Measure.restrict_apply (hmeas k)]
     _ < ⊤ := ENNReal.add_lt_top.mpr ⟨measure_Icc_lt_top,
-        (tsum_le_tsum fun k => by gcongr; exact hvol k).trans_lt htsum⟩
+        (tsum_le_tsum fun k ↦ by gcongr; exact hvol k).trans_lt htsum⟩
 
 /-- The partial sums of the profile plus a bound on the tail: approximations from above. -/
 noncomputable def upperProfile (B : Set ℝ) (δ : ℕ → ℝ) (n : ℕ) (y : ℝ) : ℝ :=

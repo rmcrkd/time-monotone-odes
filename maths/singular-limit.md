@@ -12,7 +12,7 @@ The factor $1/\varepsilon$ does not change where $f \le 0$, so the zero path and
 
 The *completed graph* of $\overline{\varphi}$ over $[\tau, T]$ is its graph with a vertical segment added across each jump, and one at $\tau$ from $\xi$ up to $\overline{\varphi}(\tau+)$.
 
-**Theorem 2.** Let $f$ be in the class, with $f(\tau, \xi) \ge 0$ and (B). For each $\varepsilon > 0$, let $\varphi_\varepsilon$ be a solution of $\varepsilon x' = f(t, x)$, $x(\tau) = \xi$, that stays within the bounds. Then, as $\varepsilon \to 0$:
+**Theorem 2.** Let $f$ be time-monotone, with (B). For each $\varepsilon > 0$, let $\varphi_\varepsilon$ be a solution of $\varepsilon x' = f(t, x)$, $x(\tau) = \xi$, that stays within the bounds. Then, as $\varepsilon \to 0$:
 
 1. $\varphi_\varepsilon(t) \to \overline{\varphi}(t)$ for every $t > \tau$;
 2. for every $T > \tau$, the graph of $\varphi_\varepsilon$ over $[\tau, T]$ converges to the completed graph of $\overline{\varphi}$ over $[\tau, T]$ in Hausdorff distance.
@@ -23,7 +23,7 @@ The *completed graph* of $\overline{\varphi}$ over $[\tau, T]$ is its graph with
 
 One field, $f(t,x) = t - \zeta(x)$, with a Brownian zero path $\zeta$. As $\varepsilon$ falls, the solutions press against the barrier, and on each of its jumps they climb the vertical segment of the completed graph.
 
-A solution within the bounds exists for each $\varepsilon$. It is global under (B). Under (P) and (Z), every solution stays within the bounds (Result 1), so the theorem applies to the unique solution. Uniqueness is not used.
+If $f(\tau, \xi) \ge 0$, a solution within the bounds exists for each $\varepsilon$; if $f(\tau, \xi) < 0$, none does, as it would fall below $\xi$ at once. It is global under (B). Under (P) and (Z), every solution stays within the bounds (Result 1), so the theorem applies to the unique solution. Uniqueness is not used.
 
 The convergence is from below, and there is no rate. This is a one-sided Tikhonov theorem without differentiability. Tikhonov asks that the root of $f(t, \cdot) = 0$ be an isolated, stable rest point ([Tikhonov 1952](#tikhonov1952systems)). Here the first root $\overline{\varphi}(t)$ attracts from below only, and nothing is differentiable.
 
@@ -31,7 +31,7 @@ The convergence is from below, and there is no rate. This is a one-sided Tikhono
 
 **Step 1 (the barrier is left-continuous).** For $x \ge \xi$, $x \ge \overline{\varphi}(t)$ exactly when $\min_{[\xi, x]} f(t, \cdot) \le 0$. The minimum is continuous in $(t, x)$, so the epigraph of $\overline{\varphi}$ is closed. A non-decreasing function with a closed epigraph is left-continuous.
 
-**Step 2 (pointwise limit).** Each $\varphi_\varepsilon$ is non-decreasing (Result 1, Step 1). Fix $t > \tau$ and $\eta > 0$, and put $x_* := \overline{\varphi}(t) - \eta$. We may assume $x_* > \xi$. By Step 1, there is $s \in [\tau, t)$ with $\overline{\varphi}(s) > x_*$. Then $f > 0$ on the compact set $[s, t] \times [\xi, x_*]$, so $f \ge m$ there for some $m > 0$. If $\varphi_\varepsilon(t) < x_*$, then $\varphi_\varepsilon \le x_*$ on $[s, t]$, so $\varphi_\varepsilon' \ge m / \varepsilon$ there, and
+**Step 2 (pointwise limit).** Each $\varphi_\varepsilon$ is non-decreasing (Result 1, Step 1, which uses $f(\tau, \xi) \ge 0$; this holds, as $\varphi_\varepsilon$ does not fall below $\xi$). Fix $t > \tau$ and $\eta > 0$, and put $x_* := \overline{\varphi}(t) - \eta$. We may assume $x_* > \xi$. By Step 1, there is $s \in [\tau, t)$ with $\overline{\varphi}(s) > x_*$. Then $f > 0$ on the compact set $[s, t] \times [\xi, x_*]$, so $f \ge m$ there for some $m > 0$. If $\varphi_\varepsilon(t) < x_*$, then $\varphi_\varepsilon \le x_*$ on $[s, t]$, so $\varphi_\varepsilon' \ge m / \varepsilon$ there, and
 
 $$\varphi_\varepsilon(t) \ge \xi + \frac{m (t - s)}{\varepsilon}.$$
 
@@ -47,31 +47,29 @@ The same limit appears in several fields under different names. See [literature.
 
 ## In Lean
 
-The statements as Lean proves them, and the two definitions they add, copied from [lean/](../lean/); the other definitions are at the end of [setting.md](setting.md#in-lean).
+The statements as Lean proves them, and the definitions they add, copied from [lean/](../lean/); the other definitions are at the end of [setting.md](setting.md#in-lean).
 
 ```lean
-theorem singularLimit_pointwise (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ) {T : ℝ}
-    {φ : ℝ → ℝ → ℝ} (hφ : ∀ ε > 0, IsSolution (fun t x => f t x / ε) τ ξ T (φ ε))
-    (hb : ∀ ε > 0, RespectsBounds f τ ξ T (φ ε)) {t : ℝ} (ht : t ∈ Ioo τ T) :
-    Tendsto (fun ε => φ ε t) (𝓝[>] 0) (𝓝 (barrier f ξ t))
+theorem singularLimit_pointwise (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ) {T : ℝ}
+    {φ : ℝ → ℝ → ℝ} (hφ : ∀ ε > 0, IsSolution (fun t x ↦ f t x / ε) τ ξ T (φ ε))
+    (hW : ∀ ε > 0, WithinBounds f τ ξ T (φ ε)) {t : ℝ} (ht : t ∈ Ioo τ T) :
+    Tendsto (fun ε ↦ φ ε t) (𝓝[>] 0) (𝓝 (barrier f ξ t))
 
-theorem singularLimit_hausdorff (hf : InClass f τ ξ) (hF : FiniteBarrier f τ ξ)
-    (hφ : ∀ ε > 0, IsSolution (fun t x => f t x / ε) τ ξ T (φ ε))
-    (hb : ∀ ε > 0, RespectsBounds f τ ξ T (φ ε)) (hT₀ : T₀ ∈ Ioo τ T) :
-    Tendsto (fun ε => hausdorffDist (graphOn τ T₀ (φ ε)) (completedGraph f τ ξ T₀)) (𝓝[>] 0)
-      (𝓝 0)
-
-def graphOn (τ T₀ : ℝ) (ψ : ℝ → ℝ) : Set (ℝ × ℝ) := (fun t => (t, ψ t)) '' Icc τ T₀
+theorem singularLimit_hausdorff (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ)
+    (hφ : ∀ ε > 0, IsSolution (fun t x ↦ f t x / ε) τ ξ T (φ ε))
+    (hW : ∀ ε > 0, WithinBounds f τ ξ T (φ ε)) (hT₀ : T₀ ∈ Ioo τ T) :
+    Tendsto (fun ε ↦ hausdorffEDist ((Icc τ T₀).graphOn (φ ε)) (completedGraph f τ ξ T₀))
+      (𝓝[>] 0) (𝓝 0)
 
 noncomputable def completedGraph (f : ℝ → ℝ → ℝ) (τ ξ T₀ : ℝ) : Set (ℝ × ℝ) :=
-  (fun r => (barrierArcTime f τ ξ T₀ r, r - barrierArcTime f τ ξ T₀ r)) ''
+  (fun r ↦ (barrierArcTime f τ ξ T₀ r, r - barrierArcTime f τ ξ T₀ r)) ''
     Icc (τ + ξ) (T₀ + barrier f ξ T₀)
 
 noncomputable def barrierArcTime (f : ℝ → ℝ → ℝ) (τ ξ T₀ : ℝ) (r : ℝ) : ℝ :=
   sSup (insert τ {t | t ∈ Icc τ T₀ ∧ t + barrier f ξ t ≤ r})
 ```
 
-Lean writes the completed graph through the arc coordinate $r = t + x$ of Step 3. Lean's distance on $\mathbb{R}^2$ is the maximum of the two coordinate distances, not the Euclidean one; the two are within a factor $\sqrt{2}$, so the limit is the same.
+Lean writes the completed graph through the arc coordinate $r = t + x$ of Step 3. Lean's distance on $\mathbb{R}^2$ is the maximum of the two coordinate distances, not the Euclidean one; the two are within a factor $\sqrt{2}$, so the limit is the same. `graphOn` is Mathlib's graph of a function over a set. `hausdorffEDist` is the Hausdorff distance with values in $[0, \infty]$; Lean's real-valued `hausdorffDist` would read an infinite distance as $0$.
 
 ## References
 
