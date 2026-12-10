@@ -13,6 +13,7 @@ barrier as `ε → 0`, at every time and as graphs.
 
 * `completedGraph f τ ξ T₀`: the graph of the barrier over `[τ, T₀]`, with a vertical segment
   across each jump, and one at `τ` from `ξ`.
+  `mem_completedGraph_iff` shows that it is this set.
 
 ## Main statements
 
@@ -48,6 +49,75 @@ each jump and one at `τ` from `ξ`, traced in the arc coordinate by
 noncomputable def completedGraph (f : ℝ → ℝ → ℝ) (τ ξ T₀ : ℝ) : Set (ℝ × ℝ) :=
   (fun r ↦ (barrierArcTime f τ ξ T₀ r, r - barrierArcTime f τ ξ T₀ r)) ''
     Icc (τ + ξ) (T₀ + barrier f ξ T₀)
+
+/-- The completed graph is the graph of the barrier with its jumps filled in: `(t, x)` lies on it
+exactly when `t ∈ [τ, T₀]`, `ξ ≤ x ≤ barrier T₀`, and the barrier is at most `x` before `t` and at
+least `x` after `t`. So above each time `t` it is the segment between the left and right limits of
+the barrier, where the left limit at `τ` is `ξ` and the right limit at `T₀` is `barrier T₀`. -/
+theorem mem_completedGraph_iff (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ) (hτ : τ ≤ T₀)
+    {t x : ℝ} : (t, x) ∈ completedGraph f τ ξ T₀ ↔ t ∈ Icc τ T₀ ∧ ξ ≤ x ∧
+      x ≤ barrier f ξ T₀ ∧ (∀ s ∈ Ico τ t, barrier f ξ s ≤ x) ∧
+      ∀ s ∈ Ioc t T₀, x ≤ barrier f ξ s := by
+  have hmono := monotoneOn_barrier hf hB
+  constructor
+  · rintro ⟨r, hr, hp⟩
+    obtain ⟨rfl, rfl⟩ := Prod.mk.inj hp
+    set t' := barrierArcTime f τ ξ T₀ r
+    have hI : t' ∈ Icc τ T₀ := barrierArcTime_mem_Icc hτ r
+    -- before `t'` the barrier is at most `r - t'`: else it is above at a time just before `t'`
+    have hbefore : ∀ s ∈ Ico τ t', barrier f ξ s ≤ r - t' := by
+      intro s hs
+      by_contra h
+      have h := not_le.mp h
+      have hm : max s (r - barrier f ξ s) < t' := max_lt hs.2 (by linarith)
+      have hu₁ : max s (r - barrier f ξ s) < (max s (r - barrier f ξ s) + t') / 2 := by linarith
+      have hu₂ : (max s (r - barrier f ξ s) + t') / 2 < t' := by linarith
+      have hsu := (le_max_left s (r - barrier f ξ s)).trans hu₁.le
+      have hru := (le_max_right s (r - barrier f ξ s)).trans_lt hu₁
+      have h1 := lt_of_lt_barrierArcTime hf hB hτ (hs.1.trans hsu) hu₂
+      have h2 := hmono hs.1 (hs.1.trans hsu) hsu
+      linarith
+    -- after `t'` the barrier is at least `r - t'`: else it is below at a time just after `t'`
+    have hafter : ∀ s ∈ Ioc t' T₀, r - t' ≤ barrier f ξ s := by
+      intro s hs
+      by_contra h
+      have h := not_le.mp h
+      have hm : t' < min s (r - barrier f ξ s) := lt_min hs.1 (by linarith)
+      have hu₁ : t' < (t' + min s (r - barrier f ξ s)) / 2 := by linarith
+      have hu₂ : (t' + min s (r - barrier f ξ s)) / 2 < min s (r - barrier f ξ s) := by linarith
+      have hus := hu₂.le.trans (min_le_left s (r - barrier f ξ s))
+      have hur := hu₂.trans_le (min_le_right s (r - barrier f ξ s))
+      have huI : (t' + min s (r - barrier f ξ s)) / 2 ∈ Icc τ T₀ :=
+        ⟨hI.1.trans hu₁.le, hus.trans hs.2⟩
+      have h1 := lt_of_barrierArcTime_lt hτ huI hu₁
+      have h2 := hmono huI.1 (huI.1.trans hus) hus
+      linarith
+    refine ⟨hI, ?_, ?_, hbefore, hafter⟩
+    · rcases eq_or_lt_of_le hI.1 with h | h
+      · rw [← h]; linarith [hr.1]
+      · linarith [hbefore τ ⟨le_rfl, h⟩, le_barrier hf hB (le_refl τ)]
+    · rcases eq_or_lt_of_le hI.2 with h | h
+      · rw [h]; linarith [hr.2]
+      · exact hafter T₀ ⟨h, le_rfl⟩
+  · rintro ⟨ht, hξx, hxT, hbefore, hafter⟩
+    refine ⟨t + x, ⟨by linarith [ht.1], by linarith [ht.2]⟩, ?_⟩
+    have heq : barrierArcTime f τ ξ T₀ (t + x) = t := by
+      apply le_antisymm
+      · refine csSup_le (insert_nonempty τ _) ?_
+        rintro u (rfl | ⟨huI, hu⟩)
+        · exact ht.1
+        · by_contra h
+          linarith [hafter u ⟨not_le.mp h, huI.2⟩]
+      · by_contra h
+        have h := not_le.mp h
+        have hI : barrierArcTime f τ ξ T₀ (t + x) ∈ Icc τ T₀ := barrierArcTime_mem_Icc hτ _
+        have hu : (barrierArcTime f τ ξ T₀ (t + x) + t) / 2 ∈ Ico τ t :=
+          ⟨by linarith [hI.1], by linarith⟩
+        have hle : (barrierArcTime f τ ξ T₀ (t + x) + t) / 2 ≤ barrierArcTime f τ ξ T₀ (t + x) :=
+          le_csSup (barrierArcTime_bddAbove hτ _) (mem_insert_of_mem τ
+            ⟨⟨hu.1, hu.2.le.trans ht.2⟩, by linarith [hbefore _ hu, hu.2]⟩)
+        linarith
+    simp only [heq, add_sub_cancel_left]
 
 /-- The singular limit at every time: for each `ε > 0` let `φ ε` solve `ε x' = f (t, x)` from
 `(τ, ξ)` on `[τ, T)` within the bounds. Then `φ ε t` tends to the barrier at `t` as `ε → 0`, at

@@ -47,7 +47,7 @@ The same limit appears in several fields under different names. See [literature.
 
 ## In Lean
 
-The statements as Lean proves them, and the definitions they add, copied from [lean/](../lean/); the other definitions are at the end of [setting.md](setting.md#in-lean).
+The statements as Lean proves them, the definitions they add, and a lemma that says what the completed graph is, copied from [lean/](../lean/); the other definitions are at the end of [setting.md](setting.md#in-lean).
 
 ```lean
 theorem singularLimit_pointwise (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ) {T : ℝ}
@@ -65,11 +65,16 @@ noncomputable def completedGraph (f : ℝ → ℝ → ℝ) (τ ξ T₀ : ℝ) : 
   (fun r ↦ (barrierArcTime f τ ξ T₀ r, r - barrierArcTime f τ ξ T₀ r)) ''
     Icc (τ + ξ) (T₀ + barrier f ξ T₀)
 
+theorem mem_completedGraph_iff (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ) (hτ : τ ≤ T₀)
+    {t x : ℝ} : (t, x) ∈ completedGraph f τ ξ T₀ ↔ t ∈ Icc τ T₀ ∧ ξ ≤ x ∧
+      x ≤ barrier f ξ T₀ ∧ (∀ s ∈ Ico τ t, barrier f ξ s ≤ x) ∧
+      ∀ s ∈ Ioc t T₀, x ≤ barrier f ξ s
+
 noncomputable def barrierArcTime (f : ℝ → ℝ → ℝ) (τ ξ T₀ : ℝ) (r : ℝ) : ℝ :=
   sSup (insert τ {t | t ∈ Icc τ T₀ ∧ t + barrier f ξ t ≤ r})
 ```
 
-Lean writes the completed graph through the arc coordinate $r = t + x$ of Step 3. Lean's distance on $\mathbb{R}^2$ is the maximum of the two coordinate distances, not the Euclidean one; the two are within a factor $\sqrt{2}$, so the limit is the same. `graphOn` is Mathlib's graph of a function over a set. `hausdorffEDist` is the Hausdorff distance with values in $[0, \infty]$; Lean's real-valued `hausdorffDist` would read an infinite distance as $0$.
+Lean writes the completed graph through the arc coordinate $r = t + x$ of Step 3, and `mem_completedGraph_iff` shows that this is the graph with its jumps filled in: above each time it is the segment between the left and right limits of the barrier. Lean's distance on $\mathbb{R}^2$ is the maximum of the two coordinate distances, not the Euclidean one; the two are within a factor $\sqrt{2}$, so the limit is the same. `graphOn` is Mathlib's graph of a function over a set. `hausdorffEDist` is the Hausdorff distance with values in $[0, \infty]$; Lean's real-valued `hausdorffDist` would read an infinite distance as $0$.
 
 ## References
 
