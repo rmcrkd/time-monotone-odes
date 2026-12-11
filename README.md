@@ -99,14 +99,14 @@ So a reader need not check the proofs, only that the Lean definitions and statem
 Needs [elan](https://lean-lang.org/install/) and [uv](https://docs.astral.sh/uv/). Versions are pinned (`lean/lean-toolchain`, `lean/lake-manifest.json`, `uv.lock`). Or open a [Codespace](https://codespaces.new/rmcrkd/time-monotone-odes): its set-up installs the tools and downloads the compiled Mathlib. Figures use EB Garamond when TeX Live is installed, and matplotlib's fonts otherwise.
 
 ```sh
-(cd lean && lake exe cache get && lake build)   # the Lean proofs
+(cd lean && lake exe cache get && lake build)    # the Lean proofs
 uv run figures/singular_limit.py                 # a figure
 scripts/check.sh                                 # every check that CI runs
 ```
 
 ## AI assistance
 
-Claude (Anthropic) helped with all aspects of this repository. Notably, Claude helped to bring (Z) to its present form ([details](maths/uniqueness.md#where-z-comes-from)). The author is responsible for any errors.
+Claude (Anthropic) helped with all aspects of this repository. Notably, Claude helped to bring (Z) to its present sharp form ([details](maths/uniqueness.md#where-z-comes-from)). The author is responsible for any errors.
 
 ## Licence
 
