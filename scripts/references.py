@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BIB = ROOT / "literature" / "references.bib"
 FILES = sorted((ROOT / "maths").glob("*.md"))
 START = "<!-- references: written by scripts/references.py; do not edit -->"
-CITE = re.compile(r"\[([^\]]+)\]\(#([a-z0-9]+)\)")
+CITE = re.compile(r"\[([^][]+)\]\(#([a-z0-9]+)\)")  # link text holds no bracket
 
 ACCENTS = {
     "'": "\u0301",
