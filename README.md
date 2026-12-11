@@ -79,6 +79,8 @@ theorem singularLimit_hausdorff (hf : TimeMonotone f) (hB : FiniteBarrier f Ï„ Î
 | 1. Existence (Peano) | classical | waits for Peano's theorem in Mathlib ([PR #42148](https://github.com/leanprover-community/mathlib4/pull/42148)) |
 | 2. Pointwise and Hausdorff limit | proved | proved |
 
+Open questions, among them the limit when the field also moves: [maths/open-questions.md](maths/open-questions.md).
+
 ## What Lean checks
 
 On every push, CI builds the proofs with warnings as errors, so no step is left unproved (`sorry`), and Lean's kernel checks each proof; `leanchecker` then has the kernel check every proof again from the compiled files. CI also checks that the proofs use only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), and that the Lean shown in the text is copied exactly from [lean/](lean/). The "Lean proofs" badge shows the result of the latest run. The summary of [each run](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml?query=branch%3Amain) lists the axioms of each main result.

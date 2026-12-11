@@ -30,7 +30,7 @@ The list above shows that no hypothesis can be removed: without it, some field h
 
 (Z) is not necessary for a given field. For example, $f(t, x) = |x - 1|$ fails (Z) at the level $1$, but it is Lipschitz, so its solutions are unique.
 
-(P) is not sharp. Step 3 of the proof needs only levels $y_n \uparrow \xi$ with $f(\tau, y_n) > 0$. Step 4 needs (P) only at the level $\xi$, and there it can be replaced by (Z) read from the right only. Whether this weaker condition at the start is sharp is open.
+(P) is not sharp. Step 3 of the proof needs only levels $y_n \uparrow \xi$ with $f(\tau, y_n) > 0$. Step 4 needs (P) only at the level $\xi$, and there it can be replaced by (Z) read from the right only. Whether this weaker condition at the start is sharp is [open](open-questions.md#the-condition-at-the-start).
 
 ## The motivating example
 
