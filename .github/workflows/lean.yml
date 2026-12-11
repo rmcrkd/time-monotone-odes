@@ -17,11 +17,16 @@ jobs:
         run: python3 scripts/statements.py
       # --wfail: any warning, such as a `sorry`, fails the build.
       # axiom-audit: every declaration uses only Lean's three standard axioms.
+      # leanchecker: Lean's kernel checks every proof again from the compiled files; one thread, as
+      # lean-action advises for projects on Mathlib, so that memory suffices.
       - uses: leanprover/lean-action@v1
+        env:
+          LEAN_NUM_THREADS: "1"
         with:
           lake-package-directory: lean
           build-args: --wfail
           axiom-audit: true
+          leanchecker: true
       - name: Axioms of the main results
         working-directory: lean
         run: |

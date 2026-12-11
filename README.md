@@ -81,7 +81,7 @@ theorem singularLimit_hausdorff (hf : TimeMonotone f) (hB : FiniteBarrier f Ï„ Î
 
 ## What Lean checks
 
-On every push, CI builds the proofs with warnings as errors, so no step is left unproved (`sorry`), and Lean's kernel checks each proof. CI also checks that the proofs use only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), and that the Lean shown in the text is copied exactly from [lean/](lean/). The "Lean proofs" badge shows the result of the latest run. The summary of [each run](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml?query=branch%3Amain) lists the axioms of each main result.
+On every push, CI builds the proofs with warnings as errors, so no step is left unproved (`sorry`), and Lean's kernel checks each proof; `leanchecker` then has the kernel check every proof again from the compiled files. CI also checks that the proofs use only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), and that the Lean shown in the text is copied exactly from [lean/](lean/). The "Lean proofs" badge shows the result of the latest run. The summary of [each run](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml?query=branch%3Amain) lists the axioms of each main result.
 
 So a reader need not check the proofs, only that the Lean definitions and statements say what the text says. Each is shown beside its written form: the statements above and in [maths/](maths/), the definitions in [maths/setting.md](maths/setting.md).
 
