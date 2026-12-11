@@ -10,9 +10,9 @@ Notation and hypotheses are in [setting.md](setting.md). Each question below is 
 
 Theorem 2 gives no rate, and none holds in general: the solutions approach the barrier as slowly as the field lets them. If $f$ grows at a known speed below the barrier, for example $f(t, x) \ge c\ (\overline{\varphi}(t) - x)^p$, how fast does $\varphi_\varepsilon(t)$ approach $\overline{\varphi}(t)$, and how fast do the graphs approach the completed graph?
 
-## Moving fields
+## Moving fields at a jump
 
-In Theorem 2 the field is fixed; only its speed grows. What is the limit when the field also moves, $\varepsilon x' = f_\varepsilon(t, x)$ with $f_\varepsilon \to f$ uniformly on compact sets? This is the setting of the fast-reversion limit (see [literature.md](literature.md#the-singular-limit)). A fixed field cannot push a solution past a level where it touches zero without a change of sign; a moving field can.
+When the field also moves, $f_\varepsilon \to f$, [Theorem 2′](singular-limit.md#moving-fields) gives the limit wherever the barrier is continuous, under (C). At a jump time of the barrier, the limit depends on the family $f_\varepsilon$. Which property of the family decides it? And is there a natural condition weaker than (C)?
 
 ## Fields with jumps in $x$
 

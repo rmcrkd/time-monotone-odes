@@ -55,7 +55,7 @@ Assume the barrier is finite. Let $\varphi_\varepsilon$ solve $\varepsilon x' = 
 
 <p align="center"><img alt="Solutions of εx′ = f(t,x) from one start press against the barrier as ε falls" src="figures/singular_limit.svg"></p>
 
-No uniqueness and no differentiability are used. For special fields, the same limit is the quasistatic limit of rate-independent systems and the fast-reversion limit of square-root diffusions. [Proof](maths/singular-limit.md); [connections](maths/literature.md#the-singular-limit).
+Under a sign condition, the same holds away from the jumps of the barrier when the field also moves: $\varepsilon x' = f_\varepsilon(t, x)$ with $f_\varepsilon \to f$ ([Theorem 2′](maths/singular-limit.md#moving-fields), on paper). No uniqueness and no differentiability are used. For special fields, the same limit is the quasistatic limit of rate-independent systems and the fast-reversion limit of square-root diffusions. [Proof](maths/singular-limit.md); [connections](maths/literature.md#the-singular-limit).
 
 ```lean
 theorem singularLimit_pointwise (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ) {T : ℝ}
@@ -78,8 +78,9 @@ theorem singularLimit_hausdorff (hf : TimeMonotone f) (hB : FiniteBarrier f τ �
 | 1. (Z) is sharp | proved | proved |
 | 1. Existence (Peano) | classical | waits for Peano's theorem in Mathlib ([PR #42148](https://github.com/leanprover-community/mathlib4/pull/42148)) |
 | 2. Pointwise and Hausdorff limit | proved | proved |
+| 2. Moving fields | proved | not yet |
 
-Open questions, among them the limit when the field also moves: [maths/open-questions.md](maths/open-questions.md).
+Open questions: [maths/open-questions.md](maths/open-questions.md).
 
 ## What Lean checks
 
