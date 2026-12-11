@@ -33,13 +33,18 @@ jobs:
             echo "| --- | --- |"
             sed -E 's/^.TimeMonotoneODEs\.([A-Za-z_]+). depends on axioms: \[(.*)\]$/| `\1` | \2 |/' axioms.txt
           } >> "$GITHUB_STEP_SUMMARY"
-      # leanchecker: Lean's kernel checks every proof again from the compiled files. It recurses
-      # deeply, so it needs a larger stack than the default 8 MB; one thread, as lean-action advises
-      # for projects on Mathlib, so that memory suffices.
+      # leanchecker: Lean's kernel checks every proof again from the compiled files, one module at a
+      # time, with a large stack and one thread, as in the local runs that pass. A failure names its
+      # module in an annotation.
       - name: Lean's kernel checks every proof again (leanchecker)
         working-directory: lean
         env:
           LEAN_NUM_THREADS: "1"
         run: |
-          ulimit -s 65520
-          lake env leanchecker
+          ulimit -s unlimited || ulimit -s 65520
+          failed=0
+          for f in $(find TimeMonotoneODEs -name '*.lean' | sort); do
+            m=$(echo "${f%.lean}" | tr / .)
+            lake env leanchecker "$m" || { echo "::error::leanchecker failed on $m"; failed=1; }
+          done
+          exit $failed
