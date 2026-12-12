@@ -264,7 +264,8 @@ theorem sharpness (hf : TimeMonotone f) {x : ℝ} (hx : zeroPath f x ≠ essLims
       fun t ht ↦ (hd₂ t (Ico_subset_Icc_self ht)).mono Ico_subset_Icc_self⟩, ?_, ?_⟩
   · -- (P): near `ξ'` the profile is positive, and `g τ' ≥ c · profile`
     obtain ⟨r, hr, hrB⟩ := Metric.mem_nhds_iff.mp (hBc.isOpen_compl.mem_nhds hξ'B)
-    refine positiveBelowStart_iff.mpr ⟨r / 2, by positivity, fun y hy ↦ ?_⟩
+    refine PositiveBelowStart.of_forall (mem_nhdsLT_iff_exists_Ioo_subset.mpr
+      ⟨ξ' - r / 2, by simp [hr], fun y hy ↦ ?_⟩)
     have hyB : y ∉ B := hrB (by
       rw [mem_ball, Real.dist_eq, abs_lt]; constructor <;> linarith [hy.1, hy.2])
     have := le_zeroPathField (ζ := ζ) (σ := σ) (τ' := τ') (profile_nonneg (B := B) hδ) le_rfl y

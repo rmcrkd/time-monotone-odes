@@ -38,7 +38,9 @@ By (N), the barrier is non-decreasing. A solution *stays within the bounds* if $
 
 Each hypothesis below is a condition on where $f$ vanishes.
 
-**(P)** For some $\delta > 0$, $f(\tau, \cdot) > 0$ on $[\xi - \delta, \xi)$.
+**(P)** For some $\delta > 0$, $f(\tau, \cdot) > 0$ at almost every level in $[\xi - \delta, \xi)$.
+
+As $f(\tau, \cdot)$ is continuous, (P) says that $f(\tau, \cdot) \ge 0$ just below $\xi$, with zeros only on a null set. Every start that a solution reaches from below satisfies (P) ([Proposition 1](uniqueness.md#the-start)). Under (P), $\zeta < \tau$ at almost every level just below $\xi$, so (Z) at the level $\xi$ reads only the levels above it.
 
 **(Z)** At every level $x \ge \xi$ with $\zeta(x) > \tau$,
 
@@ -75,7 +77,7 @@ def BelowZeroLevels (t x : ℝ) : Prop := ∀ y ∈ zeroLevels f ξ t, x ≤ y
 def WithinBounds (T : ℝ) (φ : ℝ → ℝ) : Prop :=
   ∀ t ∈ Ico τ T, ξ ≤ φ t ∧ BelowZeroLevels f ξ t (φ t)
 
-def PositiveBelowStart : Prop := ∀ᶠ x in 𝓝[<] ξ, 0 < f τ x
+def PositiveBelowStart : Prop := ∀ᶠ x in 𝓝[<] ξ ⊓ ae volume, 0 < f τ x
 
 noncomputable def essLimsup (ζ : ℝ → EReal) (x : ℝ) : EReal :=
   limsup ζ (𝓝[≠] x ⊓ ae volume)
@@ -88,6 +90,6 @@ def FiniteBarrier : Prop := ∀ t ≥ τ, (zeroLevels f ξ t).Nonempty
 
 In Lean, $T$ is finite; a solution over $[\tau, \infty)$ is one over every $[\tau, T)$. Lean asks only for the derivative. It is continuous, as $f$ and $\varphi$ are, so $\varphi$ is $C^1$.
 
-`Monotone f` uses the pointwise order on functions: $s \le t$ gives $f(s, x) \le f(t, x)$ at every level $x$, which is (N). `PositiveBelowStart` reads "for every $x < \xi$ close enough to $\xi$, $f(\tau, x) > 0$", which is (P) (`positiveBelowStart_iff`).
+`Monotone f` uses the pointwise order on functions: $s \le t$ gives $f(s, x) \le f(t, x)$ at every level $x$, which is (N). `PositiveBelowStart` reads "for almost every $x < \xi$ close enough to $\xi$, $f(\tau, x) > 0$", which is (P) (`positiveBelowStart_iff`); `essLimsup` uses the same filter, with `ae volume`.
 
 In Lean the barrier is a real number, and $\inf \emptyset$ is $0$, not $\infty$. So `WithinBounds` reads $\varphi \le \overline{\varphi}$ as "$\varphi$ lies at or below every zero level", which is right also where $\overline{\varphi} = \infty$.

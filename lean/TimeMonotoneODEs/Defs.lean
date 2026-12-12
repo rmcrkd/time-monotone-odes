@@ -71,8 +71,8 @@ of its domain. This reads `ξ ≤ φ ≤ barrier` without assuming the barrier f
 def WithinBounds (T : ℝ) (φ : ℝ → ℝ) : Prop :=
   ∀ t ∈ Ico τ T, ξ ≤ φ t ∧ BelowZeroLevels f ξ t (φ t)
 
-/-- (P): `f τ ·` is positive just below the start: at every level `x < ξ` close enough to `ξ`. -/
-def PositiveBelowStart : Prop := ∀ᶠ x in 𝓝[<] ξ, 0 < f τ x
+/-- (P): `f τ ·` is positive at almost every level just below the start. -/
+def PositiveBelowStart : Prop := ∀ᶠ x in 𝓝[<] ξ ⊓ ae volume, 0 < f τ x
 
 /-- The essential upper limit of `ζ` at `x`: the upper limit of `ζ y` as `y → x`, `y ≠ x`, in
 which null sets of levels are ignored. -/

@@ -37,21 +37,44 @@ theorem TimeMonotone.continuous_time (hf : TimeMonotone f) (x : ℝ) : Continuou
 theorem TimeMonotone.mono (hf : TimeMonotone f) (x : ℝ) : Monotone fun t ↦ f t x :=
   fun _ _ hst ↦ hf.monotone hst x
 
-/-- (P) as an interval: `f τ ·` is positive on `[ξ - δ, ξ)` for some `δ > 0`. -/
+/-- (P) as an interval: for some `δ > 0`, `f τ ·` is positive at almost every level of
+`(ξ - δ, ξ)`. -/
 theorem positiveBelowStart_iff :
-    PositiveBelowStart f τ ξ ↔ ∃ δ > 0, ∀ x ∈ Ico (ξ - δ) ξ, 0 < f τ x := by
-  rw [PositiveBelowStart, Filter.Eventually, mem_nhdsLT_iff_exists_Ico_subset]
+    PositiveBelowStart f τ ξ ↔ ∃ δ > 0, ∀ᵐ x, x ∈ Ioo (ξ - δ) ξ → 0 < f τ x := by
+  rw [PositiveBelowStart, eventually_inf]
   constructor
-  · rintro ⟨l, hl, hsub⟩
-    exact ⟨ξ - l, by simpa using hl, fun x hx ↦ hsub (by simpa using hx)⟩
+  · rintro ⟨s, hs, t, ht, h⟩
+    obtain ⟨l, hl, hsub⟩ := mem_nhdsLT_iff_exists_Ioo_subset.mp hs
+    refine ⟨ξ - l, by linarith [mem_Iio.mp hl], ?_⟩
+    filter_upwards [ht] with x hx hxI
+    exact h x ⟨hsub (by simpa using hxI), hx⟩
   · rintro ⟨δ, hδ, h⟩
-    exact ⟨ξ - δ, by simpa using hδ, fun x hx ↦ h x hx⟩
+    exact ⟨Ioo (ξ - δ) ξ, Ioo_mem_nhdsLT (by linarith), _, h, fun x hx ↦ hx.2 hx.1⟩
+
+/-- A field positive at every level just below the start satisfies (P). -/
+theorem PositiveBelowStart.of_forall (h : ∀ᶠ x in 𝓝[<] ξ, 0 < f τ x) :
+    PositiveBelowStart f τ ξ :=
+  h.filter_mono inf_le_left
+
+/-- Under (P), levels at which `f τ ·` is positive lie arbitrarily close below `ξ`. -/
+theorem PositiveBelowStart.exists_pos (hP : PositiveBelowStart f τ ξ) {a : ℝ} (ha : a < ξ) :
+    ∃ y ∈ Ioo a ξ, 0 < f τ y := by
+  obtain ⟨δ, hδ, h⟩ := positiveBelowStart_iff.mp hP
+  have hne : volume (Ioo (max a (ξ - δ)) ξ) ≠ 0 := by
+    rw [Real.volume_Ioo]; exact ENNReal.ofReal_pos.mpr (by simp [ha, hδ]) |>.ne'
+  obtain ⟨y, hy, hpos⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae hne
+    (p := fun y ↦ 0 < f τ y) ((ae_restrict_iff' measurableSet_Ioo).mpr
+      (h.mono fun x hx hxI ↦ hx ⟨(le_max_right _ _).trans_lt hxI.1, hxI.2⟩))
+  exact ⟨y, ⟨(le_max_left _ _).trans_lt hy.1, hy.2⟩, hpos⟩
 
 /-- (P) gives `f τ ξ ≥ 0`, by continuity from the levels just below `ξ`. -/
 theorem PositiveBelowStart.nonneg (hP : PositiveBelowStart f τ ξ) (hf : TimeMonotone f) :
-    0 ≤ f τ ξ :=
-  ge_of_tendsto ((hf.continuous_level τ).tendsto ξ |>.mono_left nhdsWithin_le_nhds)
-    (hP.mono fun _ hx ↦ hx.le)
+    0 ≤ f τ ξ := by
+  by_contra hneg
+  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.mp
+    ((hf.continuous_level τ).continuousAt.eventually (gt_mem_nhds (not_le.mp hneg)))
+  obtain ⟨y, hy, hpos⟩ := hP.exists_pos (show ξ - ε < ξ by linarith)
+  exact (hball (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hy.1, hy.2])).not_gt hpos
 
 theorem isClosed_zeroLevels (hf : TimeMonotone f) (t : ℝ) : IsClosed (zeroLevels f ξ t) :=
   isClosed_Ici.inter (isClosed_le (hf.continuous_level t) continuous_const)

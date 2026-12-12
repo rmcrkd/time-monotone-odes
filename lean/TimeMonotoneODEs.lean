@@ -30,9 +30,12 @@ repository.
 
 ## Main statements
 
-* `TimeMonotoneODEs.uniqueness`: if `f` is positive just below the start (`PositiveBelowStart`,
-  (P)) and its zero path satisfies (Z) (`ConditionZ`), any two solutions agree wherever both are
-  defined. `TimeMonotoneODEs.monotoneOn_solution`: every solution is then non-decreasing.
+* `TimeMonotoneODEs.uniqueness`: if `f` is positive at almost every level just below the start
+  (`PositiveBelowStart`, (P)) and its zero path satisfies (Z) (`ConditionZ`), any two solutions
+  agree wherever both are defined. `TimeMonotoneODEs.monotoneOn_solution`: every solution is then
+  non-decreasing.
+* `TimeMonotoneODEs.positiveBelowStart_of_reaches`: every start that a solution reaches from below
+  satisfies (P).
 * `TimeMonotoneODEs.sharpness`: (Z) is sharp. Where it fails, some time-monotone field with the
   same zero path has two different solutions from a start at which (P) holds.
 * `TimeMonotoneODEs.singularLimit_pointwise`: if the barrier is finite (`FiniteBarrier`), the

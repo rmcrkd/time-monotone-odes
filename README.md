@@ -24,7 +24,7 @@ Full definitions: [maths/setting.md](maths/setting.md).
 
 ## Result 1: forward uniqueness
 
-Assume (P): $f(\tau, \cdot) > 0$ just below $\xi$; and (Z): $\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y)$ at every level $x \ge \xi$ with $\zeta(x) > \tau$.
+Assume (P): $f(\tau, \cdot) > 0$ at almost every level just below $\xi$, as at every start that a solution reaches from below; and (Z): $\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y)$ at every level $x \ge \xi$ with $\zeta(x) > \tau$.
 
 **Then any two solutions agree wherever both are defined, and the solution is non-decreasing.**
 
@@ -42,6 +42,8 @@ theorem sharpness (hf : TimeMonotone f) {x : ℝ} (hx : zeroPath f x ≠ essLims
     ∃ (g : ℝ → ℝ → ℝ) (τ ξ : ℝ), ξ < x ∧ TimeMonotone g ∧ PositiveBelowStart g τ ξ ∧
       zeroPath g = zeroPath f ∧ ∃ (T : ℝ) (φ₁ φ₂ : ℝ → ℝ), IsSolution g τ ξ T φ₁ ∧
         IsSolution g τ ξ T φ₂ ∧ ¬ WithinBounds g τ ξ T φ₁ ∧ ¬ EqOn φ₁ φ₂ (Ico τ T)
+
+def PositiveBelowStart : Prop := ∀ᶠ x in 𝓝[<] ξ ⊓ ae volume, 0 < f τ x
 
 def ConditionZ (f : ℝ → ℝ → ℝ) (τ ξ : ℝ) : Prop :=
   ∀ x, ξ ≤ x → (τ : EReal) < zeroPath f x → zeroPath f x = essLimsup (zeroPath f) x
@@ -76,6 +78,7 @@ theorem singularLimit_hausdorff (hf : TimeMonotone f) (hB : FiniteBarrier f τ �
 | --- | --- | --- |
 | 1. Uniqueness, and the solution is non-decreasing | proved | proved |
 | 1. (Z) is sharp | proved | proved |
+| 1. (P) holds at every start reached from below | proved | proved |
 | 1. Existence (Peano) | classical | waits for Peano's theorem in Mathlib ([PR #42148](https://github.com/leanprover-community/mathlib4/pull/42148)) |
 | 2. Pointwise and Hausdorff limit | proved | proved |
 | 2. Moving fields | proved | not yet |

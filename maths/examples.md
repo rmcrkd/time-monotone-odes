@@ -30,7 +30,9 @@ The list above shows that no hypothesis can be removed: without it, some field h
 
 (Z) is not necessary for a given field. For example, $f(t, x) = |x - 1|$ fails (Z) at the level $1$, but it is Lipschitz, so its solutions are unique.
 
-(P) is not sharp. Step 3 of the proof needs only levels $y_n \uparrow \xi$ with $f(\tau, y_n) > 0$. Step 4 needs (P) only at the level $\xi$, and there it can be replaced by (Z) read from the right only. Whether this weaker condition at the start is sharp is [open](open-questions.md#the-condition-at-the-start).
+(P) is sharp ([Proposition 1](uniqueness.md#the-start)): where it fails, no solution arrives from below. Positivity just below $\xi$ would exclude some starts that are reached. Let $C := \lbrace 0 \rbrace \cup \lbrace -1/n : n \ge 1 \rbrace$. For $x' = \mathrm{dist}(x, C)^{1/3}$, a solution from $(0, -2)$ crosses each level of $C$, where the field vanishes, and reaches $0$ at a finite time $\tau$, as $\sum_n n^{-4/3} < \infty$. Now let $f(t, x) := \mathrm{dist}(x, C)^{1/3} + (t - \tau)^+$. Then $\zeta \le \tau$ at every level, so (Z) holds, and (P) holds at $(\tau, 0)$, but $f(\tau, \cdot)$ vanishes at levels just below $0$.
+
+Forward uniqueness alone needs less below $\xi$: it is enough that $f(\tau, \cdot) \ge 0$ on a set of positive measure in every interval $(\xi - \delta, \xi)$, if (Z) at $\xi$ is read from the right only, which is then a stronger condition. Step 3 then uses Sard's theorem, as Step 4 does. No solution reaches the starts that this adds from below.
 
 ## The motivating example
 
