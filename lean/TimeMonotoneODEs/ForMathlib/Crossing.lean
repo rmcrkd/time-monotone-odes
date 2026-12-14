@@ -111,6 +111,21 @@ theorem gt_left_of_deriv_neg {g : ℝ → ℝ} {d a u : ℝ} (hg : HasDerivWithi
   rw [div_mul_cancel₀ _ (sub_neg.mpr ht.2).ne] at hnum
   linarith
 
+/-- A function with derivative `d` from the right at `a`, within `[a, b)`, stays above the line of
+any smaller slope `k` through `(a, g a)`, just after `a`. -/
+theorem gt_right_of_deriv_gt {g : ℝ → ℝ} {d k a b : ℝ} (hg : HasDerivWithinAt g d (Ico a b) a)
+    (hk : k < d) (hab : a < b) : ∃ η > 0, ∀ t ∈ Ioo a (a + η), g a + k * (t - a) < g t := by
+  have hslope := (hasDerivWithinAt_iff_tendsto_slope.mp hg).eventually (lt_mem_nhds hk)
+  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhdsWithin_iff.mp hslope
+  refine ⟨min ε (b - a), lt_min hε (by linarith), fun t ht ↦ ?_⟩
+  have hmem : t ∈ Metric.ball a ε ∩ (Ico a b \ {a}) := by
+    refine ⟨?_, ⟨⟨ht.1.le, by linarith [ht.2, min_le_right ε (b - a)]⟩, ne_of_gt ht.1⟩⟩
+    rw [Metric.mem_ball, Real.dist_eq, abs_lt]
+    constructor <;> linarith [ht.1, ht.2, min_le_left ε (b - a)]
+  have hlt : k < slope g a t := hball hmem
+  rw [slope_def_field, lt_div_iff₀ (by linarith [ht.1])] at hlt
+  linarith
+
 /-- A continuous function on `[a, b]` which is below `z` at `a` and not below it at `b` first
 reaches `z` at a time `u > a`, before which it stays below `z`. -/
 theorem exists_first_reach {g : ℝ → ℝ} {a b z : ℝ} (hg : ContinuousOn g (Icc a b))

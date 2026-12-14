@@ -1,10 +1,10 @@
 # Open questions
 
-Notation and hypotheses are in [setting.md](setting.md). Each question below is open here; answers and partial answers are welcome.
+Notation is in [setting.md](setting.md), and the hypotheses in [hypotheses.md](hypotheses.md). Each question below is open here; answers and partial answers are welcome.
 
 ## Which starts are reached
 
-Every start that a solution reaches from below satisfies (P) ([Proposition 1](uniqueness.md#the-start)). The converse fails, even with the zero path fixed. $f(t, x) = t - x$ satisfies (P) at $(0, 0)$, with $\zeta(x) = x$. Let a field with this zero path have a solution that reaches $(0, 0)$ from below. Then $\varphi'(0) = 0$. But at almost every level $y < 0$, the solution first reaches $y$ at a time $u > \zeta(y) = y$, so its chord to $(0, 0)$ has slope $y / u > 1$, and $\varphi'(0) \ge 1$. Which starts are reached from below, by a solution of some field with a given zero path?
+At every start that a solution reaches from below, $f(\tau, \cdot) > 0$ at almost every level just below $\xi$ ([Proposition 1](uniqueness.md#starts-reached-from-below)). The converse of (P) fails, even with the zero path fixed. $f(t, x) = t - x$ satisfies (P) at $(0, 0)$, with $\zeta(x) = x$. Let a field with this zero path have a solution that reaches $(0, 0)$ from below. Then $\varphi'(0) = 0$. But at almost every level $y < 0$, the solution first reaches $y$ at a time $u > \zeta(y) = y$, so its chord to $(0, 0)$ has slope $y / u > 1$, and $\varphi'(0) \ge 1$. Which starts are reached from below, by a solution of some field with a given zero path?
 
 ## A rate in Result 2
 

@@ -22,42 +22,47 @@ To the best of my knowledge, both results are new in this generality; known spec
 
 Full definitions: [maths/setting.md](maths/setting.md).
 
+## The conditions
+
+- **(P)** The start is *free below*: some line going down from it has points arbitrarily close to it where $f > 0$. If $\tau < \zeta(\xi)$, it is also *blocked above*: (Z) holds at $\xi$ from above. (P) holds if $f(\tau, \xi) > 0$.
+- **(Z)** $\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y)$ at every level $x$. It holds if $f$ is strictly increasing in time, as $\zeta$ is then continuous.
+- **(B)** The barrier is finite.
+
+(P) and (Z) read only the zero path, and neither can be weakened: where one fails, some field with the same zero path has two solutions. Full statements: [maths/hypotheses.md](maths/hypotheses.md).
+
 ## Result 1: forward uniqueness
 
-Assume (P): $f(\tau, \cdot) > 0$ at almost every level just below $\xi$, as at every start that a solution reaches from below; and (Z): $\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y)$ at every level $x \ge \xi$ with $\zeta(x) > \tau$.
+Assume (P) and (Z).
 
 **Then any two solutions agree wherever both are defined, and the solution is non-decreasing.**
 
 <p align="center"><img alt="One field: where (Z) holds the solution waits on the barrier; where it fails, a second solution leaves the bounds" src="figures/uniqueness.svg"></p>
 
-The field may vanish along the solution. The hypotheses read only where $f$ vanishes, and (Z) is the sharpest such condition on $\zeta$. [Proof](maths/uniqueness.md); [examples and counterexamples](maths/examples.md).
+The field may vanish along the solution. [Proof](maths/uniqueness.md); [examples and counterexamples](maths/examples.md).
 
 ```lean
-theorem uniqueness (hf : TimeMonotone f) (hP : PositiveBelowStart f τ ξ) (hZ : ConditionZ f τ ξ)
-    (h₁ : IsSolution f τ ξ T₁ φ₁) (h₂ : IsSolution f τ ξ T₂ φ₂) :
+theorem uniqueness (hf : TimeMonotone f) (hP : FreeBelowBlockedAbove f τ ξ)
+    (hZ : ZeroPathEqEssLimsup f τ ξ) (h₁ : IsSolution f τ ξ T₁ φ₁) (h₂ : IsSolution f τ ξ T₂ φ₂) :
     EqOn φ₁ φ₂ (Ico τ (min T₁ T₂))
 
--- (Z) is sharp: where it fails, a field with the same zero path has two solutions
-theorem sharpness (hf : TimeMonotone f) {x : ℝ} (hx : zeroPath f x ≠ essLimsup (zeroPath f) x) :
-    ∃ (g : ℝ → ℝ → ℝ) (τ ξ : ℝ), ξ < x ∧ TimeMonotone g ∧ PositiveBelowStart g τ ξ ∧
-      zeroPath g = zeroPath f ∧ ∃ (T : ℝ) (φ₁ φ₂ : ℝ → ℝ), IsSolution g τ ξ T φ₁ ∧
-        IsSolution g τ ξ T φ₂ ∧ ¬ WithinBounds g τ ξ T φ₁ ∧ ¬ EqOn φ₁ φ₂ (Ico τ T)
+structure FreeBelowBlockedAbove : Prop where
+  free_below : ∃ c ≥ 0, ∃ᶠ s in 𝓝[>] (0 : ℝ), 0 < f (τ + c * s) (ξ - s)
+  blocked_above : (τ : EReal) < zeroPath f ξ → ∀ s : ℝ, (s : EReal) < zeroPath f ξ →
+    ∀ ε > 0, 0 < volume {y | y ∈ Ioo ξ (ξ + ε) ∧ f s y ≤ 0}
 
-def PositiveBelowStart : Prop := ∀ᶠ x in 𝓝[<] ξ ⊓ ae volume, 0 < f τ x
-
-def ConditionZ (f : ℝ → ℝ → ℝ) (τ ξ : ℝ) : Prop :=
-  ∀ x, ξ ≤ x → (τ : EReal) < zeroPath f x → zeroPath f x = essLimsup (zeroPath f) x
+def ZeroPathEqEssLimsup (f : ℝ → ℝ → ℝ) (τ ξ : ℝ) : Prop :=
+  ∀ x, ξ < x → (τ : EReal) < zeroPath f x → zeroPath f x = essLimsup (zeroPath f) x
 ```
 
 ## Result 2: the singular limit
 
-Assume the barrier is finite. Let $\varphi_\varepsilon$ solve $\varepsilon x' = f(t, x)$, $x(\tau) = \xi$, with $\xi \le \varphi_\varepsilon \le \overline{\varphi}$. Under the hypotheses of Result 1, this holds for the unique solution.
+Assume (B). Let $\varphi_\varepsilon$ solve $\varepsilon x' = f(t, x)$, $x(\tau) = \xi$, with $\xi \le \varphi_\varepsilon \le \overline{\varphi}$. Under (P) and (Z), this holds for the unique solution.
 
 **Then, as $\varepsilon \to 0$, $\varphi_\varepsilon(t) \to \overline{\varphi}(t)$ for every $t > \tau$, and the graphs converge in Hausdorff distance to the completed graph of the barrier, its jumps filled in.**
 
 <p align="center"><img alt="Solutions of εx′ = f(t,x) from one start press against the barrier as ε falls" src="figures/singular_limit.svg"></p>
 
-Under a sign condition, the same holds away from the jumps of the barrier when the field also moves: $\varepsilon x' = f_\varepsilon(t, x)$ with $f_\varepsilon \to f$ ([Theorem 2′](maths/singular-limit.md#moving-fields), on paper). No uniqueness and no differentiability are used. For special fields, the same limit is the quasistatic limit of rate-independent systems and the fast-reversion limit of square-root diffusions. [Proof](maths/singular-limit.md); [connections](maths/literature.md#the-singular-limit).
+No uniqueness and no differentiability are used. For special fields, the same limit is the quasistatic limit of rate-independent systems and the fast-reversion limit of square-root diffusions. [Proof](maths/singular-limit.md); [connections](maths/literature.md#the-singular-limit).
 
 ```lean
 theorem singularLimit_pointwise (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ) {T : ℝ}
@@ -74,22 +79,13 @@ theorem singularLimit_hausdorff (hf : TimeMonotone f) (hB : FiniteBarrier f τ �
 
 ## Status
 
-| Result | Paper | Lean |
-| --- | --- | --- |
-| 1. Uniqueness, and the solution is non-decreasing | proved | proved |
-| 1. (Z) is sharp | proved | proved |
-| 1. (P) holds at every start reached from below | proved | proved |
-| 1. Existence (Peano) | classical | waits for Peano's theorem in Mathlib ([PR #42148](https://github.com/leanprover-community/mathlib4/pull/42148)) |
-| 2. Pointwise and Hausdorff limit | proved | proved |
-| 2. Moving fields | proved | not yet |
-
-Open questions: [maths/open-questions.md](maths/open-questions.md).
+Both results are proved on paper and in Lean. Existence of solutions is Peano's theorem, which waits for Mathlib ([PR #42148](https://github.com/leanprover-community/mathlib4/pull/42148)). Every result, with its status, and the open questions: [maths/](maths/README.md).
 
 ## What Lean checks
 
 On every push, CI builds the proofs with warnings as errors, so no step is left unproved (`sorry`), and Lean's kernel checks each proof. CI also checks that the proofs use only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), and that the Lean shown in the text is copied exactly from [lean/](lean/). The "Lean proofs" badge shows the result of the latest run. The summary of [each run](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml?query=branch%3Amain) lists the axioms of each main result.
 
-So a reader need not check the proofs, only that the Lean definitions and statements say what the text says. Each is shown beside its written form: the statements above and in [maths/](maths/), the definitions in [maths/setting.md](maths/setting.md).
+So a reader need not check the proofs, only that the Lean definitions and statements say what the text says. The main ones are shown above; [maths/](maths/README.md) links every result and definition to its Lean form.
 
 ## Layout
 

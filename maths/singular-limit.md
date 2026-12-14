@@ -1,6 +1,6 @@
 # Result 2: the singular limit
 
-Notation and hypotheses are in [setting.md](setting.md).
+Notation is in [setting.md](setting.md), and the hypotheses in [hypotheses.md](hypotheses.md).
 
 Speed the field up: for $\varepsilon > 0$, consider
 
@@ -55,7 +55,7 @@ By (N) it is non-decreasing, and as $\lbrace f < 0 \rbrace$ is open, it is right
 
 (C) fails, for example, where $f$ touches zero without a change of sign over a period of time, as in the first example below. It holds when each $f(\cdot, x)$ is strictly increasing: for $s < t$, $f(s, \overline{\varphi}(t)) < f(t, \overline{\varphi}(t)) = 0$, so $\overline{\varphi}^*(s) \le \overline{\varphi}(t)$, and so $\overline{\varphi}^*(s) \le \overline{\varphi}(s+)$.
 
-**Theorem 2′.** Let $f$ be time-monotone, with (P) and (B), and let $f_\varepsilon \to f$ as above. For each small $\varepsilon > 0$, let $\varphi_\varepsilon$ be a solution of $\varepsilon x' = f_\varepsilon(t, x)$, $x(\tau) = \xi$, over $[\tau, T)$. Then, as $\varepsilon \to 0$:
+**Theorem 2′.** Let $f$ be time-monotone, with (B), and with $f(\tau, \cdot) > 0$ at levels arbitrarily close below $\xi$, and let $f_\varepsilon \to f$ as above. For each small $\varepsilon > 0$, let $\varphi_\varepsilon$ be a solution of $\varepsilon x' = f_\varepsilon(t, x)$, $x(\tau) = \xi$, over $[\tau, T)$. Then, as $\varepsilon \to 0$:
 
 1. $\overline{\varphi}(t) \le \liminf \varphi_\varepsilon(t) \le \limsup \varphi_\varepsilon(t) \le \overline{\varphi}^*(t)$ for every $t \in (\tau, T)$;
 2. under (C), the limit points of $\varphi_\varepsilon(t)$ lie in $[\overline{\varphi}(t), \overline{\varphi}(t+)]$, the vertical segment of the completed graph at $t$. So $\varphi_\varepsilon(t) \to \overline{\varphi}(t)$ wherever the barrier is continuous, which is at all but countably many times. And for every such time $T_0 < T$, the graph of $\varphi_\varepsilon$ over $[\tau, T_0]$ converges to the completed graph of $\overline{\varphi}$ over $[\tau, T_0]$ in Hausdorff distance.
@@ -69,11 +69,11 @@ Under (C), Steps 1 and 3 below also show that, for small $\varepsilon$, every so
 
 **Proof.** Fix $T_1 \in (\tau, T)$ and $\eta > 0$. Each step holds for all small $\varepsilon$.
 
-*Step 1 (no escape downward).* By (P), some level $y \in (\xi - \eta, \xi)$ has $f(\tau, y) > 0$. By (N), $f(\cdot, y) \ge f(\tau, y)$, so $f_\varepsilon(\cdot, y) > 0$ on $[\tau, T_1]$. A solution cannot fall through a level where the field is positive, so $\varphi_\varepsilon \ge \xi - \eta$ on $[\tau, T_1]$. If $\overline{\varphi}(t) = \xi$, this is the lower bound of part 1.
+*Step 1 (no escape downward).* By hypothesis, some level $y \in (\xi - \eta, \xi)$ has $f(\tau, y) > 0$. By (N), $f(\cdot, y) \ge f(\tau, y)$, so $f_\varepsilon(\cdot, y) > 0$ on $[\tau, T_1]$. A solution cannot fall through a level where the field is positive, so $\varphi_\varepsilon \ge \xi - \eta$ on $[\tau, T_1]$. If $\overline{\varphi}(t) = \xi$, this is the lower bound of part 1.
 
 *Step 2 (lower bound).* As in Step 2 of Theorem 2, if $x_* := \overline{\varphi}(t) - \eta > \xi$, pick $s \in [\tau, t)$ with $\overline{\varphi}(s) > x_*$. Then $f(s, \cdot) > 0$ on $[\xi, x_*]$, so, by continuity, on $[\xi - \eta', x_*]$ for some $\eta' \in (0, \eta)$, and by (N) on the compact set $[s, T_1] \times [\xi - \eta', x_*]$. So $f_\varepsilon \ge m > 0$ there, and by Step 1 for $\eta'$ the solution stays above $\xi - \eta'$. It cannot fall through $x_*$ after $s$, and below $x_*$ it rises at speed at least $m/\varepsilon$. So $\varphi_\varepsilon \ge x_*$ on $[t, T_1]$.
 
-*Step 3 (upper bound).* If $\overline{\varphi}^*(t) < \infty$, pick $x_0 < \overline{\varphi}^*(t) + \eta$ with $f(t, x_0) < 0$; then $x_0 > \xi$, as $f(t, \xi) \ge f(\tau, \xi) \ge 0$. By (N), $f(s, x_0) \le f(t, x_0) < 0$ for $s \le t$, so $f_\varepsilon(\cdot, x_0) < 0$ on $[\tau, t]$. A solution cannot rise through a level where the field is negative, so $\varphi_\varepsilon < x_0$ on $[\tau, t]$.
+*Step 3 (upper bound).* If $\overline{\varphi}^*(t) < \infty$, pick $x_0 < \overline{\varphi}^*(t) + \eta$ with $f(t, x_0) < 0$; then $x_0 > \xi$, as $f(t, \xi) \ge f(\tau, \xi) \ge 0$ (by continuity, from the hypothesis). By (N), $f(s, x_0) \le f(t, x_0) < 0$ for $s \le t$, so $f_\varepsilon(\cdot, x_0) < 0$ on $[\tau, t]$. A solution cannot rise through a level where the field is negative, so $\varphi_\varepsilon < x_0$ on $[\tau, t]$.
 
 *Step 4 (limits, under (C)).* Part 2 at each time follows from Steps 1 to 3. For the graphs, take $T_1 = T_0$, and times $\tau = t_0 < t_1 < \dots < t_n = T_0$ less than $\eta$ apart; Steps 1 to 3 hold at all of them. For $t \in [t_i, t_{i+1}]$, $\varphi_\varepsilon(t)$ lies between $\overline{\varphi}(t_i) - \eta$ (for $i = 0$, $\xi - \eta$) and $\overline{\varphi}^*(t_{i+1}) + \eta \le \overline{\varphi}(t_{i+2}) + \eta$ (for $i = n - 1$, $\overline{\varphi}(T_0) + \eta$, by continuity at $T_0$). The completed graph over $[t_i, t_{i+2}]$ passes through every level in between. Conversely, let $(s, y)$ be a point of the completed graph with $s \in [t_i, t_{i+1})$; at $s = T_0$, $y = \overline{\varphi}(T_0)$ is within $\eta$ of $\varphi_\varepsilon(T_0)$. Then $\varphi_\varepsilon(t_{i-1}) \le y + \eta$ (for $i = 0$, $\varphi_\varepsilon(\tau) = \xi \le y$) and $\varphi_\varepsilon(t_{i+1}) \ge y - \eta$. So $\varphi_\varepsilon$ passes within $\eta$ of $y$ between these times. ∎
 
@@ -85,32 +85,7 @@ The same limit appears in several fields under different names. See [literature.
 
 ## In Lean
 
-The statements as Lean proves them, the definitions they add, and a lemma that says what the completed graph is, copied from [lean/](../lean/); the other definitions are at the end of [setting.md](setting.md#in-lean).
-
-```lean
-theorem singularLimit_pointwise (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ) {T : ℝ}
-    {φ : ℝ → ℝ → ℝ} (hφ : ∀ ε > 0, IsSolution (fun t x ↦ f t x / ε) τ ξ T (φ ε))
-    (hW : ∀ ε > 0, WithinBounds f τ ξ T (φ ε)) {t : ℝ} (ht : t ∈ Ioo τ T) :
-    Tendsto (fun ε ↦ φ ε t) (𝓝[>] 0) (𝓝 (barrier f ξ t))
-
-theorem singularLimit_hausdorff (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ)
-    (hφ : ∀ ε > 0, IsSolution (fun t x ↦ f t x / ε) τ ξ T (φ ε))
-    (hW : ∀ ε > 0, WithinBounds f τ ξ T (φ ε)) (hT₀ : T₀ ∈ Ioo τ T) :
-    Tendsto (fun ε ↦ hausdorffEDist ((Icc τ T₀).graphOn (φ ε)) (completedGraph f τ ξ T₀))
-      (𝓝[>] 0) (𝓝 0)
-
-noncomputable def completedGraph (f : ℝ → ℝ → ℝ) (τ ξ T₀ : ℝ) : Set (ℝ × ℝ) :=
-  (fun r ↦ (barrierArcTime f τ ξ T₀ r, r - barrierArcTime f τ ξ T₀ r)) ''
-    Icc (τ + ξ) (T₀ + barrier f ξ T₀)
-
-theorem mem_completedGraph_iff (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ) (hτ : τ ≤ T₀)
-    {t x : ℝ} : (t, x) ∈ completedGraph f τ ξ T₀ ↔ t ∈ Icc τ T₀ ∧ ξ ≤ x ∧
-      x ≤ barrier f ξ T₀ ∧ (∀ s ∈ Ico τ t, barrier f ξ s ≤ x) ∧
-      ∀ s ∈ Ioc t T₀, x ≤ barrier f ξ s
-
-noncomputable def barrierArcTime (f : ℝ → ℝ → ℝ) (τ ξ T₀ : ℝ) (r : ℝ) : ℝ :=
-  sSup (insert τ {t | t ∈ Icc τ T₀ ∧ t + barrier f ξ t ≤ r})
-```
+In [SingularLimit.lean](../lean/TimeMonotoneODEs/SingularLimit.lean): `singularLimit_pointwise` and `singularLimit_hausdorff` (Theorem 2), and `completedGraph`, with `mem_completedGraph_iff`, which says what the completed graph is. The other definitions are listed in [setting.md](setting.md#in-lean) and [hypotheses.md](hypotheses.md#in-lean).
 
 Lean writes the completed graph through the arc coordinate $r = t + x$ of Step 3, and `mem_completedGraph_iff` shows that this is the graph with its jumps filled in: above each time it is the segment between the left and right limits of the barrier. Lean's distance on $\mathbb{R}^2$ is the maximum of the two coordinate distances, not the Euclidean one; the two are within a factor $\sqrt{2}$, so the limit is the same. `graphOn` is Mathlib's graph of a function over a set. `hausdorffEDist` is the Hausdorff distance with values in $[0, \infty]$; Lean's real-valued `hausdorffDist` would read an infinite distance as $0$.
 

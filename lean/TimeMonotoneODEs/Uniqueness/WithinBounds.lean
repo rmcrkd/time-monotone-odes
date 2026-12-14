@@ -11,12 +11,13 @@ public import TimeMonotoneODEs.ForMathlib.Crossing
 /-!
 # Every solution is within the bounds under (P) and (Z)
 
-Under (P), every solution stays at or above `ξ` (`ge_start_of_positiveBelowStart`). If moreover (Z)
-holds, no solution rises above a zero level (`IsSolution.belowZeroLevels`): a solution above the
-zero level `y` at time `t₁` is above it at an earlier time `m`, and every level near `y` at which `f
-m ·` is not positive is a critical value of the solution on `[τ, m]`, a level `φ u` with `f u (φ u)
-= 0`. The critical values form a null set (`volume_critical_values`), against (Z). The barrier need
-not be finite.
+Under (P), every solution stays at or above `ξ` (`IsSolution.ge_start`): it could leave
+downward no faster than horizontally, and would meet the line of points at which `f > 0`. Under (P)
+and (Z), no solution rises above a zero level `y` (`IsSolution.belowZeroLevels`): it would be above
+`y` at an earlier time `m`, and every level of `(ξ, φ m)` at which `f m ·` is not positive is a
+critical value of the solution, a level `φ u` with `f u (φ u) = 0`. The critical values form a null
+set (`volume_critical_values`), against (Z) at `y > ξ`, and against (P), blocked above, at `y = ξ`.
+The barrier need not be finite.
 -/
 
 @[expose] public section
@@ -73,31 +74,53 @@ theorem nonpos_of_arrives_from_above (hφ : IsSolution f τ ξ T φ)
     (by linarith [le_max_right a (u - ε / 2)])
   linarith [habove (max a (u - ε / 2)) ⟨le_max_left _ _, (max_lt hau (by linarith)).le⟩]
 
-/-- Under (P), every solution stays at or above `ξ`: to fall below `ξ`, it would first have to
-reach, from above, a level `y < ξ` at which `f τ y > 0`. -/
-theorem ge_start_of_positiveBelowStart (hf : TimeMonotone f) (hP : PositiveBelowStart f τ ξ)
+/-- Under (P), every solution stays at or above `ξ`. To fall to a level `ξ - s`, it must first reach
+it from above, at a time `u` with `f u (ξ - s) ≤ 0`. As `f τ ξ ≥ 0`, `u > τ + c s` for small `s`,
+so `f (τ + c s) (ξ - s) ≤ 0`, against (P). -/
+theorem IsSolution.ge_start (hf : TimeMonotone f) (hP : FreeBelowBlockedAbove f τ ξ)
     (hφ : IsSolution f τ ξ T φ) {t₁ : ℝ} (ht₁ : t₁ ∈ Ico τ T) : ξ ≤ φ t₁ := by
   by_contra hcon
-  obtain ⟨y, hy, hpos⟩ := hP.exists_pos (not_le.mp hcon)
+  have h0 : 0 ≤ f τ ξ := hP.nonneg hf
+  obtain ⟨c, hc, hfreq⟩ := hP.free_below
+  have hc1 : 0 < c + 1 := by linarith
   have hsub : Icc τ t₁ ⊆ Ico τ T := fun t ht ↦ ⟨ht.1, ht.2.trans_lt ht₁.2⟩
   have cφ : ContinuousOn (fun t ↦ -φ t) (Icc τ t₁) :=
     fun t ht ↦ ((hφ.deriv t (hsub ht)).continuousWithinAt.mono hsub).neg
-  -- the first time `u` at which the solution reaches `y`, from above
-  obtain ⟨u, hu, hφu, habove⟩ := exists_first_reach cφ (z := -y)
-    (by rw [hφ.init]; linarith [hy.2]) (by linarith [hy.1]) ht₁.1
-  have h := nonpos_of_arrives_from_above hφ (hsub ⟨hu.1.le, hu.2⟩) le_rfl hu.1
+  -- as `φ' τ = f τ ξ ≥ 0`, the solution stays above the line of slope `-1 / (c + 1)` just after `τ`
+  obtain ⟨η, hη, hnear⟩ := gt_right_of_deriv_gt (k := -1 / (c + 1))
+    (hφ.deriv τ ⟨le_rfl, ht₁.1.trans_lt ht₁.2⟩)
+    (by rw [hφ.init]; exact (div_neg_of_neg_of_pos (by norm_num) hc1).trans_le h0)
+    (ht₁.1.trans_lt ht₁.2)
+  refine hfreq ?_
+  filter_upwards [Ioo_mem_nhdsGT (lt_min (sub_pos.mpr (not_le.mp hcon)) (div_pos hη hc1))]
+    with s hs hpos
+  have hs₁ := hs.2.trans_le (min_le_left _ _)
+  have hs₂ := (lt_div_iff₀ hc1).mp (hs.2.trans_le (min_le_right _ _))
+  -- the first time `u` at which the solution reaches `ξ - s`, from above
+  obtain ⟨u, hu, hφu, habove⟩ := exists_first_reach cφ (z := -(ξ - s))
+    (by rw [hφ.init]; linarith [hs.1]) (by linarith) ht₁.1
+  have hfu := nonpos_of_arrives_from_above (z := ξ - s) hφ (hsub ⟨hu.1.le, hu.2⟩) le_rfl hu.1
     (by linarith) fun t ht ↦ by linarith [habove t ht]
-  linarith [hf.mono y hu.1.le]
+  -- `u ≥ τ + c s`: by the line if `u < τ + η`, and as `c s < η` otherwise
+  have hcs : s * (c + 1) = c * s + s := by ring
+  have hus : τ + c * s ≤ u := by
+    by_cases huη : u < τ + η
+    · have h := hnear u ⟨hu.1, huη⟩
+      rw [hφ.init] at h
+      have h' : s * (c + 1) < u - τ := by
+        have : -1 / (c + 1) * (u - τ) = -((u - τ) / (c + 1)) := by ring
+        exact (lt_div_iff₀ hc1).mp (by linarith)
+      linarith [hs.1]
+    · linarith [hs.1]
+  linarith [hf.mono (ξ - s) hus]
 
-/-- Under (Z), at a level `x ≥ ξ` with `f t x ≤ 0` for a time `t > τ`, and for every earlier time
-`s < t`, the levels near `x` at which `f s ·` is not positive have positive measure. -/
-theorem ConditionZ.volume_pos (hZ : ConditionZ f τ ξ) (hf : TimeMonotone f) {x s t : ℝ}
-    (hx : ξ ≤ x) (hτt : τ < t) (hst : s < t) (ht : f t x ≤ 0) {ε : ℝ} (hε : 0 < ε) :
-    0 < volume {y | y ∈ Ioo (x - ε) (x + ε) ∧ f s y ≤ 0} := by
-  have hζ : (t : EReal) ≤ zeroPath f x := (le_zeroPath_iff hf).mpr ht
+/-- At a level `x` where `ζ x` equals its essential upper limit and `f t x ≤ 0`, for every earlier
+time `s < t`, the levels near `x` at which `f s ·` is not positive have positive measure. -/
+theorem volume_pos_of_eq_essLimsup (hf : TimeMonotone f) {x s t : ℝ}
+    (hx : zeroPath f x = essLimsup (zeroPath f) x) (hst : s < t) (ht : f t x ≤ 0) {ε : ℝ}
+    (hε : 0 < ε) : 0 < volume {y | y ∈ Ioo (x - ε) (x + ε) ∧ f s y ≤ 0} := by
   have hess : (s : EReal) < essLimsup (zeroPath f) x :=
-    (EReal.coe_lt_coe_iff.mpr hst).trans_le
-      (hζ.trans (hZ x hx ((EReal.coe_lt_coe_iff.mpr hτt).trans_le hζ)).le)
+    (EReal.coe_lt_coe_iff.mpr hst).trans_le (((le_zeroPath_iff hf).mpr ht).trans hx.le)
   -- frequently along `𝓝[≠] x ⊓ ae volume` the zero path exceeds `s`
   have hfreq : ∃ᶠ y in 𝓝[≠] x ⊓ ae volume, (s : EReal) < zeroPath f y :=
     frequently_lt_of_lt_limsup (by isBoundedDefault) hess
@@ -109,10 +132,26 @@ theorem ConditionZ.volume_pos (hZ : ConditionZ f τ ξ) (hf : TimeMonotone f) {x
   filter_upwards [h1.filter_mono inf_le_left, h2.filter_mono inf_le_right] with y hy hy'
   exact not_lt.mpr ((zeroPath_lt_iff hf).mpr (not_le.mp fun h ↦ hy' ⟨hy, h⟩)).le
 
-/-- Under (P) and (Z), a solution lies at or below every zero level at every time of its
-domain. -/
-theorem IsSolution.belowZeroLevels (hf : TimeMonotone f) (hP : PositiveBelowStart f τ ξ)
-    (hZ : ConditionZ f τ ξ) (hφ : IsSolution f τ ξ T φ) {t₁ : ℝ} (ht₁ : t₁ ∈ Ico τ T) :
+/-- The levels of `(ξ, φ m)` at which `f m ·` is not positive form a null set: each is a critical
+value of the solution, as `0 ≤ f u z ≤ f m z ≤ 0` where it first reaches `z`. -/
+theorem IsSolution.volume_nonpos_levels (hf : TimeMonotone f) (hφ : IsSolution f τ ξ T φ) {m : ℝ}
+    (hm : m ∈ Ico τ T) : volume {z | z ∈ Ioo ξ (φ m) ∧ f m z ≤ 0} = 0 := by
+  have hsub : Icc τ m ⊆ Ico τ T := fun t ht ↦ ⟨ht.1, ht.2.trans_lt hm.2⟩
+  have cφ : ContinuousOn φ (Icc τ m) :=
+    fun t ht ↦ (hφ.deriv t (hsub ht)).continuousWithinAt.mono hsub
+  refine measure_mono_null (fun z hz ↦ ?_) (volume_critical_values hφ hsub)
+  obtain ⟨u, hu, hφu, hbelow⟩ :=
+    exists_first_reach cφ (by rw [hφ.init]; exact hz.1.1) hz.1.2.le hm.1
+  refine ⟨u, ⟨⟨hu.1.le, hu.2⟩, ?_⟩, hφu⟩
+  rw [hφu]
+  linarith [hf.mono z hu.2, hz.2,
+    nonneg_of_arrives_from_below hφ (hsub ⟨hu.1.le, hu.2⟩) le_rfl hu.1 hφu hbelow]
+
+/-- Under (P) and (Z), a solution lies at or below every zero level `y`. Otherwise, at an earlier
+time `m`, it is above `y`, and `f m ·` is positive at almost every level of `(ξ, φ m)`: against (Z)
+if `y > ξ`, and against (P), blocked above, if `y = ξ`. -/
+theorem IsSolution.belowZeroLevels (hf : TimeMonotone f) (hP : FreeBelowBlockedAbove f τ ξ)
+    (hZ : ZeroPathEqEssLimsup f τ ξ) (hφ : IsSolution f τ ξ T φ) {t₁ : ℝ} (ht₁ : t₁ ∈ Ico τ T) :
     BelowZeroLevels f ξ t₁ (φ t₁) := by
   intro y hy
   by_contra hcon
@@ -123,38 +162,28 @@ theorem IsSolution.belowZeroLevels (hf : TimeMonotone f) (hP : PositiveBelowStar
     (cφ.mono fun t ht ↦ ⟨ht.1, ht.2.trans_lt ht₁.2⟩) (by rw [hφ.init]; linarith [hy.1])
     (by linarith) ht₁.1
   have hmt₁ : m < t₁ := lt_of_le_of_ne hm.2 (by rintro rfl; linarith)
-  have hsub : Icc τ m ⊆ Ico τ T := fun t ht ↦ ⟨ht.1, ht.2.trans_lt (hmt₁.trans ht₁.2)⟩
-  obtain ⟨δ, hδ, hpos⟩ := positiveBelowStart_iff.mp hP
-  have hPnull : volume {z | z ∈ Ioo (ξ - δ) ξ ∧ f τ z ≤ 0} = 0 :=
-    measure_eq_zero_iff_ae_notMem.mpr (hpos.mono fun z hz hz' ↦ (hz hz'.1).not_ge hz'.2)
-  set ε := min δ (φ m - y) with hε
-  have hεδ : ε ≤ δ := min_le_left _ _
-  have hεφ : ε ≤ φ m - y := min_le_right _ _
-  -- the levels near `y` at which `f m ·` is not positive are critical values on `[τ, m]`, apart
-  -- from the null set of levels below the start at which `f τ ·` is not positive
-  have hnull : volume {z | z ∈ Ioo (y - ε) (y + ε) ∧ f m z ≤ 0} = 0 := by
-    refine measure_mono_null (fun z hz ↦ ?_)
-      (measure_union_null (volume_critical_values hφ hsub) hPnull)
-    rcases lt_trichotomy z ξ with hzξ | hzξ | hξz
-    · -- below the start, `f τ z ≤ f m z ≤ 0`
-      exact Or.inr ⟨⟨by linarith [hz.1.1, hy.1], hzξ⟩, by linarith [hf.mono z hm.1.le, hz.2]⟩
-    · -- the start is a critical value at `τ`
-      rw [hzξ] at hz
-      refine Or.inl ⟨τ, ⟨⟨le_rfl, hm.1.le⟩, ?_⟩, hφ.init.trans hzξ.symm⟩
-      rw [hφ.init]
-      linarith [hf.mono ξ hm.1.le, hz.2, hP.nonneg hf]
-    · -- above the start, at the first time the solution reaches `z`
-      obtain ⟨u, hu, hφu, hbelow⟩ := exists_first_reach (cφ.mono hsub)
-        (by rw [hφ.init]; exact hξz) (by linarith [hz.1.2]) hm.1.le
-      refine Or.inl ⟨u, ⟨⟨hu.1.le, hu.2⟩, ?_⟩, hφu⟩
-      rw [hφu]
-      linarith [hf.mono z hu.2, hz.2,
-        nonneg_of_arrives_from_below hφ (hsub ⟨hu.1.le, hu.2⟩) le_rfl hu.1 hφu hbelow]
-  exact (hZ.volume_pos hf hy.1 (hm.1.trans hmt₁) hmt₁ hy.2 (lt_min hδ (by linarith))).ne' hnull
+  have hnull := hφ.volume_nonpos_levels hf ⟨hm.1.le, hmt₁.trans ht₁.2⟩
+  have hζ : (t₁ : EReal) ≤ zeroPath f y := (le_zeroPath_iff hf).mpr hy.2
+  have hτ : (τ : EReal) < t₁ := EReal.coe_lt_coe_iff.mpr (hm.1.trans hmt₁)
+  rcases hy.1.lt_or_eq with hξy | hξy
+  · -- above `ξ`: against (Z) at `y`
+    have hε : 0 < min (y - ξ) (φ m - y) := lt_min (by linarith) (by linarith)
+    refine (volume_pos_of_eq_essLimsup hf (hZ y hξy (hτ.trans_le hζ)) hmt₁ hy.2 hε).ne'
+      (measure_mono_null ?_ hnull)
+    intro z hz
+    exact ⟨⟨by linarith [hz.1.1, min_le_left (y - ξ) (φ m - y)],
+      by linarith [hz.1.2, min_le_right (y - ξ) (φ m - y)]⟩, hz.2⟩
+  · -- at `ξ`: against (P), blocked above
+    rw [← hξy] at hζ hφm
+    refine (hP.blocked_above (hτ.trans_le hζ) m
+      ((EReal.coe_lt_coe_iff.mpr hmt₁).trans_le hζ) (φ m - ξ) (by linarith)).ne'
+      (measure_mono_null ?_ hnull)
+    intro z hz
+    exact ⟨⟨hz.1.1, by linarith [hz.1.2]⟩, hz.2⟩
 
 /-- Under (P) and (Z) every solution is within the bounds. -/
-theorem IsSolution.withinBounds (hf : TimeMonotone f) (hP : PositiveBelowStart f τ ξ)
-    (hZ : ConditionZ f τ ξ) (hφ : IsSolution f τ ξ T φ) : WithinBounds f τ ξ T φ := fun _ ht ↦
-  ⟨ge_start_of_positiveBelowStart hf hP hφ ht, hφ.belowZeroLevels hf hP hZ ht⟩
+theorem IsSolution.withinBounds (hf : TimeMonotone f) (hP : FreeBelowBlockedAbove f τ ξ)
+    (hZ : ZeroPathEqEssLimsup f τ ξ) (hφ : IsSolution f τ ξ T φ) : WithinBounds f τ ξ T φ :=
+  fun _ ht ↦ ⟨hφ.ge_start hf hP ht, hφ.belowZeroLevels hf hP hZ ht⟩
 
 end TimeMonotoneODEs

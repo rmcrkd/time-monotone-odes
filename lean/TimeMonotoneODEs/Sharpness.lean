@@ -48,10 +48,10 @@ namespace TimeMonotoneODEs
 variable {f : ℝ → ℝ → ℝ} {τ ξ : ℝ}
 
 /-- Sharpness of (Z) (`maths/uniqueness.md`): if (Z) fails at a level `x`, some time-monotone field
-with the same zero path has two different solutions from a start below `x` at which (P) holds; one
-of them leaves the bounds. -/
+with the same zero path has two different solutions from a start below `x` at which it is positive,
+so that the start is past the zero path and (P) holds; one of them leaves the bounds. -/
 theorem sharpness (hf : TimeMonotone f) {x : ℝ} (hx : zeroPath f x ≠ essLimsup (zeroPath f) x) :
-    ∃ (g : ℝ → ℝ → ℝ) (τ ξ : ℝ), ξ < x ∧ TimeMonotone g ∧ PositiveBelowStart g τ ξ ∧
+    ∃ (g : ℝ → ℝ → ℝ) (τ ξ : ℝ), ξ < x ∧ TimeMonotone g ∧ 0 < g τ ξ ∧
       zeroPath g = zeroPath f ∧ ∃ (T : ℝ) (φ₁ φ₂ : ℝ → ℝ), IsSolution g τ ξ T φ₁ ∧
         IsSolution g τ ξ T φ₂ ∧ ¬ WithinBounds g τ ξ T φ₁ ∧ ¬ EqOn φ₁ φ₂ (Ico τ T) := by
   set ζ := zeroPath f
@@ -262,15 +262,10 @@ theorem sharpness (hf : TimeMonotone f) {x : ℝ} (hx : zeroPath f x ≠ essLims
       fun t ht ↦ (hd₁ t (Ico_subset_Icc_self ht)).mono Ico_subset_Icc_self⟩,
     ⟨by simp only [hφl0, ciSup_const],
       fun t ht ↦ (hd₂ t (Ico_subset_Icc_self ht)).mono Ico_subset_Icc_self⟩, ?_, ?_⟩
-  · -- (P): near `ξ'` the profile is positive, and `g τ' ≥ c · profile`
-    obtain ⟨r, hr, hrB⟩ := Metric.mem_nhds_iff.mp (hBc.isOpen_compl.mem_nhds hξ'B)
-    refine PositiveBelowStart.of_forall (mem_nhdsLT_iff_exists_Ioo_subset.mpr
-      ⟨ξ' - r / 2, by simp [hr], fun y hy ↦ ?_⟩)
-    have hyB : y ∉ B := hrB (by
-      rw [mem_ball, Real.dist_eq, abs_lt]; constructor <;> linarith [hy.1, hy.2])
-    have := le_zeroPathField (ζ := ζ) (σ := σ) (τ' := τ') (profile_nonneg (B := B) hδ) le_rfl y
+  · -- the field is positive at the start: `ξ' ∉ B`, and `g τ' ≥ c · profile`
+    have := le_zeroPathField (ζ := ζ) (σ := σ) (τ' := τ') (profile_nonneg (B := B) hδ) le_rfl ξ'
     rw [← hc_def] at this
-    exact lt_of_lt_of_le (mul_pos hc (hpos y hyB)) this
+    exact lt_of_lt_of_le (mul_pos hc (hpos ξ' hξ'B)) this
   · -- the upper solution rises above the level `x` while `x` is a zero level
     intro hw
     have hzero : x ∈ zeroLevels (zeroPathField ζ σ (profile B δ)) ξ' t₁ :=

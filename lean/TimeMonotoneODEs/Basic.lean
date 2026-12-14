@@ -13,7 +13,7 @@ public import TimeMonotoneODEs.Defs
 Basic facts about the barrier, the bounds, the zero path and (Z): the field is positive below the
 barrier and vanishes on it, the barrier is non-decreasing, a solution within the bounds is
 non-decreasing, `f t x > 0` exactly when `t` is past the zero path of `x`, the zero path is upper
-semicontinuous, and so (Z) is the inequality `ζ x ≤ essLimsup ζ x` (`conditionZ_iff_le`).
+semicontinuous, and so (Z) is the inequality `ζ x ≤ essLimsup ζ x` (`zeroPathEqEssLimsup_iff_le`).
 -/
 
 @[expose] public section
@@ -75,6 +75,27 @@ theorem PositiveBelowStart.nonneg (hP : PositiveBelowStart f τ ξ) (hf : TimeMo
     ((hf.continuous_level τ).continuousAt.eventually (gt_mem_nhds (not_le.mp hneg)))
   obtain ⟨y, hy, hpos⟩ := hP.exists_pos (show ξ - ε < ξ by linarith)
   exact (hball (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hy.1, hy.2])).not_gt hpos
+
+/-- Positivity at almost every level just below the start makes the start free below, with
+`c = 0`. -/
+theorem PositiveBelowStart.free_below (hP : PositiveBelowStart f τ ξ) :
+    ∃ c ≥ 0, ∃ᶠ s in 𝓝[>] (0 : ℝ), 0 < f (τ + c * s) (ξ - s) := by
+  refine ⟨0, le_rfl, frequently_iff.mpr fun {U} hU ↦ ?_⟩
+  obtain ⟨u, hu, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp hU
+  obtain ⟨y, hy, hpos⟩ := hP.exists_pos (show ξ - u < ξ by linarith [mem_Ioi.mp hu])
+  exact ⟨ξ - y, hsub ⟨by linarith [hy.2], by linarith [hy.1]⟩, by simpa using hpos⟩
+
+/-- (P) gives `f τ ξ ≥ 0`, by continuity along the line. -/
+theorem FreeBelowBlockedAbove.nonneg (hP : FreeBelowBlockedAbove f τ ξ) (hf : TimeMonotone f) :
+    0 ≤ f τ ξ := by
+  obtain ⟨c, -, hfreq⟩ := hP.free_below
+  by_contra hneg
+  have hline : Tendsto (fun s : ℝ ↦ ((τ + c * s, ξ - s) : ℝ × ℝ)) (𝓝 0) (𝓝 (τ, ξ)) := by
+    simpa using ((continuous_const.add (continuous_const.mul continuous_id)).prodMk
+      (continuous_const.sub continuous_id)).tendsto (0 : ℝ)
+  have hlim : Tendsto (fun s : ℝ ↦ f (τ + c * s) (ξ - s)) (𝓝[>] 0) (𝓝 (f τ ξ)) :=
+    ((hf.continuous.tendsto (τ, ξ)).comp hline).mono_left nhdsWithin_le_nhds
+  exact hfreq ((hlim.eventually (gt_mem_nhds (not_le.mp hneg))).mono fun s hs ↦ hs.not_gt)
 
 theorem isClosed_zeroLevels (hf : TimeMonotone f) (t : ℝ) : IsClosed (zeroLevels f ξ t) :=
   isClosed_Ici.inter (isClosed_le (hf.continuous_level t) continuous_const)
@@ -216,7 +237,7 @@ theorem upperSemicontinuous_zeroPath (hf : TimeMonotone f) :
 
 end zeroPath
 
-section conditionZ
+section essLimsup
 
 /-- The essential upper limit is the larger of the two one-sided ones. -/
 theorem essLimsup_eq_sup (ζ : ℝ → EReal) (x : ℝ) :
@@ -229,12 +250,19 @@ theorem essLimsup_le_of_upperSemicontinuous {ζ : ℝ → EReal} (hζ : UpperSem
   (limsup_le_limsup_of_le (inf_le_left.trans nhdsWithin_le_nhds)).trans (hζ.limsup_le x)
 
 /-- The zero path being upper semicontinuous, (Z) is the inequality `ζ x ≤ essLimsup ζ x`. -/
-theorem conditionZ_iff_le (hf : TimeMonotone f) :
-    ConditionZ f τ ξ ↔ ∀ x, ξ ≤ x → (τ : EReal) < zeroPath f x →
+theorem zeroPathEqEssLimsup_iff_le (hf : TimeMonotone f) :
+    ZeroPathEqEssLimsup f τ ξ ↔ ∀ x, ξ < x → (τ : EReal) < zeroPath f x →
       zeroPath f x ≤ essLimsup (zeroPath f) x :=
   forall₃_congr fun x _ _ ↦ ⟨Eq.le, fun h ↦ le_antisymm h
     (essLimsup_le_of_upperSemicontinuous (upperSemicontinuous_zeroPath hf) x)⟩
 
-end conditionZ
+end essLimsup
+
+/-- (P) holds if `f τ ξ > 0`: the start is free below by continuity, and the level `ξ` is free. -/
+theorem FreeBelowBlockedAbove.of_pos (hf : TimeMonotone f) (h : 0 < f τ ξ) :
+    FreeBelowBlockedAbove f τ ξ :=
+  ⟨(PositiveBelowStart.of_forall (nhdsWithin_le_nhds
+    ((hf.continuous_level τ).continuousAt.eventually (lt_mem_nhds h)))).free_below,
+    fun hτ ↦ absurd hτ (not_lt.mpr ((zeroPath_lt_iff hf).mpr h).le)⟩
 
 end TimeMonotoneODEs

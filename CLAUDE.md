@@ -2,7 +2,7 @@
 
 Mathematics on scalar ODEs that are monotone in time. See `README.md` for the layout.
 
-- CI checks every push (`scripts/check.sh` runs the same checks locally): Lean builds with `--wfail`, so no `sorry`, and uses only the standard axioms; the Lean shown in Markdown is copied exactly from `lean/`; ruff, figures, citations, file lengths.
-- Each result in `maths/` is marked as proved in Lean, proved on paper, or open, and shows its Lean form beside the written one. Open work stays in `maths/`, never as `sorry` in `lean/`.
+- CI checks every push (`scripts/check.sh` runs the same checks locally): Lean builds with `--wfail`, so no `sorry`, and uses only the standard axioms; the Lean shown in the README is copied exactly from `lean/`; ruff, figures, citations, file lengths.
+- Each result in `maths/` is marked as proved in Lean, proved on paper, or open, and links to its Lean form; only the README copies Lean (the main statements). Open work stays in `maths/`, never as `sorry` in `lean/`.
 - Cite as a link to the entry: `[Caballero et al. 2013](#caballero2013lamperti)`. Keys follow Google Scholar (surname, year, first main title word); each is in `literature/references.bib` with a DOI, arXiv id or URL. `scripts/references.py` writes each file's reference list and checks the link texts and the order of the entries. Local copies (PDFs, extracted text, page images) stay in `local/literature/`; `local/` holds everything that is not committed.
 - Figures: `figures/<name>.py` writes `figures/<name>.pdf` and `.svg`, in the style of `figures/style.py`: EB Garamond via LuaLaTeX when TeX Live is installed, matplotlib defaults otherwise. Dependencies through `uv` only.
