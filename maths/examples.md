@@ -41,7 +41,7 @@ Let $X$ be a square-root diffusion, $dX = \kappa(\theta - X)\ dt + \sigma \sqrt{
 
 $$x' = v + \kappa(\theta t - x) + \sigma w(x), \qquad x(0) = 0,$$
 
-for a Brownian path $w$ ([Caballero et al. 2013](#caballero2013lamperti)). For $\kappa\theta > 0$ the field is strictly increasing in time, so $\zeta$ is continuous and (Z) holds. (P) holds at $(0, 0)$: for $v > 0$, $f(0, 0) = v > 0$; for $v = 0$ and $\kappa, \sigma > 0$, $\zeta(0) = 0$, and $f(0, y) = -\kappa y + \sigma w(y) > 0$ wherever $w(y) \ge 0$, which for almost every path happens at levels arbitrarily close below $0$. So the solution is unique, and Result 2 applies to it. For its links to the fast-reversion limit, see [literature.md](literature.md).
+for a Brownian path $w$ ([Caballero et al. 2013](#caballero2013lamperti)). For $\kappa\theta > 0$ the field is strictly increasing in time, so $\zeta$ is continuous and (Z) holds. (P) holds at $(0, 0)$: for $v > 0$, $f(0, 0) = v > 0$; for $v = 0$ and $\kappa, \sigma > 0$, $\zeta(0) = 0$, and $f(0, y) = -\kappa y + \sigma w(y) > 0$ wherever $w(y) \ge 0$, which for almost every path happens at levels arbitrarily close below $0$. So the solution is unique, and Result 2 applies to it. Its fast-reversion limit is in [fast-reversion.md](fast-reversion.md), and its links to other work in [literature.md](literature.md).
 
 ## References
 

@@ -9,6 +9,7 @@ Statements and proofs on paper, with figures. Notation is in [setting.md](settin
 | [uniqueness.md](uniqueness.md) | Result 1, forward uniqueness, and its sharpness |
 | [singular-limit.md](singular-limit.md) | Result 2, the singular limit, also for moving fields |
 | [examples.md](examples.md) | examples, counterexamples, and the motivating example |
+| [fast-reversion.md](fast-reversion.md) | the fast-reversion limit as a corollary |
 | [open-questions.md](open-questions.md) | open questions |
 | [literature.md](literature.md) | prior work and connections |
 
@@ -23,3 +24,4 @@ Statements and proofs on paper, with figures. Notation is in [setting.md](settin
 | Existence of solutions (Peano) | classical | waits for Peano's theorem in Mathlib ([PR #42148](https://github.com/leanprover-community/mathlib4/pull/42148)) |
 | [Theorem 2](singular-limit.md#statement): the singular limit, pointwise and in Hausdorff distance | proved | [`singularLimit_pointwise`, `singularLimit_hausdorff`](../lean/TimeMonotoneODEs/SingularLimit.lean) |
 | [Theorem 2′](singular-limit.md#moving-fields): the same for moving fields | proved | not yet |
+| [Corollary](fast-reversion.md#statement): the fast-reversion limit, for every continuous $w$ | proved | not yet |
