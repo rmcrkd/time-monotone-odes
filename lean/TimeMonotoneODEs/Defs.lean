@@ -20,7 +20,7 @@ the start is `(τ, ξ)`.
 * `zeroPath f x`: the last time at which `f · x` is not positive, in `EReal`.
 * `barrier f ξ t`: the first level at or above `ξ` at which `f t ·` is not positive.
 * `WithinBounds f τ ξ T φ`: `ξ ≤ φ ≤ barrier` on `[τ, T)`.
-* `FreeBelowBlockedAbove f τ ξ`, `ZeroPathEqEssLimsup f τ ξ`, `FiniteBarrier f τ ξ`: the hypotheses
+* `BlockedBelowAbove f τ ξ`, `ZeroPathEqEssLimsup f τ ξ`, `FiniteBarrier f τ ξ`: the hypotheses
   (P), (Z), (B).
 * `PositiveBelowStart f τ ξ`: the conclusion of Proposition 1.
 
@@ -72,18 +72,18 @@ of its domain. This reads `ξ ≤ φ ≤ barrier` without assuming the barrier f
 def WithinBounds (T : ℝ) (φ : ℝ → ℝ) : Prop :=
   ∀ t ∈ Ico τ T, ξ ≤ φ t ∧ BelowZeroLevels f ξ t (φ t)
 
-/-- (P): the start is free below, and blocked above if `τ < ζ ξ`. Free below: some line going down
-from the start has points arbitrarily close to it at which `f > 0`. Blocked above: (Z) holds at `ξ`
-from above, stated in terms of `f`: at every time `s < ζ ξ`, `f s ·` is not positive on a set of
-positive measure in every interval `(ξ, ξ + ε)`. -/
-structure FreeBelowBlockedAbove : Prop where
-  free_below : ∃ c ≥ 0, ∃ᶠ s in 𝓝[>] (0 : ℝ), 0 < f (τ + c * s) (ξ - s)
+/-- (P): the start is blocked below, and blocked above if `τ < ζ ξ`. On paper both parts are limits
+of `ζ`; here they are stated in terms of `f`. Blocked below: some line going down from the start has
+points arbitrarily close to it at which `f > 0`. Blocked above: at every time `s < ζ ξ`, `f s ·` is
+not positive on a set of positive measure in every interval `(ξ, ξ + ε)`. -/
+structure BlockedBelowAbove : Prop where
+  blocked_below : ∃ c ≥ 0, ∃ᶠ s in 𝓝[>] (0 : ℝ), 0 < f (τ + c * s) (ξ - s)
   blocked_above : (τ : EReal) < zeroPath f ξ → ∀ s : ℝ, (s : EReal) < zeroPath f ξ →
     ∀ ε > 0, 0 < volume {y | y ∈ Ioo ξ (ξ + ε) ∧ f s y ≤ 0}
 
 /-- `f τ ·` is positive at almost every level just below the start: the conclusion of Proposition 1,
 at a start that a solution reaches from below. Under (Z) at `ξ`, it gives (P)
-(`PositiveBelowStart.freeBelowBlockedAbove`). -/
+(`PositiveBelowStart.blockedBelowAbove`). -/
 def PositiveBelowStart : Prop := ∀ᶠ x in 𝓝[<] ξ ⊓ ae volume, 0 < f τ x
 
 /-- The essential upper limit of `ζ` at `x`: the upper limit of `ζ y` as `y → x`, `y ≠ x`, in

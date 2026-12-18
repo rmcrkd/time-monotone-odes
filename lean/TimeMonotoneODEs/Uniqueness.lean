@@ -18,7 +18,7 @@ public import TimeMonotoneODEs.Uniqueness.WithinBounds
 * `monotoneOn_solution`: under the same hypotheses, every solution is non-decreasing.
 * `positiveBelowStart_of_reaches`: at every start that a solution reaches from below, `f τ ·` is
   positive at almost every level just below `ξ` (Proposition 1).
-* `PositiveBelowStart.freeBelowBlockedAbove`: with (Z) at `ξ`, this gives (P).
+* `PositiveBelowStart.blockedBelowAbove`: with (Z) at `ξ`, this gives (P).
 
 ## Implementation notes
 
@@ -40,14 +40,14 @@ namespace TimeMonotoneODEs
 variable {f : ℝ → ℝ → ℝ} {τ ξ T T₁ T₂ : ℝ} {φ φ₁ φ₂ : ℝ → ℝ}
 
 /-- Forward uniqueness: under (P) and (Z), two solutions agree wherever both are defined. -/
-theorem uniqueness (hf : TimeMonotone f) (hP : FreeBelowBlockedAbove f τ ξ)
+theorem uniqueness (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ ξ)
     (hZ : ZeroPathEqEssLimsup f τ ξ) (h₁ : IsSolution f τ ξ T₁ φ₁) (h₂ : IsSolution f τ ξ T₂ φ₂) :
     EqOn φ₁ φ₂ (Ico τ (min T₁ T₂)) :=
   eqOn_of_withinBounds hf (hP.nonneg hf) h₁ (h₁.withinBounds hf hP hZ) h₂
     (h₂.withinBounds hf hP hZ)
 
 /-- Under (P) and (Z), every solution is non-decreasing. -/
-theorem monotoneOn_solution (hf : TimeMonotone f) (hP : FreeBelowBlockedAbove f τ ξ)
+theorem monotoneOn_solution (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ ξ)
     (hZ : ZeroPathEqEssLimsup f τ ξ) (hφ : IsSolution f τ ξ T φ) : MonotoneOn φ (Ico τ T) :=
   monotoneOn_of_withinBounds hf (hP.nonneg hf) hφ (hφ.withinBounds hf hP hZ)
 
@@ -77,10 +77,10 @@ theorem positiveBelowStart_of_reaches (hf : TimeMonotone f) {t₀ x₀ : ℝ}
 
 /-- Under (Z) at `ξ`, positivity at almost every level just below the start gives (P): the levels
 that keep `ζ ξ` an essential upper limit lie above `ξ`. -/
-theorem PositiveBelowStart.freeBelowBlockedAbove (hf : TimeMonotone f)
+theorem PositiveBelowStart.blockedBelowAbove (hf : TimeMonotone f)
     (hP : PositiveBelowStart f τ ξ) (hZ : zeroPath f ξ = essLimsup (zeroPath f) ξ) :
-    FreeBelowBlockedAbove f τ ξ := by
-  refine ⟨hP.free_below, fun hτ s hs ε hε ↦ ?_⟩
+    BlockedBelowAbove f τ ξ := by
+  refine ⟨hP.blocked_below, fun hτ s hs ε hε ↦ ?_⟩
   obtain ⟨δ, hδ, hpos⟩ := positiveBelowStart_iff.mp hP
   -- a time `t` after `s` and `τ` at which `ξ` is a zero level
   obtain ⟨t, hst, hτt, htζ⟩ : ∃ t : ℝ, s < t ∧ τ < t ∧ (t : EReal) < zeroPath f ξ := by

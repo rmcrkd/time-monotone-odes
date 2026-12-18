@@ -24,15 +24,15 @@ Full definitions: [maths/setting.md](maths/setting.md).
 
 ## The conditions
 
-- **(P)** The start is *free below*: some line going down from it has points arbitrarily close to it where $f > 0$. If $\tau < \zeta(\xi)$, it is also *blocked above*: (Z) holds at $\xi$ from above. (P) holds if $f(\tau, \xi) > 0$.
 - **(Z)** $\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y)$ at every level $x$. It holds if $f$ is strictly increasing in time, as $\zeta$ is then continuous.
+- **(P)** The start is *blocked below*: $\mathrm{ess\ lim\ inf}_{y \uparrow \xi}\ (\zeta(y) - \tau)/(\xi - y) < \infty$, so some line going down from it has points arbitrarily close to it where $f > 0$. If $\tau < \zeta(\xi)$, it is also *blocked above*: $\mathrm{ess\ lim\ sup}_{y \downarrow \xi} \zeta(y) = \zeta(\xi)$, that is, (Z) at $\xi$ from above. (P) holds if $f(\tau, \xi) > 0$.
 - **(B)** The barrier is finite.
 
-(P) and (Z) read only the zero path, and neither can be weakened: where one fails, some field with the same zero path has two solutions. Full statements: [maths/hypotheses.md](maths/hypotheses.md).
+(Z) and (P) read only the zero path, and neither can be weakened: where one fails, some field with the same zero path has two solutions. Full statements: [maths/hypotheses.md](maths/hypotheses.md).
 
 ## Result 1: forward uniqueness
 
-Assume (P) and (Z).
+Assume (Z) and (P).
 
 **Then any two solutions agree wherever both are defined, and the solution is non-decreasing.**
 
@@ -41,12 +41,12 @@ Assume (P) and (Z).
 The field may vanish along the solution. [Proof](maths/uniqueness.md); [examples and counterexamples](maths/examples.md).
 
 ```lean
-theorem uniqueness (hf : TimeMonotone f) (hP : FreeBelowBlockedAbove f τ ξ)
+theorem uniqueness (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ ξ)
     (hZ : ZeroPathEqEssLimsup f τ ξ) (h₁ : IsSolution f τ ξ T₁ φ₁) (h₂ : IsSolution f τ ξ T₂ φ₂) :
     EqOn φ₁ φ₂ (Ico τ (min T₁ T₂))
 
-structure FreeBelowBlockedAbove : Prop where
-  free_below : ∃ c ≥ 0, ∃ᶠ s in 𝓝[>] (0 : ℝ), 0 < f (τ + c * s) (ξ - s)
+structure BlockedBelowAbove : Prop where
+  blocked_below : ∃ c ≥ 0, ∃ᶠ s in 𝓝[>] (0 : ℝ), 0 < f (τ + c * s) (ξ - s)
   blocked_above : (τ : EReal) < zeroPath f ξ → ∀ s : ℝ, (s : EReal) < zeroPath f ξ →
     ∀ ε > 0, 0 < volume {y | y ∈ Ioo ξ (ξ + ε) ∧ f s y ≤ 0}
 
@@ -56,7 +56,7 @@ def ZeroPathEqEssLimsup (f : ℝ → ℝ → ℝ) (τ ξ : ℝ) : Prop :=
 
 ## Result 2: the singular limit
 
-Assume (B). Let $\varphi_\varepsilon$ solve $\varepsilon x' = f(t, x)$, $x(\tau) = \xi$, with $\xi \le \varphi_\varepsilon \le \overline{\varphi}$. Under (P) and (Z), this holds for the unique solution.
+Assume (B). Let $\varphi_\varepsilon$ solve $\varepsilon x' = f(t, x)$, $x(\tau) = \xi$, with $\xi \le \varphi_\varepsilon \le \overline{\varphi}$. Under (Z) and (P), this holds for the unique solution.
 
 **Then, as $\varepsilon \to 0$, $\varphi_\varepsilon(t) \to \overline{\varphi}(t)$ for every $t > \tau$, and the graphs converge in Hausdorff distance to the completed graph of the barrier, its jumps filled in.**
 

@@ -76,9 +76,9 @@ theorem PositiveBelowStart.nonneg (hP : PositiveBelowStart f τ ξ) (hf : TimeMo
   obtain ⟨y, hy, hpos⟩ := hP.exists_pos (show ξ - ε < ξ by linarith)
   exact (hball (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hy.1, hy.2])).not_gt hpos
 
-/-- Positivity at almost every level just below the start makes the start free below, with
+/-- Positivity at almost every level just below the start makes the start blocked below, with
 `c = 0`. -/
-theorem PositiveBelowStart.free_below (hP : PositiveBelowStart f τ ξ) :
+theorem PositiveBelowStart.blocked_below (hP : PositiveBelowStart f τ ξ) :
     ∃ c ≥ 0, ∃ᶠ s in 𝓝[>] (0 : ℝ), 0 < f (τ + c * s) (ξ - s) := by
   refine ⟨0, le_rfl, frequently_iff.mpr fun {U} hU ↦ ?_⟩
   obtain ⟨u, hu, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp hU
@@ -86,9 +86,9 @@ theorem PositiveBelowStart.free_below (hP : PositiveBelowStart f τ ξ) :
   exact ⟨ξ - y, hsub ⟨by linarith [hy.2], by linarith [hy.1]⟩, by simpa using hpos⟩
 
 /-- (P) gives `f τ ξ ≥ 0`, by continuity along the line. -/
-theorem FreeBelowBlockedAbove.nonneg (hP : FreeBelowBlockedAbove f τ ξ) (hf : TimeMonotone f) :
+theorem BlockedBelowAbove.nonneg (hP : BlockedBelowAbove f τ ξ) (hf : TimeMonotone f) :
     0 ≤ f τ ξ := by
-  obtain ⟨c, -, hfreq⟩ := hP.free_below
+  obtain ⟨c, -, hfreq⟩ := hP.blocked_below
   by_contra hneg
   have hline : Tendsto (fun s : ℝ ↦ ((τ + c * s, ξ - s) : ℝ × ℝ)) (𝓝 0) (𝓝 (τ, ξ)) := by
     simpa using ((continuous_const.add (continuous_const.mul continuous_id)).prodMk
@@ -258,11 +258,11 @@ theorem zeroPathEqEssLimsup_iff_le (hf : TimeMonotone f) :
 
 end essLimsup
 
-/-- (P) holds if `f τ ξ > 0`: the start is free below by continuity, and the level `ξ` is free. -/
-theorem FreeBelowBlockedAbove.of_pos (hf : TimeMonotone f) (h : 0 < f τ ξ) :
-    FreeBelowBlockedAbove f τ ξ :=
+/-- (P) holds if `f τ ξ > 0`: the start is blocked below by continuity, and `τ > ζ ξ`. -/
+theorem BlockedBelowAbove.of_pos (hf : TimeMonotone f) (h : 0 < f τ ξ) :
+    BlockedBelowAbove f τ ξ :=
   ⟨(PositiveBelowStart.of_forall (nhdsWithin_le_nhds
-    ((hf.continuous_level τ).continuousAt.eventually (lt_mem_nhds h)))).free_below,
+    ((hf.continuous_level τ).continuousAt.eventually (lt_mem_nhds h)))).blocked_below,
     fun hτ ↦ absurd hτ (not_lt.mpr ((zeroPath_lt_iff hf).mpr h).le)⟩
 
 end TimeMonotoneODEs

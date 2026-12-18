@@ -77,11 +77,11 @@ theorem nonpos_of_arrives_from_above (hφ : IsSolution f τ ξ T φ)
 /-- Under (P), every solution stays at or above `ξ`. To fall to a level `ξ - s`, it must first reach
 it from above, at a time `u` with `f u (ξ - s) ≤ 0`. As `f τ ξ ≥ 0`, `u > τ + c s` for small `s`,
 so `f (τ + c s) (ξ - s) ≤ 0`, against (P). -/
-theorem IsSolution.ge_start (hf : TimeMonotone f) (hP : FreeBelowBlockedAbove f τ ξ)
+theorem IsSolution.ge_start (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ ξ)
     (hφ : IsSolution f τ ξ T φ) {t₁ : ℝ} (ht₁ : t₁ ∈ Ico τ T) : ξ ≤ φ t₁ := by
   by_contra hcon
   have h0 : 0 ≤ f τ ξ := hP.nonneg hf
-  obtain ⟨c, hc, hfreq⟩ := hP.free_below
+  obtain ⟨c, hc, hfreq⟩ := hP.blocked_below
   have hc1 : 0 < c + 1 := by linarith
   have hsub : Icc τ t₁ ⊆ Ico τ T := fun t ht ↦ ⟨ht.1, ht.2.trans_lt ht₁.2⟩
   have cφ : ContinuousOn (fun t ↦ -φ t) (Icc τ t₁) :=
@@ -150,7 +150,7 @@ theorem IsSolution.volume_nonpos_levels (hf : TimeMonotone f) (hφ : IsSolution 
 /-- Under (P) and (Z), a solution lies at or below every zero level `y`. Otherwise, at an earlier
 time `m`, it is above `y`, and `f m ·` is positive at almost every level of `(ξ, φ m)`: against (Z)
 if `y > ξ`, and against (P), blocked above, if `y = ξ`. -/
-theorem IsSolution.belowZeroLevels (hf : TimeMonotone f) (hP : FreeBelowBlockedAbove f τ ξ)
+theorem IsSolution.belowZeroLevels (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ ξ)
     (hZ : ZeroPathEqEssLimsup f τ ξ) (hφ : IsSolution f τ ξ T φ) {t₁ : ℝ} (ht₁ : t₁ ∈ Ico τ T) :
     BelowZeroLevels f ξ t₁ (φ t₁) := by
   intro y hy
@@ -182,7 +182,7 @@ theorem IsSolution.belowZeroLevels (hf : TimeMonotone f) (hP : FreeBelowBlockedA
     exact ⟨⟨hz.1.1, by linarith [hz.1.2]⟩, hz.2⟩
 
 /-- Under (P) and (Z) every solution is within the bounds. -/
-theorem IsSolution.withinBounds (hf : TimeMonotone f) (hP : FreeBelowBlockedAbove f τ ξ)
+theorem IsSolution.withinBounds (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ ξ)
     (hZ : ZeroPathEqEssLimsup f τ ξ) (hφ : IsSolution f τ ξ T φ) : WithinBounds f τ ξ T φ :=
   fun _ ht ↦ ⟨hφ.ge_start hf hP ht, hφ.belowZeroLevels hf hP hZ ht⟩
 
