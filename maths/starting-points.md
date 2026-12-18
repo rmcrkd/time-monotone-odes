@@ -29,7 +29,7 @@ Positivity in class 3 holds only almost everywhere, even at a reached start. Let
 
 ## Which starts are reached
 
-At time $s$, the *climb to $\xi$ is finite* if $\int_{\xi - \delta}^{\xi} dz / f(s, z) < \infty$ for some $\delta > 0$, with $1/f := \infty$ where $f \le 0$. Then the equation $y' = f(s, y)$, with time frozen at $s$, climbs to $\xi$ in finite time from just below.
+At time $s$, the climb to $\xi$ is *finite* if $\int_{\xi - \delta}^{\xi} dz / f(s, z) < \infty$ for some $\delta > 0$, with $1/f := \infty$ where $f \le 0$. Then the equation $y' = f(s, y)$, with time frozen at $s$, climbs to $\xi$ in finite time from just below.
 
 **Proposition 2.** Let $f$ be time-monotone.
 

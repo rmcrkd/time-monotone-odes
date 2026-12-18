@@ -41,4 +41,4 @@ The definitions are in [Defs.lean](../lean/TimeMonotoneODEs/Defs.lean), in the o
 - `Monotone f` uses the pointwise order on functions: $s \le t$ gives $f(s, x) \le f(t, x)$ at every level $x$, which is (N).
 - $T$ is finite; a solution over $[\tau, \infty)$ is one over every $[\tau, T)$. Lean asks only for the derivative. It is continuous, as $f$ and $\varphi$ are, so $\varphi$ is $C^1$.
 - `zeroPath` takes values in `EReal`.
-- The barrier is a real number, and $\inf \emptyset$ is $0$, not $\infty$. So `WithinBounds` reads $\varphi \le \overline{\varphi}$ as "$\varphi$ lies at or below every zero level", which is right also where $\overline{\varphi} = \infty$.
+- The barrier is a real number, and $\inf \emptyset$ is $0$, not $\infty$. So `WithinBounds` reads $\varphi \le \overline{\varphi}$ as: $\varphi$ lies at or below every zero level, which is right also where $\overline{\varphi} = \infty$.

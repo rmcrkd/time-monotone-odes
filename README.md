@@ -25,7 +25,11 @@ Full definitions: [maths/setting.md](maths/setting.md).
 ## The conditions
 
 - **(Z)** $\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y)$ at every level $x$. It holds if $f$ is strictly increasing in time, as $\zeta$ is then continuous.
-- **(P)** The start is *blocked below*: $\mathrm{ess\ lim\ inf}_{y \uparrow \xi}\ (\zeta(y) - \tau)/(\xi - y) < \infty$, so some line going down from it has points arbitrarily close to it where $f > 0$. If $\tau < \zeta(\xi)$, it is also *blocked above*: $\mathrm{ess\ lim\ sup}_{y \downarrow \xi} \zeta(y) = \zeta(\xi)$, that is, (Z) at $\xi$ from above. (P) holds if $f(\tau, \xi) > 0$.
+- **(P)** The start is *blocked below*, and *blocked above* if $\tau < \zeta(\xi)$:
+  1. *blocked below:* $\mathrm{ess\ lim\ inf}_{y \uparrow \xi}\ (\zeta(y) - \tau)/(\xi - y) < \infty$, so some line going down from the start has points arbitrarily close to it where $f > 0$;
+  2. *blocked above:* $\mathrm{ess\ lim\ sup}_{y \downarrow \xi} \zeta(y) = \zeta(\xi)$, that is, (Z) at $\xi$ from above.
+
+  (P) holds if $f(\tau, \xi) > 0$.
 - **(B)** The barrier is finite.
 
 (Z) and (P) read only the zero path, and neither can be weakened: where one fails, some field with the same zero path has two solutions. Full statements: [maths/hypotheses.md](maths/hypotheses.md).

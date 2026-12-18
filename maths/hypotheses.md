@@ -6,7 +6,7 @@ Notation is in [setting.md](setting.md). Each hypothesis reads only the zero pat
 
 $$\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y).$$
 
-Since $\zeta$ is upper semicontinuous, "$\ge$" always holds. So (Z) says: for every time $s < \zeta(x)$, the levels $y$ near $x$ with $f(s, y) \le 0$ have positive measure. It holds at every level where $\zeta$ is continuous from one side; for example, if each $f(\cdot, x)$ is strictly increasing, then $\zeta$ is continuous. Theorem 1 uses (Z) only at the levels $x > \xi$ with $\zeta(x) > \tau$.
+Since $\zeta$ is upper semicontinuous, the inequality $\ge$ always holds. So (Z) says: for every time $s < \zeta(x)$, the levels $y$ near $x$ with $f(s, y) \le 0$ have positive measure. It holds at every level where $\zeta$ is continuous from one side; for example, if each $f(\cdot, x)$ is strictly increasing, then $\zeta$ is continuous. Theorem 1 uses (Z) only at the levels $x > \xi$ with $\zeta(x) > \tau$.
 
 **(P)** The start is *blocked below*, and *blocked above* if $\tau < \zeta(\xi)$:
 
@@ -36,8 +36,8 @@ More examples, and what fails without each hypothesis: [examples.md](examples.md
 
 The definitions are in [Defs.lean](../lean/TimeMonotoneODEs/Defs.lean): `BlockedBelowAbove` is (P), `ZeroPathEqEssLimsup` is (Z), and `FiniteBarrier` is (B). Where Lean differs in form:
 
-- `∃ᶠ s in 𝓝[>] 0` reads "for arbitrarily small $s > 0$". The zero path is compared with times in `EReal`.
+- `∃ᶠ s in 𝓝[>] 0` reads: for arbitrarily small $s > 0$. The zero path is compared with times in `EReal`.
 - `essLimsup` is the upper limit along `𝓝[≠] x ⊓ ae volume`: near $x$, not at $x$, ignoring null sets.
 - `ZeroPathEqEssLimsup` states (Z) only at the levels $x > \xi$ with $\zeta(x) > \tau$, the levels Theorem 1 uses.
 - `BlockedBelowAbove` states both parts in terms of $f$, as above.
-- `PositiveBelowStart`, the conclusion of Proposition 1, reads "$f(\tau, x) > 0$ for almost every $x < \xi$ close enough to $\xi$" (`positiveBelowStart_iff`).
+- `PositiveBelowStart`, the conclusion of Proposition 1, reads: $f(\tau, x) > 0$ for almost every $x < \xi$ close enough to $\xi$ (`positiveBelowStart_iff`).
