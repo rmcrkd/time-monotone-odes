@@ -209,31 +209,12 @@ theorem sharpness (hf : TimeMonotone f) {x : ℝ} (hx : zeroPath f x ≠ essLims
     -- along `φu n`, `∫_{ξ'}^{φu n t} dy / upperProfile` grows at rate at least `c`
     have hkc : Continuous fun s ↦ 1 / upperProfile B δ n s :=
       continuous_const.div (continuous_upperProfile n) fun s ↦ (upperProfile_pos hδ n s).ne'
-    have hH : ∀ y, HasDerivAt (fun y ↦ ∫ s in ξ'..y, 1 / upperProfile B δ n s)
-        (1 / upperProfile B δ n y) y := fun y ↦ (hkc.integral_hasStrictDerivAt ξ' y).hasDerivAt
-    have hmono : MonotoneOn (fun t ↦ (∫ s in ξ'..φu n t, 1 / upperProfile B δ n s) - c * t)
-        (Icc τ' T) := by
-      have hd : ∀ t ∈ Icc τ' T, HasDerivWithinAt
-          (fun t ↦ (∫ s in ξ'..φu n t, 1 / upperProfile B δ n s) - c * t)
-          (1 / upperProfile B δ n (φu n t) * zeroPathField ζ σ (upperProfile B δ n) t (φu n t) -
-            c * 1) (Icc τ' T) t := fun t ht ↦
-        ((hH (φu n t)).comp_hasDerivWithinAt t (hφu n t ht)).sub
-          ((hasDerivWithinAt_id t _).const_mul c)
-      refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc τ' T)
-        (f' := fun t ↦ 1 / upperProfile B δ n (φu n t) *
-          zeroPathField ζ σ (upperProfile B δ n) t (φu n t) - c * 1)
-        (fun t ht ↦ (hd t ht).continuousWithinAt) (fun t ht ↦ ?_) (fun t ht ↦ ?_)
-      · rw [interior_Icc] at ht ⊢
-        exact (hd t (Ioo_subset_Icc_self ht)).mono Ioo_subset_Icc_self
-      · rw [interior_Icc] at ht
-        have hlow := le_zeroPathField (ζ := ζ) (σ := σ)
-          (fun y ↦ (upperProfile_pos (B := B) hδ n y).le)
-          ht.1.le (φu n t)
-        rw [← hc_def] at hlow
-        rw [mul_one, sub_nonneg, one_div_mul_eq_div, le_div_iff₀ (upperProfile_pos hδ n _)]
-        exact hlow
-    have h1 := hmono ⟨le_rfl, hτT.le⟩ ⟨ht₁.1, ht₁.2.le⟩ ht₁.1
-    simp only [hφu0, intervalIntegral.integral_same] at h1
+    have h1 := mul_sub_le_integral_inv (continuous_upperProfile n) (upperProfile_pos hδ n)
+      hτT.le (hφu n) (fun t ht ↦ by
+        have := le_zeroPathField (ζ := ζ) (σ := σ)
+          (fun y ↦ (upperProfile_pos (B := B) hδ n y).le) ht.1.le (φu n t)
+        rwa [← hc_def] at this) ⟨ht₁.1, ht₁.2.le⟩
+    rw [hφu0] at h1
     -- `∫_{ξ'}^{x₁} dy / upperProfile ≤ ∫_{ξ'}^{x₁} dy / profile < κ`
     have h2 : (∫ s in ξ'..x₁, 1 / upperProfile B δ n s) ≤ ∫ s in ξ'..x₁, 1 / profile B δ s := by
       refine intervalIntegral.integral_mono_ae_restrict hξ'x₁ (hkc.intervalIntegrable _ _)

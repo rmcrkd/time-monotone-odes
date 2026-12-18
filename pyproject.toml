@@ -11,7 +11,7 @@ package = false  # not a package: the Python here only draws the figures
 [dependency-groups]
 dev = [
     "ruff",
-    "ty>=1.2.0",
+    "ty>=1.5.0",
 ]
 
 [tool.ruff]

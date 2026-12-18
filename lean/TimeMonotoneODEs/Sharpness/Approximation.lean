@@ -21,7 +21,9 @@ level and converge to `G` uniformly:
   approximations `Gₙ` give monotone, hence convergent, solutions;
 * `hasDerivWithinAt_of_tendsto`: the pointwise limit of the solutions of the `Gₙ` solves
   `y' = G (t, y)`. The `Gₙ` are uniformly bounded, so the solutions are uniformly Lipschitz and the
-  limit is continuous; dominated convergence passes to the limit in the integral equation.
+  limit is continuous; dominated convergence passes to the limit in the integral equation;
+* `mul_sub_le_integral_inv`: separation of variables as an inequality. If `ψ' ≥ c k(ψ)` with
+  `k > 0`, then `∫ dy / k` along `ψ` grows at least at the rate `c`.
 -/
 
 @[expose] public section
@@ -161,5 +163,31 @@ theorem hasDerivWithinAt_of_tendsto (hG : Continuous (uncurry G)) {Gs : ℕ → 
   intro t ht
   exact (ODE.hasDerivWithinAt_picard_Icc ⟨le_rfl, ht.1.trans ht.2⟩
     hG.continuousOn hφc (fun _ _ ↦ mem_univ _) ξ ht).congr_of_mem hint ht
+
+/-- Separation of variables as an inequality: if `ψ' ≥ c k(ψ)` on `[a, b]` with `k` continuous and
+positive, then `∫_{ψ a}^{ψ t} dy / k(y) ≥ c (t - a)`. -/
+theorem mul_sub_le_integral_inv {k : ℝ → ℝ} (hk : Continuous k) (hkpos : ∀ y, 0 < k y)
+    {F : ℝ → ℝ → ℝ} {ψ : ℝ → ℝ} {a b c : ℝ} (hab : a ≤ b)
+    (hψ : ∀ t ∈ Icc a b, HasDerivWithinAt ψ (F t (ψ t)) (Icc a b) t)
+    (hF : ∀ t ∈ Ioo a b, c * k (ψ t) ≤ F t (ψ t)) {t : ℝ} (ht : t ∈ Icc a b) :
+    c * (t - a) ≤ ∫ s in ψ a..ψ t, 1 / k s := by
+  have hkc : Continuous fun s ↦ 1 / k s := continuous_const.div hk fun s ↦ (hkpos s).ne'
+  have hH : ∀ y, HasDerivAt (fun y ↦ ∫ s in ψ a..y, 1 / k s) (1 / k y) y := fun y ↦
+    (hkc.integral_hasStrictDerivAt (ψ a) y).hasDerivAt
+  have hd : ∀ t ∈ Icc a b, HasDerivWithinAt (fun t ↦ (∫ s in ψ a..ψ t, 1 / k s) - c * t)
+      (1 / k (ψ t) * F t (ψ t) - c * 1) (Icc a b) t := fun t ht ↦
+    ((hH (ψ t)).comp_hasDerivWithinAt t (hψ t ht)).sub ((hasDerivWithinAt_id t _).const_mul c)
+  have hmono : MonotoneOn (fun t ↦ (∫ s in ψ a..ψ t, 1 / k s) - c * t) (Icc a b) := by
+    refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc a b)
+      (f' := fun t ↦ 1 / k (ψ t) * F t (ψ t) - c * 1)
+      (fun t ht ↦ (hd t ht).continuousWithinAt) (fun t ht ↦ ?_) (fun t ht ↦ ?_)
+    · rw [interior_Icc] at ht ⊢
+      exact (hd t (Ioo_subset_Icc_self ht)).mono Ioo_subset_Icc_self
+    · rw [interior_Icc] at ht
+      rw [mul_one, sub_nonneg, one_div_mul_eq_div, le_div_iff₀ (hkpos _)]
+      exact hF t ht
+  have h1 := hmono ⟨le_rfl, hab⟩ ht ht.1
+  simp only [intervalIntegral.integral_same] at h1
+  linarith
 
 end TimeMonotoneODEs

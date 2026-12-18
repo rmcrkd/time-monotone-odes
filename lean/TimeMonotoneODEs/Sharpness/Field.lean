@@ -35,7 +35,7 @@ noncomputable def zeroPathField (ζ : ℝ → EReal) (σ : ℝ) (h : ℝ → ℝ
   max (min 1 (infDist (t, y) (hypograph ζ))) (min 1 (max 0 (t - σ)) * h y)
 
 theorem isClosed_hypograph (hζ : UpperSemicontinuous ζ) : IsClosed (hypograph ζ) :=
-  (upperSemicontinuous_iff_IsClosed_hypograph.mp hζ).preimage
+  (upperSemicontinuous_iff_isClosed_hypograph.mp hζ).preimage
     (continuous_snd.prodMk (continuous_coe_real_ereal.comp continuous_fst))
 
 /-- The hypograph is closed under moving back in time, so the distance to it is non-decreasing in
