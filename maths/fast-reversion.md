@@ -2,7 +2,7 @@
 
 Notation is in [setting.md](setting.md), and the hypotheses in [hypotheses.md](hypotheses.md).
 
-In the fast-reversion limit of the Heston model, the reversion speed and the volatility of the variance grow together ([Mechkov 2015](#mechkov2015fast)). The integrated variance solves a random ODE ([examples.md](examples.md#the-motivating-example)), and the limit comes from that ODE alone. This corollary states it without probability.
+In the fast-reversion limit of the Heston model, the reversion speed and the volatility of the variance grow together ([Mechkov 2015](#mechkov2015fast)). The integrated variance solves a random ODE ([motivating-example.md](motivating-example.md)), and the limit comes from that ODE alone. This corollary states it without probability.
 
 ## Statement
 

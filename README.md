@@ -24,43 +24,34 @@ Full definitions: [maths/setting.md](maths/setting.md).
 
 ## The conditions
 
-- **(Z)** $\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y)$ at every level $x$. It holds if $f$ is strictly increasing in time, as $\zeta$ is then continuous.
-- **(P)** The start is *blocked below*, and *blocked above* if $\tau < \zeta(\xi)$:
-  1. *blocked below:* $\mathrm{ess\ lim\ inf}_{y \uparrow \xi}\ (\zeta(y) - \tau)/(\xi - y) < \infty$, so some line going down from the start has points arbitrarily close to it where $f > 0$;
-  2. *blocked above:* $\mathrm{ess\ lim\ sup}_{y \downarrow \xi} \zeta(y) = \zeta(\xi)$, that is, (Z) at $\xi$ from above.
-
-  (P) holds if $f(\tau, \xi) > 0$.
+- **(Z)** $\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y)$ at every level $x$: the essential upper limit ignores null sets of levels. It holds if $f$ is strictly increasing in time, as $\zeta$ is then continuous. What it means, in pictures: [maths/ess-lim-sup.md](maths/ess-lim-sup.md).
 - **(B)** The barrier is finite.
 
-(Z) and (P) read only the zero path, and neither can be weakened: where one fails, some field with the same zero path has two solutions. Full statements: [maths/hypotheses.md](maths/hypotheses.md).
+A solution *reaches* a start $(\tau, \xi)$ *from below* if it passes through it, coming from an earlier time and a lower level. Every start where $f > 0$ is reached. Full statements: [maths/hypotheses.md](maths/hypotheses.md).
 
 ## Result 1: forward uniqueness
 
-Assume (Z) and (P).
+Assume (Z), and let a solution reach $(\tau, \xi)$ from below.
 
-**Then any two solutions agree wherever both are defined, and the solution is non-decreasing.**
+**Then any two solutions from $(\tau, \xi)$ agree wherever both are defined, and the solution is non-decreasing.**
 
 <p align="center"><img alt="One field: where (Z) holds the solution waits on the barrier; where it fails, a second solution leaves the bounds" src="figures/uniqueness.svg"></p>
 
-The field may vanish along the solution. [Proof](maths/uniqueness.md); [examples and counterexamples](maths/examples.md).
+The field may vanish along the solution. (Z) reads only the zero path, and it is sharp: where it fails, some field with the same zero path has two solutions from a start where $f > 0$. A start with no past also needs a condition (P) at the start; under (Z) and (P) the same holds, and (P) is sharp too ([maths/starting-points.md](maths/starting-points.md)). [Proof](maths/uniqueness.md); [examples and counterexamples](maths/examples.md).
 
 ```lean
-theorem uniqueness (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ ξ)
-    (hZ : ZeroPathEqEssLimsup f τ ξ) (h₁ : IsSolution f τ ξ T₁ φ₁) (h₂ : IsSolution f τ ξ T₂ φ₂) :
-    EqOn φ₁ φ₂ (Ico τ (min T₁ T₂))
+theorem uniqueness_of_reaches (hf : TimeMonotone f)
+    (hZ : ∀ x, zeroPath f x = essLimsup (zeroPath f) x) {t₀ x₀ : ℝ} (hφ : IsSolution f t₀ x₀ T φ)
+    (hτ : τ ∈ Ioo t₀ T) (hx₀ : x₀ < φ τ) (h₁ : IsSolution f τ (φ τ) T₁ φ₁)
+    (h₂ : IsSolution f τ (φ τ) T₂ φ₂) : EqOn φ₁ φ₂ (Ico τ (min T₁ T₂))
 
-structure BlockedBelowAbove : Prop where
-  blocked_below : ∃ c ≥ 0, ∃ᶠ s in 𝓝[>] (0 : ℝ), 0 < f (τ + c * s) (ξ - s)
-  blocked_above : (τ : EReal) < zeroPath f ξ → ∀ s : ℝ, (s : EReal) < zeroPath f ξ →
-    ∀ ε > 0, 0 < volume {y | y ∈ Ioo ξ (ξ + ε) ∧ f s y ≤ 0}
-
-def ZeroPathEqEssLimsup (f : ℝ → ℝ → ℝ) (τ ξ : ℝ) : Prop :=
-  ∀ x, ξ < x → (τ : EReal) < zeroPath f x → zeroPath f x = essLimsup (zeroPath f) x
+noncomputable def essLimsup (ζ : ℝ → EReal) (x : ℝ) : EReal :=
+  limsup ζ (𝓝[≠] x ⊓ ae volume)
 ```
 
 ## Result 2: the singular limit
 
-Assume (B). Let $\varphi_\varepsilon$ solve $\varepsilon x' = f(t, x)$, $x(\tau) = \xi$, with $\xi \le \varphi_\varepsilon \le \overline{\varphi}$. Under (Z) and (P), this holds for the unique solution.
+Assume (B). Let $\varphi_\varepsilon$ solve $\varepsilon x' = f(t, x)$, $x(\tau) = \xi$, with $\xi \le \varphi_\varepsilon \le \overline{\varphi}$. Under the assumptions of Result 1, this holds for the unique solution.
 
 **Then, as $\varepsilon \to 0$, $\varphi_\varepsilon(t) \to \overline{\varphi}(t)$ for every $t > \tau$, and the graphs converge in Hausdorff distance to the completed graph of the barrier, its jumps filled in.**
 

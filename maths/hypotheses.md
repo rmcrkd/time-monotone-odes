@@ -6,7 +6,7 @@ Notation is in [setting.md](setting.md). Each hypothesis reads only the zero pat
 
 $$\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y).$$
 
-Since $\zeta$ is upper semicontinuous, the inequality $\ge$ always holds. So (Z) says: for every time $s < \zeta(x)$, the levels $y$ near $x$ with $f(s, y) \le 0$ have positive measure. It holds at every level where $\zeta$ is continuous from one side; for example, if each $f(\cdot, x)$ is strictly increasing, then $\zeta$ is continuous. Theorem 1 uses (Z) only at the levels $x > \xi$ with $\zeta(x) > \tau$.
+Since $\zeta$ is upper semicontinuous, the inequality $\ge$ always holds. So (Z) says: for every time $s < \zeta(x)$, the levels $y$ near $x$ with $f(s, y) \le 0$ have positive measure. It holds at every level where $\zeta$ is continuous from one side; for example, if each $f(\cdot, x)$ is strictly increasing, then $\zeta$ is continuous. Theorem 1 uses (Z) only at the levels $x > \xi$ with $\zeta(x) > \tau$. What (Z) means, with pictures: [ess-lim-sup.md](ess-lim-sup.md).
 
 **(P)** The start is *blocked below*, and *blocked above* if $\tau < \zeta(\xi)$:
 

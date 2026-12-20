@@ -33,16 +33,10 @@ Neither is necessary for a given field. For example, $f(t, x) = |x - 1|$ fails (
 
 ## The motivating example
 
-Let $X$ be a square-root diffusion, $dX = \kappa(\theta - X)\ dt + \sigma \sqrt{X}\ dW$ with $X_0 = v$. Its integral $x(t) := \int_0^t X_s\ ds$ solves
-
-$$x' = v + \kappa(\theta t - x) + \sigma w(x), \qquad x(0) = 0,$$
-
-for a Brownian path $w$ ([Caballero et al. 2013](#caballero2013lamperti)). For $\kappa\theta > 0$ the field is strictly increasing in time, so $\zeta$ is continuous and (Z) holds. (P) holds at $(0, 0)$: for $v > 0$, $f(0, 0) = v > 0$; for $v = 0$ and $\kappa, \sigma > 0$, $\zeta(0) = 0$, and $f(0, y) = -\kappa y + \sigma w(y) > 0$ wherever $w(y) \ge 0$, which for almost every path happens at levels arbitrarily close below $0$. So the solution is unique, and Result 2 applies to it. Its fast-reversion limit is in [fast-reversion.md](fast-reversion.md), and its links to other work in [literature.md](literature.md).
+The motivating example, the integrated square-root diffusion, has its own file: [motivating-example.md](motivating-example.md).
 
 ## References
 
 <!-- references: written by scripts/references.py; do not edit -->
-
-<a id="caballero2013lamperti" name="caballero2013lamperti"></a>M. Emilia Caballero, José Luis Pérez Garmendia and Gerónimo Uribe Bravo (2013). A Lamperti-type representation of continuous-state branching processes with immigration. *The Annals of Probability* 41, 1585–1627. [doi:10.1214/12-aop766](https://doi.org/10.1214/12-aop766)
 
 <a id="fjordholm2018sharp" name="fjordholm2018sharp"></a>Ulrik Skre Fjordholm (2018). Sharp uniqueness conditions for one-dimensional, autonomous ordinary differential equations. *Comptes Rendus Mathématique* 356, 916–921. [doi:10.1016/j.crma.2018.07.008](https://doi.org/10.1016/j.crma.2018.07.008)

@@ -92,7 +92,7 @@ See [literature.md](literature.md).
 
 ## In Lean
 
-In [Uniqueness.lean](../lean/TimeMonotoneODEs/Uniqueness.lean): `uniqueness` and `monotoneOn_solution` (Theorem 1), `positiveBelowStart_of_reaches` (Proposition 1), and `PositiveBelowStart.blockedBelowAbove` (so, under (Z), (P) holds at a start reached from below). In [Sharpness.lean](../lean/TimeMonotoneODEs/Sharpness.lean): `sharpness` (Theorem 1′, part 1); its start has $f > 0$, so (P) holds there. The definitions are listed in [setting.md](setting.md#in-lean) and [hypotheses.md](hypotheses.md#in-lean).
+In [Uniqueness.lean](../lean/TimeMonotoneODEs/Uniqueness.lean): `uniqueness` and `monotoneOn_solution` (Theorem 1), `positiveBelowStart_of_reaches` (Proposition 1), `PositiveBelowStart.blockedBelowAbove` (so, under (Z), (P) holds at a start reached from below), and `uniqueness_of_reaches` (so, under (Z), solutions are unique from every start reached from below). In [Sharpness.lean](../lean/TimeMonotoneODEs/Sharpness.lean): `sharpness` (Theorem 1′, part 1); its start has $f > 0$, so (P) holds there. The definitions are listed in [setting.md](setting.md#in-lean) and [hypotheses.md](hypotheses.md#in-lean).
 
 ## References
 
