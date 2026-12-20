@@ -26,7 +26,8 @@ Statements and proofs on paper, with figures. Notation is in [setting.md](settin
 | [Proposition 1](uniqueness.md#starts-reached-from-below): at a start reached from below, $f(\tau, \cdot) > 0$ at almost every level just below $\xi$; under (Z), (P) follows | proved | [`positiveBelowStart_of_reaches`, `PositiveBelowStart.blockedBelowAbove`, `uniqueness_of_reaches`](../lean/TimeMonotoneODEs/Uniqueness.lean) |
 | [Proposition 2](starting-points.md#which-starts-are-reached): which starts a solution reaches from below | proved, not yet checked | not yet |
 | [Proposition 3](ess-lim-sup.md#what-z-gives): (Z) holds exactly when every field with this zero path has unique solutions from every start that it reaches from below | proved | in Lean except one step, which needs Peano's theorem |
-| [Proposition 4](motivating-example.md#which-starts-on-the-zero-path-are-reached): which starts on the zero path are reached, for fields $a(t - \zeta(x))$ | proved, not yet checked | not yet |
+| [Proposition 4](motivating-example.md#arrivals-on-the-zero-path): an exact test for which starts on the zero path are reached, for fields $a(t - \zeta(x))$, and its sharp consequences | proved, not yet checked | not yet |
+| [Theorem 3](motivating-example.md#brownian-paths): for Brownian $w$, reached starts on the zero path lie in every interval of levels if $2\kappa\theta < \sigma^2$, and nowhere otherwise | proved, not yet checked | not yet |
 | Existence of solutions (Peano) | classical | waits for Peano's theorem in Mathlib ([PR #42148](https://github.com/leanprover-community/mathlib4/pull/42148)) |
 | [Theorem 2](singular-limit.md#statement): the singular limit, pointwise and in Hausdorff distance | proved | [`singularLimit_pointwise`, `singularLimit_hausdorff`](../lean/TimeMonotoneODEs/SingularLimit.lean) |
 | [Theorem 2′](singular-limit.md#moving-fields): the same for moving fields | proved | not yet |
