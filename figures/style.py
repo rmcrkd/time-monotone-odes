@@ -97,7 +97,12 @@ def ramp(n: int, lo: float = 0.0, hi: float = 0.85) -> list:
 
 
 def tex_available() -> bool:
-    """True when LuaLaTeX can typeset the figures in EB Garamond and Garamond-Math."""
+    """True when LuaLaTeX can typeset the figures in EB Garamond and Garamond-Math.
+
+    FIGURES_TEX=0 turns it off: LuaLaTeX takes minutes on long paths, and the checks need no fonts.
+    """
+    if os.environ.get("FIGURES_TEX") == "0":
+        return False
     if not (shutil.which("lualatex") and shutil.which("kpsewhich")):
         return False
     found = subprocess.run(

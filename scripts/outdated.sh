@@ -3,6 +3,7 @@
 # Read-only; it changes nothing. Needs uv, elan, curl and python3 (GitHub's public API, no login).
 set -uo pipefail
 cd "$(git rev-parse --show-toplevel)"
+PATH="$HOME/.elan/bin:$PATH"
 
 gh_get() { curl -sf "https://api.github.com/repos/$1"; }
 field() { python3 -c "import json,sys; d=json.load(sys.stdin); print($1)" 2>/dev/null; }

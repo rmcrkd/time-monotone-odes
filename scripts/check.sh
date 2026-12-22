@@ -20,9 +20,14 @@ uv run --locked ruff check .
 uv run --locked ruff format --check .
 uv run --locked ty check
 
-echo "== figures build (into a temporary folder; the committed figures are not touched)"
+echo "== figures build (into a temporary folder, without TeX, as in CI; the committed figures are not touched)"
 out=$(mktemp -d "${TMPDIR:-/tmp}/figures.XXXXXX")
-for f in figures/*.py; do [ "$f" = figures/style.py ] && continue; FIGURES_OUT="$out" uv run --locked python "$f"; done
+pids=()
+for f in figures/*.py; do
+  [ "$f" = figures/style.py ] && continue
+  FIGURES_TEX=0 FIGURES_OUT="$out" uv run --locked python "$f" & pids+=($!)
+done
+for pid in "${pids[@]}"; do wait "$pid" || fail "a figure does not build"; done
 rm -rf "$out"
 
 echo "== citations: every key is in the registry, and the reference lists are up to date"
