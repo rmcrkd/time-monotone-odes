@@ -34,7 +34,7 @@ At a hair, this leaves a choice. Between the essential upper limit and $\zeta(x)
 
 ## What (Z) gives
 
-**Proposition 3.** Let $\zeta$ be the zero path of a time-monotone field. These are equivalent:
+**Proposition 2.** Let $\zeta$ be the zero path of a time-monotone field. These are equivalent:
 
 1. (Z) holds at every level;
 2. every time-monotone field with zero path $\zeta$ has unique solutions from each start where it is positive;

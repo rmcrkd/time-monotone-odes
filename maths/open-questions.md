@@ -8,6 +8,10 @@ At every start where a solution arrives from below, $f(\tau, \cdot) > 0$ at almo
 
 For a given field, [Theorem 3](arrival-test.md#the-test) answers: a solution arrives if and only if a slow curve does.
 
+## A rough zero path
+
+In the [motivating example](motivating-example.md) with $w$ a fractional Brownian path, $H < 1/2$, some solution arrives on the zero path in every interval of levels, for all parameters ([arrival-test.md](arrival-test.md#rougher-and-smoother-paths)). Does the solution from $(0, 0)$ almost surely do so? Its path $w$ has memory, so its corners are not fresh starts.
+
 ## A rate in Result 2
 
 Theorem 2 gives no rate, and none holds in general: the solutions approach the barrier as slowly as the field lets them. If $f$ grows at a known speed below the barrier, for example $f(t, x) \ge c\ (\overline{\varphi}(t) - x)^p$, how fast does $\varphi_\varepsilon(t)$ approach $\overline{\varphi}(t)$, and how fast do the graphs approach the completed graph?

@@ -9,11 +9,11 @@ Statements and proofs on paper, with figures. Notation is in [setting.md](settin
 | [ess-lim-sup.md](ess-lim-sup.md) | (Z): what it means, in pictures, what it gives, and where it appears elsewhere |
 | [uniqueness.md](uniqueness.md) | Result 1, forward uniqueness, and its sharpness |
 | [starting-points.md](starting-points.md) | which starts give uniqueness |
-| [arrival-test.md](arrival-test.md) | at which points a solution arrives from below |
 | [singular-limit.md](singular-limit.md) | Result 2, the singular limit, also for moving fields |
 | [examples.md](examples.md) | examples and counterexamples |
 | [motivating-example.md](motivating-example.md) | the motivating example: the integrated square-root diffusion |
 | [fast-reversion.md](fast-reversion.md) | the fast-reversion limit as a corollary |
+| [arrival-test.md](arrival-test.md) | at which points a solution arrives from below |
 | [open-questions.md](open-questions.md) | open questions |
 | [literature.md](literature.md) | prior work and connections |
 
@@ -21,17 +21,17 @@ Statements and proofs on paper, with figures. Notation is in [setting.md](settin
 
 | Result | Paper | Lean |
 | --- | --- | --- |
-| [Theorem 1](uniqueness.md#statement): forward uniqueness, and the solution is non-decreasing | proved | [`uniqueness`](../lean/TimeMonotoneODEs/Uniqueness.lean) |
+| [Theorem 1](uniqueness.md#statement): forward uniqueness, and the solution is non-decreasing | proved | [`uniqueness`, `uniqueness_of_pos`](../lean/TimeMonotoneODEs/Uniqueness.lean) |
 | [Theorem 1′](uniqueness.md#p-and-z-are-sharp), part 1: (Z) is sharp | proved | [`sharpness`](../lean/TimeMonotoneODEs/Sharpness.lean) |
 | [Theorem 1′](uniqueness.md#p-and-z-are-sharp), part 2: (P) is sharp | proved | not yet |
 | [Proposition 1](uniqueness.md#starts-where-a-solution-arrives-from-below): at a start where a solution arrives from below, $f(\tau, \cdot) > 0$ at almost every level just below $\xi$; under (Z), (P) follows | proved | [`positiveBelowStart_of_arrives`, `PositiveBelowStart.blockedBelowAbove`, `uniqueness_of_arrives`](../lean/TimeMonotoneODEs/Uniqueness.lean) |
-| [Theorem 3](arrival-test.md#the-test): a solution arrives at a point from below if and only if a slow curve does: one with slope at most $f$ | proved | not yet; needs Peano's theorem |
-| [Proposition 2](arrival-test.md#freeze-time): the test with time frozen | proved | not yet |
-| [Proposition 4](arrival-test.md#a-simple-zero-path-a-parabola): the arrival test on zero paths compared with a parabola, with the exact constant | proved | not yet |
-| [Proposition 5](arrival-test.md#slow-and-fast-lines): every solution runs between slow and fast lines; [corollary](arrival-test.md#brownian-zero-paths): on a Brownian zero path, solutions arrive in every interval of levels if $2\kappa\theta < \sigma^2$, and otherwise nowhere | proved | not yet |
-| [Corollary](arrival-test.md#rougher-and-smoother-paths): on a rougher zero path ($H < 1/2$), solutions arrive in every interval of levels for all parameters; on a smoother one, nowhere | proved | not yet |
-| [Proposition 3](ess-lim-sup.md#what-z-gives): (Z) holds exactly when every field with this zero path has unique solutions from every start where one of its solutions arrives from below | proved | in Lean except one step, which needs Peano's theorem |
+| [Proposition 2](ess-lim-sup.md#what-z-gives): (Z) holds exactly when every field with this zero path has unique solutions from every start where one of its solutions arrives from below | proved | in Lean except one step, which needs Peano's theorem |
 | Existence of solutions (Peano) | classical | waits for Peano's theorem in Mathlib ([PR #42148](https://github.com/leanprover-community/mathlib4/pull/42148)) |
 | [Theorem 2](singular-limit.md#statement): the singular limit, pointwise and in Hausdorff distance | proved | [`singularLimit_pointwise`, `singularLimit_hausdorff`](../lean/TimeMonotoneODEs/SingularLimit.lean) |
 | [Theorem 2′](singular-limit.md#moving-fields): the same for moving fields | proved | not yet |
 | [Corollary](fast-reversion.md#statement): the fast-reversion limit, for every continuous $w$ | proved | not yet |
+| [Theorem 3](arrival-test.md#the-test): a solution arrives at a point from below if and only if a slow curve does: one with slope at most $f$ | proved | not yet; needs Peano's theorem |
+| [Proposition 3](arrival-test.md#freeze-time): the test with time frozen | proved | not yet |
+| [Proposition 4](arrival-test.md#a-simple-zero-path-a-parabola): the arrival test on zero paths compared with a parabola, with the exact constant | proved | not yet |
+| [Proposition 5](arrival-test.md#slow-and-fast-lines): every solution runs between slow and fast lines; [corollary](arrival-test.md#brownian-zero-paths): on a Brownian zero path, solutions arrive in every interval of levels if $2\kappa\theta < \sigma^2$, and otherwise nowhere | proved | not yet |
+| [Corollary](arrival-test.md#rougher-and-smoother-paths): on a rougher zero path ($H < 1/2$), solutions arrive in every interval of levels for all parameters; on a smoother one, nowhere | proved | not yet |

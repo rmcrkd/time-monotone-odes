@@ -60,7 +60,7 @@ By (N) it is non-decreasing, and as $\lbrace f < 0 \rbrace$ is open, it is right
 1. for every $t \in (\tau, T)$, the limit points of $\varphi_\varepsilon(t)$ lie in $[\overline{\varphi}(t), \overline{\varphi}(t+)]$, the vertical segment of the completed graph at $t$; so $\varphi_\varepsilon(t) \to \overline{\varphi}(t)$ wherever the barrier is continuous, which is at all but countably many times;
 2. for every such time $T_0 < T$, the graph of $\varphi_\varepsilon$ over $[\tau, T_0]$ converges to the completed graph of $\overline{\varphi}$ over $[\tau, T_0]$ in Hausdorff distance.
 
-*Status:* proved on paper (below); not yet in Lean.
+*Status:* proved on paper; not yet in Lean.
 
 Under (P) and (Z) for each $f_\varepsilon$, the theorem applies to the unique solutions (Theorem 1). For finite $T$, Step 2 at $t = T$ also shows that, for small $\varepsilon$, they are bounded, so they exist over $[\tau, T)$. For $f_\varepsilon = f$, Theorem 2 gives more: the limit at every time, with no (C).
 

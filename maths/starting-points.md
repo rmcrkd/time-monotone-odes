@@ -4,7 +4,7 @@ Notation is in [setting.md](setting.md), and the hypotheses in [hypotheses.md](h
 
 ## Starts with no past
 
-At a start where a solution arrives from below, (Z) alone gives uniqueness ([Proposition 3](ess-lim-sup.md#what-z-gives)). A start may instead be given with no past. In the [motivating example](motivating-example.md#a-start-with-no-past) with $v = 0$, the start $(0, 0)$ is on the zero path, and the field below the level $0$ is not part of the model. Theorem 1 covers such starts when (P) holds, and no condition on the zero path alone covers more (Theorem 1′).
+At a start where a solution arrives from below, (Z) alone gives uniqueness ([Proposition 2](ess-lim-sup.md#what-z-gives)). A start may instead be given with no past. In the [motivating example](motivating-example.md#a-start-with-no-past) with $v = 0$, the start $(0, 0)$ is on the zero path, and the field below the level $0$ is not part of the model. Theorem 1 covers such starts when (P) holds, and no condition on the zero path alone covers more (Theorem 1′).
 
 ## Five classes of starts
 

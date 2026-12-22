@@ -23,6 +23,10 @@ Compared with this work, here the field need not be separable, a condition on th
 
 **Conditions in space.** Most criteria bound $f(t, x) - f(t, y)$ by a function of $x - y$: Lipschitz, Osgood, Nagumo, Kamke, Montel–Tonelli ([Agarwal and Lakshmikantham 1993](#agarwal1993uniqueness); [Cid and López Pouso 2016](#cid2016integration); [Cid et al. 2022](#cid2022new)). For autonomous fields the sharp criterion asks how fast $f$ vanishes: $\int dx / f$ must diverge into the zero set ([Fjordholm 2018](#fjordholm2018sharp)). (Z) asks only where $f$ vanishes, and $f$ may be as rough in $x$ as a Brownian path.
 
+## Where solutions arrive
+
+The arrival test ([Theorem 3](arrival-test.md#the-test)) is an instance of the method of lower and upper solutions. For the square-root diffusion, it asks when the variance gets to $0$: Feller's boundary condition ([Feller 1951](#feller1951two)). With fractional Brownian noise the same question is studied for fractional Cox–Ingersoll–Ross processes, which stay positive for $H > 1/2$ ([Mishura and Yurchenko-Tytarenko 2018](#mishura2018fractional)).
+
 ## The singular limit
 
 The limit of Result 2 appears in several fields under different names.
@@ -67,6 +71,8 @@ The limit of Result 2 appears in several fields under different names.
 
 <a id="efendiev2006rate" name="efendiev2006rate"></a>Messoud Efendiev and Alexander Mielke (2006). On the rate-independent limit of systems with dry friction and small viscosity. *Journal of Convex Analysis* 13, 151–167. [doi:10.68381/jca13010](https://doi.org/10.68381/jca13010)
 
+<a id="feller1951two" name="feller1951two"></a>William Feller (1951). Two singular diffusion problems. *Annals of Mathematics* 54, 173–182. [doi:10.2307/1969318](https://doi.org/10.2307/1969318)
+
 <a id="fjordholm2018sharp" name="fjordholm2018sharp"></a>Ulrik Skre Fjordholm (2018). Sharp uniqueness conditions for one-dimensional, autonomous ordinary differential equations. *Comptes Rendus Mathématique* 356, 916–921. [doi:10.1016/j.crma.2018.07.008](https://doi.org/10.1016/j.crma.2018.07.008)
 
 <a id="hanke2020unique" name="hanke2020unique"></a>Martin Hanke and Nikolas Porz (2020). Unique solvability of a system of ordinary differential equations modeling a warm cloud parcel. *SIAM Journal on Applied Mathematics* 80, 706–724. [doi:10.1137/19M1267751](https://doi.org/10.1137/19M1267751)
@@ -84,6 +90,8 @@ The limit of Result 2 appears in several fields under different names.
 <a id="mechkov2015fast" name="mechkov2015fast"></a>Serguei Mechkov (2015). Fast-Reversion Limit of the Heston Model. SSRN preprint. [doi:10.2139/ssrn.2418631](https://doi.org/10.2139/ssrn.2418631)
 
 <a id="mielke2012bv" name="mielke2012bv"></a>Alexander Mielke, Riccarda Rossi and Giuseppe Savaré (2012). BV solutions and viscosity approximations of rate-independent systems. *ESAIM: Control, Optimisation and Calculus of Variations* 18, 36–80. [doi:10.1051/cocv/2010054](https://doi.org/10.1051/cocv/2010054)
+
+<a id="mishura2018fractional" name="mishura2018fractional"></a>Yuliya Mishura and Anton Yurchenko-Tytarenko (2018). Fractional Cox–Ingersoll–Ross process with non-zero “mean”. *Modern Stochastics: Theory and Applications* 5, 99–111. [doi:10.15559/18-vmsta97](https://doi.org/10.15559/18-vmsta97)
 
 <a id="mortici1999solvability" name="mortici1999solvability"></a>Cristinel Mortici (1999). On the solvability of the Cauchy problem. *Nieuw Archief voor Wiskunde* 17, 21–23. <https://zbmath.org/?q=an:1048.34500>
 

@@ -4,7 +4,7 @@ At which points does a solution arrive from below? This file answers for every t
 
 ## The question
 
-A solution *arrives* at $(\tau, \xi)$ *from below* if it passes through it and was at a lower level at an earlier time; a curve may do the same. From such a point, (Z) alone gives uniqueness ([Proposition 3](ess-lim-sup.md#what-z-gives)). There are three cases.
+A solution *arrives* at $(\tau, \xi)$ *from below* if it passes through it and was at a lower level at an earlier time; a curve may do the same. From such a point, (Z) alone gives uniqueness ([Proposition 2](ess-lim-sup.md#what-z-gives)). There are three cases.
 
 1. If $f(\tau, \xi) > 0$, a solution always arrives: continue one back in time.
 2. If $f(\tau, \xi) < 0$, no solution arrives: by (N), $f(t, \xi) < 0$ for all $t \le \tau$, so no solution climbs to the level $\xi$ by the time $\tau$.
@@ -16,26 +16,26 @@ A Lipschitz curve $\psi$ is *slow* if $\psi'(t) \le f(t, \psi(t))$ for almost ev
 
 **Theorem 3.** Let $f$ be time-monotone. A solution arrives at $(\tau, \xi)$ from below if and only if a slow curve does.
 
-*Status:* proved on paper; not in Lean (it needs Peano's theorem).
+*Status:* proved on paper; not yet in Lean (it needs Peano's theorem).
 
 So there is no equation to solve: to show that a solution arrives, draw one slow curve. The curve pushes a solution up to the level $\xi$, and time-monotonicity holds the solution there: when $f(\tau, \xi) = 0$, the field at the level $\xi$ is not positive before $\tau$. To show that no solution arrives, show that each one is late; fast curves do this ([below](#slow-and-fast-lines)).
 
-*Proof.* A solution is a slow curve. Conversely, let $\psi$ be a slow curve that arrives, with $\psi(t_0) < \psi(\tau) = \xi$. If $f(\tau, \xi) > 0$, a solution arrives. Otherwise $f(t, \xi) \le 0$ for all $t \le \tau$, by (N). Let $a$ be the first time after $t_0$ with $\psi(a) = \xi$. Then $f(a, \xi) = 0$: if it were negative, $\psi$ would decrease just before $a$. By (N), $f(t, \xi) = 0$ for $t \in [a, \tau]$, so we may let $\psi$ wait at $\xi$ from $a$ to $\tau$, and $\psi \le \xi$. By Peano's theorem, the bounded continuous field $f(t, \max(\psi(t), \min(x, \xi)))$ has a solution $\varphi$ from $(t_0, \psi(t_0))$ on $[t_0, \tau]$. Where $\varphi < \psi$, $\varphi' = f(t, \psi) \ge \psi'$, so $\varphi$ cannot fall below $\psi$. Where $\varphi > \xi$, $\varphi' = f(t, \xi) \le 0$, so $\varphi$ cannot rise above $\xi$. So $\psi \le \varphi \le \xi$, $\varphi$ solves $x' = f(t, x)$, and $\varphi(\tau) = \xi$. This is the method of lower and upper solutions: $\psi$ is the lower one, and the level $\xi$ is the upper one. ∎
+*Proof.* A solution is a slow curve. Conversely, let $\psi$ be a slow curve that arrives, with $\psi(t_0) < \psi(\tau) = \xi$. If $f(\tau, \xi) > 0$, a solution arrives. Otherwise $f(t, \xi) \le 0$ for all $t \le \tau$, by (N). Let $t_1$ be the first time after $t_0$ with $\psi(t_1) = \xi$. Then $f(t_1, \xi) = 0$: if it were negative, $\psi$ would decrease just before $t_1$. By (N), $f(t, \xi) = 0$ for $t \in [t_1, \tau]$, so we may let $\psi$ wait at $\xi$ from $t_1$ to $\tau$, and $\psi \le \xi$. By Peano's theorem, the bounded continuous field $f(t, \max(\psi(t), \min(x, \xi)))$ has a solution $\varphi$ from $(t_0, \psi(t_0))$ on $[t_0, \tau]$. Where $\varphi < \psi$, $\varphi' = f(t, \psi) \ge \psi'$, so $\varphi$ cannot fall below $\psi$. Where $\varphi > \xi$, $\varphi' = f(t, \xi) \le 0$, so $\varphi$ cannot rise above $\xi$. So $\psi \le \varphi \le \xi$, $\varphi$ solves $x' = f(t, x)$, and $\varphi(\tau) = \xi$. This is the method of lower and upper solutions: $\psi$ is the lower one, and the level $\xi$ is the upper one. ∎
 
 ## Freeze time
 
 At time $s$, the climb to $\xi$ is *finite* if $\int_{\xi - \delta}^{\xi} dx / f(s, x) < \infty$ for some $\delta > 0$, with $1/f := \infty$ where $f \le 0$. Then some solution of $y' = f(s, y)$, with time frozen at $s$, climbs to $\xi$ in finite time: the inverse of $y \mapsto \int^y dx / f(s, x)$. From $s$ on, it is a slow curve.
 
-**Proposition 2.** Let $f$ be time-monotone.
+**Proposition 3.** Let $f$ be time-monotone.
 
 1. If the climb to $\xi$ is finite at some time $s < \tau$, then a solution arrives at $(\tau, \xi)$ from below.
 2. If a solution arrives at $(\tau, \xi)$ from below, then the climb to $\xi$ is finite at time $\tau$.
 
-*Status:* proved on paper; not in Lean.
+*Status:* proved on paper; not yet in Lean.
 
 This decides every point except at most one on each level: the first time at which the climb is finite. If $f$ is strictly increasing in time, that point is the one on the zero path, and the next two sections are about it.
 
-*Proof.* Part 1. The frozen climb, started late enough, arrives at $\xi$ before $\tau$. Let it wait there until $\tau$. Its slope is at most $f$, by (N): on the climb, $f(s, \psi) \le f(t, \psi)$, and while it waits, $0 \le f(s, \xi) \le f(t, \xi)$. Part 2. Let $\varphi(t_0) < \xi = \varphi(\tau)$ with $t_0 < \tau$. Fix $y \in (\varphi(t_0), \xi)$, let $a$ be the first time with $\varphi(a) = \xi$, and $b < a$ the last time before $a$ with $\varphi(b) = y$. For $\eta > 0$, let $G_\eta(x) := \int_y^x dz / (f(\tau, z)^+ + \eta)$. For $t \le \tau$, $\varphi' = f(t, \varphi) \le f(\tau, \varphi)^+$, so $(G_\eta \circ \varphi)' \le 1$ on $[b, a]$, and $G_\eta(\xi) \le a - b$. Let $\eta \to 0$. ∎
+*Proof.* Part 1. The frozen climb, started late enough, arrives at $\xi$ before $\tau$. Let it wait there until $\tau$. Its slope is at most $f$, by (N): on the climb, $f(s, \psi) \le f(t, \psi)$, and while it waits, $0 \le f(s, \xi) \le f(t, \xi)$. Part 2. Let $\varphi(t_0) < \xi = \varphi(\tau)$ with $t_0 < \tau$. Fix $y \in (\varphi(t_0), \xi)$, let $t_1$ be the first time with $\varphi(t_1) = \xi$, and $s_1$ the last time before $t_1$ with $\varphi(s_1) = y$. For $\eta > 0$, let $G_\eta(x) := \int_y^x dz / (f(\tau, z)^+ + \eta)$. For $t \le \tau$, $\varphi' = f(t, \varphi) \le f(\tau, \varphi)^+$, so $(G_\eta \circ \varphi)' \le 1$ on $[s_1, t_1]$, and $G_\eta(\xi) \le t_1 - s_1$. Let $\eta \to 0$. ∎
 
 ## A simple zero path: a parabola
 
@@ -55,7 +55,7 @@ The same constant decides any zero path that is compared with a parabola.
 1. If $f(t, x) \ge a(t - \zeta(x))$ where $t \ge \zeta(x)$, and $\zeta(x) \le \tau - \sqrt{8(\xi - x)/a}$, then a solution arrives at $(\tau, \xi)$ from below.
 2. If $f(t, x) \le a(t - \zeta(x))$, also at $x = \xi$, and $\zeta(x) \ge \tau - C\sqrt{\xi - x}$ with $C < \sqrt{8/a}$, then none does.
 
-*Status:* proved on paper; not in Lean.
+*Status:* proved on paper; not yet in Lean.
 
 Part 1 says that the zero path stays behind the parabola with $c = a/8$; part 2, that it stays in front of a steeper one. In particular, for such $f$, no solution arrives where $\zeta$ has a finite slope. For the [motivating example](motivating-example.md) with any continuous path $w$, not only a Brownian one, the test reads as follows. Let $C > 0$. If $w(\xi - u) - w(\xi) \ge C\sqrt u$ for small $u > 0$, with $\sigma^2 C^2 \ge 8\kappa\theta$, a solution arrives at the level $\xi$ on the zero path. If instead $w(\xi - u) - w(\xi) \le C\sqrt u$, with $\sigma^2 C^2 < 8\kappa\theta$, none does.
 
@@ -72,7 +72,7 @@ Fix a ratio $q > 1$. Start at a point where $f = r > 0$, and draw a straight lin
 1. if infinitely many corners of the slow lines converge to a point, then $f = 0$ there, and a solution arrives there from below;
 2. if the fast lines climb to a level $X$, then the solution, continued as far as possible, climbs through every level below $X$ with $f > 0$.
 
-*Status:* proved on paper; not in Lean.
+*Status:* proved on paper; not yet in Lean.
 
 *Proof.* Let $S(x)$ and $T(x)$ be the times at which the fast lines and the solution come to the level $x$. Then $S' \le 1/f(S, x)$ and $T' = 1/f(T, x)$. Where $T < S$, (N) gives $f(T, x) \le f(S, x)$, so $T' \ge S'$. So $T$ cannot fall below $S$, and by (N) $f(T, x) \ge f(S, x)$. The slow lines are the same with the inequalities reversed. Part 1. By continuity, $f$ at the corners converges to its value at the limit. From one corner to the next it changes by the factor $q$ or $1/q$, so the limit is $0$. The lines form a slow curve that arrives there, and Theorem 3 applies. Part 2. Up to any level below $X$ there are finitely many corners, so $f$ is at least some $m > 0$ on the fast lines, and so on the solution. So it cannot stop below that level. ∎
 
@@ -82,12 +82,12 @@ The smaller $q$, the closer the lines are to the solution. They read $f$ only as
 
 In the [motivating example](motivating-example.md), $f(t, x) = v + \kappa(\theta t - x) + \sigma w(x)$. Let $w$ be a Brownian path on the levels $x \ge 0$. Proposition 5 decides, for all parameters, whether solutions arrive on the zero path.
 
-**Corollary.** Consider the points $(\zeta(\xi), \xi)$ of the zero path with $\xi > 0$. Almost surely:
+**Corollary (Brownian paths).** Consider the points $(\zeta(\xi), \xi)$ of the zero path with $\xi > 0$. Almost surely:
 
 1. if $2\kappa\theta < \sigma^2$, every interval of levels contains a $\xi$ at which a solution arrives from below;
 2. if $2\kappa\theta \ge \sigma^2$, no solution arrives from below at any of them.
 
-*Status:* proved on paper. The condition is that of [Feller 1951](#feller1951two); his theorem is not used.
+*Status:* proved on paper; not yet in Lean. The condition is that of [Feller 1951](#feller1951two); his theorem is not used.
 
 We may drop the term $-\kappa x$: on bounded intervals of levels, $w(x) - \kappa x/\sigma$ has the same null events as $w$ (Cameron–Martin). So let $f = v + at + \sigma w(x)$, with $a := \kappa\theta$ and $\alpha := a/\sigma^2$. As $\zeta$ is continuous, (Z) holds, and from each point where $f > 0$ the solution is unique ([Theorem 1](uniqueness.md#statement)). So it depends only on $w$ at the levels it has passed.
 
@@ -105,20 +105,18 @@ Part 2. The odds are at least $1$, so almost surely the walk does not go to $0$,
 
 Part 1. The odds are less than $1$, so by the law of large numbers $r_k \le 2^{-ck}$ for some $c > 0$ and all large $k$. Let $y_k$ be the climb from mark $k$ to the next. Measure $f$ in units of $r_k$, levels in units of $r_k^2/\sigma^2$ and times in units of $r_k/\sigma^2$: then $r_k$ drops out of the equation. So the ratios $Z_k := y_k/r_k^2$ all have the same law. Its mean is finite: time only pushes $f$ up, so within each further climb by $r_k^2$ the next mark comes with at least a fixed probability. So almost surely $Z_k \le k^2$ for all large $k$, and the total climb $\sum_k r_k^2 Z_k$ is finite. So is the total time, as $f \ge r_k/2$ between marks and the climb $y_k$ takes at most the time $2y_k/r_k = 2 r_k Z_k$. So the solution arrives at a point where $f = 0$, as $f \le 2r_k \to 0$: a point of the zero path. By scaling again, the total climb is $r_0^2$ times a variable of fixed law, so it goes to $0$ in probability as $r_0 \to 0$. For an interval of levels with rational ends $x < x'$, start at the level $x$ at the times when $f = 1/n$, $n \ge 1$. Almost surely, for some $n$ the total climb is less than $x' - x$. ∎
 
-The levels in part 1 are exceptional: at a given level, almost surely, $w(\xi - u) - w(\xi) < -\kappa u/\sigma$ for arbitrarily small $u > 0$, and no solution arrives (Proposition 2, part 2).
-
 ## Rougher and smoother paths
 
 In the Riemann–Liouville–Heston model ([McCrickerd 2021](#mccrickerd2021spatially), Definition 4.31, here with $\vartheta(t) = \theta t$), $w$ is instead a fractional derivative of a Brownian path, which is rougher; a fractional integral is smoother. Then the parameters no longer matter.
 
-**Corollary.** Let $f(t, x) = v + \kappa(\theta t - x) + \sigma w(x)$, for any $\kappa, \theta, \sigma > 0$, and consider the points $(\zeta(\xi), \xi)$ of the zero path with $\xi > 0$.
+**Corollary (other paths).** Let $f(t, x) = v + \kappa(\theta t - x) + \sigma w(x)$, for any $\kappa, \theta, \sigma > 0$, and consider the points $(\zeta(\xi), \xi)$ of the zero path with $\xi > 0$.
 
 1. *Smoother.* If $w$ is Hölder continuous on bounded intervals with an exponent above $1/2$, no solution arrives from below at any of them.
 2. *Rougher.* If $w$ is a fractional Brownian path with $H < 1/2$, then almost surely every interval of levels contains a $\xi$ at which a solution arrives from below.
 
 Part 1 covers fractional Brownian paths with $H > 1/2$ and fractional integrals, of any order, of a Brownian path. Part 2 covers its fractional derivatives of order $\tfrac12 - H$.
 
-*Status:* proved on paper; part 2 uses a theorem of Molchan.
+*Status:* proved on paper; not yet in Lean. Part 2 uses a theorem of Molchan. Part 1 is known for fractional Brownian paths: as a function of the level, the speed $V$ of a solution satisfies $dV = (\kappa\theta/V - \kappa)\ dx + \sigma\ dw$, and [Mishura and Yurchenko-Tytarenko 2018](#mishura2018fractional) show, for the same singular drift, that $V$ stays positive if $H > 1/2$. For $H < 1/2$, they show that $V$ is unlikely to meet $0$ on a given interval if $\kappa\theta$ is large.
 
 The odds suggest why. A path with exponent $H$ changes $f$ from $r$ to $2r$ or $r/2$ over a climb of order $r^{1/H}$. The climb takes a time of order $r^{1/H - 1}$, so time pushes $f$ up by a share of order $r^{1/H - 2}$ of $r$. As $r \to 0$, this share vanishes if $H < 1/2$, and grows without bound if $H > 1/2$. Only at $H = 1/2$ is it the same at every scale, so only there do the parameters decide.
 
@@ -135,7 +133,7 @@ There are at most $C/u$ cells, so the bad depths for $u$ have mean total length 
 
 For the fractional derivative, extend the Brownian path to the levels below $0$ by an independent one; the law of $w$ does not change. Then $w$ is a positive multiple of a fractional Brownian path plus a path that is smooth above the level $0$ (the formula of Mandelbrot and Van Ness). The smooth path changes $w(\xi - u) - w(\xi)$ by at most a multiple of $u$, so the same levels pass the parabola test. ∎
 
-The levels in part 2 are exceptional too: at a given level, almost surely, no solution arrives. Otherwise $w(\xi - u) - w(\xi) \ge -\kappa\delta/\sigma$ for all $u \le \delta$ and every small $\delta$ (Proposition 2, part 2). By scaling, this has the probability that a fractional Brownian path stays above $-\kappa\delta^{1 - H}/\sigma$ over the length $1$, which goes to $0$ with $\delta$. For the fractional derivative, the smooth path only makes the constant larger.
+In both corollaries, the levels where solutions arrive are exceptional: at a given level $\xi$, almost surely, none does. Otherwise $w(\xi - u) - w(\xi) \ge -\kappa\delta/\sigma$ for all $u \le \delta$ and every small $\delta$ (Proposition 3, part 2). By scaling, this has the probability that a fractional Brownian path stays above $-\kappa\delta^{1 - H}/\sigma$ over the length $1$, which goes to $0$ with $\delta$. For the fractional derivative, the smooth path only makes the constant larger.
 
 ## References
 
@@ -144,5 +142,7 @@ The levels in part 2 are exceptional too: at a given level, almost surely, no so
 <a id="feller1951two" name="feller1951two"></a>William Feller (1951). Two singular diffusion problems. *Annals of Mathematics* 54, 173–182. [doi:10.2307/1969318](https://doi.org/10.2307/1969318)
 
 <a id="mccrickerd2021spatially" name="mccrickerd2021spatially"></a>Ryan McCrickerd (2021). On spatially irregular ordinary differential equations and a pathwise volatility modelling framework. PhD thesis, Imperial College London. [doi:10.25560/92202](https://doi.org/10.25560/92202)
+
+<a id="mishura2018fractional" name="mishura2018fractional"></a>Yuliya Mishura and Anton Yurchenko-Tytarenko (2018). Fractional Cox–Ingersoll–Ross process with non-zero “mean”. *Modern Stochastics: Theory and Applications* 5, 99–111. [doi:10.15559/18-vmsta97](https://doi.org/10.15559/18-vmsta97)
 
 <a id="molchan1999maximum" name="molchan1999maximum"></a>G. M. Molchan (1999). Maximum of a fractional Brownian motion: probabilities of small values. *Communications in Mathematical Physics* 205, 97–111. [doi:10.1007/s002200050669](https://doi.org/10.1007/s002200050669)

@@ -18,7 +18,7 @@ The field is strictly increasing in time, so $\zeta$ is continuous and (Z) holds
 
 Along the solution $\varphi$, the variance is its speed, $V = \varphi' = f(t, \varphi)$. So the variance is $0$ exactly when the solution is on the zero path, and there it has arrived from below, if $t > 0$. For a Brownian path $w$, this happens at some $t > 0$ if and only if $2\kappa\theta < \sigma^2$, the classical condition of [Feller 1951](#feller1951two).
 
-For a general path $w$ and a general field, [arrival-test.md](arrival-test.md) gives a test for the points of the zero path where solutions arrive. For a Brownian path it shows, by an elementary proof, that solutions arrive on the zero path in every interval of levels if $2\kappa\theta < \sigma^2$, and otherwise nowhere. For rougher paths, such as those of the Riemann–Liouville–Heston model, some solution arrives in every interval of levels, for all parameters; whether the one from $(0, 0)$ almost surely does is not shown there. For smoother paths, none does.
+For a general path $w$ and a general field, [arrival-test.md](arrival-test.md) gives a test for the points of the zero path where solutions arrive. For a Brownian path it shows, by an elementary proof, that solutions arrive on the zero path in every interval of levels if $2\kappa\theta < \sigma^2$, and otherwise nowhere. For rougher paths, such as those of the Riemann–Liouville–Heston model, some solution arrives in every interval of levels, for all parameters; whether the one from $(0, 0)$ almost surely does is [open](open-questions.md#a-rough-zero-path). For smoother paths, none does.
 
 ## A start with no past
 

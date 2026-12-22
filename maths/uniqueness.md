@@ -23,7 +23,7 @@ The field can vanish along the solution: at every time when the solution stands 
 1. If (Z) fails at a level $x$, then some time-monotone field with zero path $\zeta$ has two different solutions from a start below $x$ at which (P) holds.
 2. If (P) fails at a start, then some time-monotone field with zero path $\zeta$ has two different solutions from it.
 
-*Status:* part 1 proved in Lean ([statement](#in-lean); [axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)); part 2 proved on paper.
+*Status:* part 1 proved in Lean ([statement](#in-lean); [axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)); part 2 proved on paper; not yet in Lean.
 
 With Theorem 1, part 2 says: for a zero path with (Z), the starts from which every time-monotone field with that zero path has a unique solution are exactly those with (P). Neither hypothesis is necessary for a given field: see [examples.md](examples.md).
 
