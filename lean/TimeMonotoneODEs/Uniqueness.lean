@@ -102,6 +102,13 @@ theorem PositiveBelowStart.blockedBelowAbove (hf : TimeMonotone f)
   · exact Or.inr ⟨⟨hz', by linarith [hz.1.2, min_le_left ε δ]⟩,
       by linarith [hf.mono z (le_max_left s τ), hz.2]⟩
 
+/-- **Result 1 where `f > 0`.** Under (Z) at every level, solutions are unique from every start
+where the field is positive. -/
+theorem uniqueness_of_pos (hf : TimeMonotone f) (hZ : ∀ x, zeroPath f x = essLimsup (zeroPath f) x)
+    (h : 0 < f τ ξ) (h₁ : IsSolution f τ ξ T₁ φ₁) (h₂ : IsSolution f τ ξ T₂ φ₂) :
+    EqOn φ₁ φ₂ (Ico τ (min T₁ T₂)) :=
+  uniqueness hf (BlockedBelowAbove.of_pos hf h) (fun x _ _ ↦ hZ x) h₁ h₂
+
 /-- **Result 1 at reached starts.** Under (Z) at every level, solutions are unique from every start
 that a solution reaches from below: from an earlier time `t₀` and a lower level `x₀`. -/
 theorem uniqueness_of_reaches (hf : TimeMonotone f)

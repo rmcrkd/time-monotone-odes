@@ -44,7 +44,7 @@ A solution *reaches* a start $(\tau, \xi)$ *from below* if it is defined on an i
 
 *Status:* 1 ⇒ 2, 1 ⇒ 3 and 2 ⇒ 1 are proved in Lean; 3 ⇒ 2 is classical.
 
-*Proof.* 1 ⇒ 3: at such a start, (P) holds ([Proposition 1](uniqueness.md#starts-reached-from-below)), so Theorem 1 applies; in Lean, `uniqueness_of_reaches`. 1 ⇒ 2: (P) holds where $f > 0$, and Theorem 1 applies. 2 ⇒ 1: if (Z) fails, Theorem 1′, part 1, gives a field with zero path $\zeta$ and two solutions from a start where it is positive. 3 ⇒ 2: a start where $f > 0$ is reached from below: a solution through it, continued back in time by Peano's theorem, is below $\xi$ just before $\tau$. ∎
+*Proof.* 1 ⇒ 3: at such a start, (P) holds ([Proposition 1](uniqueness.md#starts-reached-from-below)), so Theorem 1 applies; in Lean, `uniqueness_of_reaches`. 1 ⇒ 2: (P) holds where $f > 0$, and Theorem 1 applies; in Lean, `uniqueness_of_pos`. 2 ⇒ 1: if (Z) fails, Theorem 1′, part 1, gives a field with zero path $\zeta$ and two solutions from a start where it is positive. 3 ⇒ 2: a start where $f > 0$ is reached from below: a solution through it, continued back in time by Peano's theorem, is below $\xi$ just before $\tau$. ∎
 
 So (Z) is exactly the condition on $\zeta$ for unique solutions from every start that a solution reaches. Starts that no solution reaches also need (P) ([starting-points.md](starting-points.md)). Which starts on the zero path are reached is studied for the motivating example in [motivating-example.md](motivating-example.md).
 

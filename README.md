@@ -31,15 +31,21 @@ A solution *reaches* a start $(\tau, \xi)$ *from below* if it passes through it,
 
 ## Result 1: forward uniqueness
 
-Assume (Z), and let a solution reach $(\tau, \xi)$ from below.
+Assume (Z).
 
-**Then any two solutions from $(\tau, \xi)$ agree wherever both are defined, and the solution is non-decreasing.**
+**Then from every start where $f > 0$, any two solutions agree wherever both are defined, and the solution is non-decreasing. The same holds at every start that a solution reaches from below.**
+
+Such a solution rises on its way, so it passes a point where $f > 0$. From there the solution is unique, so every solution from the start continues it.
 
 <p align="center"><img alt="One field: where (Z) holds the solution waits on the barrier; where it fails, a second solution leaves the bounds" src="figures/uniqueness.svg"></p>
 
 The field may vanish along the solution. (Z) reads only the zero path, and it is sharp: where it fails, some field with the same zero path has two solutions from a start where $f > 0$. A start with no past also needs a condition (P) at the start; under (Z) and (P) the same holds, and (P) is sharp too ([maths/starting-points.md](maths/starting-points.md)). [Proof](maths/uniqueness.md); [examples and counterexamples](maths/examples.md).
 
 ```lean
+theorem uniqueness_of_pos (hf : TimeMonotone f) (hZ : ∀ x, zeroPath f x = essLimsup (zeroPath f) x)
+    (h : 0 < f τ ξ) (h₁ : IsSolution f τ ξ T₁ φ₁) (h₂ : IsSolution f τ ξ T₂ φ₂) :
+    EqOn φ₁ φ₂ (Ico τ (min T₁ T₂))
+
 theorem uniqueness_of_reaches (hf : TimeMonotone f)
     (hZ : ∀ x, zeroPath f x = essLimsup (zeroPath f) x) {t₀ x₀ : ℝ} (hφ : IsSolution f t₀ x₀ T φ)
     (hτ : τ ∈ Ioo t₀ T) (hx₀ : x₀ < φ τ) (h₁ : IsSolution f τ (φ τ) T₁ φ₁)
