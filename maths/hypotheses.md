@@ -26,7 +26,7 @@ Fix a zero path with (Z). The *viable* starts are those where $f > 0$ and those 
 
 In the [uniqueness figure](../figures/uniqueness.svg), (P) holds at $(1.5, 1)$, under a flat part of the barrier. Blocked below fails on the top edge of each shaded strip above the level $2$, before its right end; blocked above fails on the needle at the level $4$, before time $7$.
 
-If $f(\tau, \cdot) > 0$ at almost every level just below $\xi$, then $\zeta < \tau$ there, so blocked below holds, and (Z) at $\xi$ gives blocked above. So, under (Z), (P) holds at every start that a solution reaches from below ([Proposition 1](uniqueness.md#starts-reached-from-below)). How the classes of starts are ordered: [starting-points.md](starting-points.md).
+If $f(\tau, \cdot) > 0$ at almost every level just below $\xi$, then $\zeta < \tau$ there, so blocked below holds, and (Z) at $\xi$ gives blocked above. So, under (Z), (P) holds at every start where a solution arrives from below ([Proposition 1](uniqueness.md#starts-where-a-solution-arrives-from-below)). How the classes of starts are ordered: [starting-points.md](starting-points.md).
 
 **(B)** The barrier is finite: $\overline{\varphi}(t) < \infty$ for every $t \ge \tau$. Only global existence and the singular limit use (B).
 

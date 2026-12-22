@@ -2,11 +2,11 @@
 
 Notation is in [setting.md](setting.md), and the hypotheses in [hypotheses.md](hypotheses.md). Each question below is open here; answers and partial answers are welcome.
 
-## Which starts are reached
+## Where solutions arrive
 
-At every start that a solution reaches from below, $f(\tau, \cdot) > 0$ at almost every level just below $\xi$ ([Proposition 1](uniqueness.md#starts-reached-from-below)). The converse of (P) fails, even with the zero path fixed. $f(t, x) = t - x$ satisfies (P) at $(0, 0)$, with $\zeta(x) = x$. Let a field with this zero path have a solution that reaches $(0, 0)$ from below. Then $\varphi'(0) = 0$. But at almost every level $y < 0$, the solution first reaches $y$ at a time $u > \zeta(y) = y$, so its chord to $(0, 0)$ has slope $y / u > 1$, and $\varphi'(0) \ge 1$. Which starts are reached from below, by a solution of some field with a given zero path?
+At every start where a solution arrives from below, $f(\tau, \cdot) > 0$ at almost every level just below $\xi$ ([Proposition 1](uniqueness.md#starts-where-a-solution-arrives-from-below)). The converse of (P) fails, even with the zero path fixed. $f(t, x) = t - x$ satisfies (P) at $(0, 0)$, with $\zeta(x) = x$. Let a field with this zero path have a solution that arrives at $(0, 0)$ from below. Then $\varphi'(0) = 0$. But at almost every level $y < 0$, the solution first comes to $y$ at a time $u > \zeta(y) = y$, so its chord to $(0, 0)$ has slope $y / u > 1$, and $\varphi'(0) \ge 1$. For a given zero path, at which starts does a solution of some field arrive from below?
 
-For a given field, [Proposition 2](starting-points.md#which-starts-are-reached) decides every start except, on each level, the first time at which the climb to it is finite. Is that start reached?
+For a given field, [Theorem 3](arrival-test.md#the-test) answers: a solution arrives if and only if a slow curve does.
 
 ## A rate in Result 2
 

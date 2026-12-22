@@ -82,7 +82,7 @@ structure BlockedBelowAbove : Prop where
     ∀ ε > 0, 0 < volume {y | y ∈ Ioo ξ (ξ + ε) ∧ f s y ≤ 0}
 
 /-- `f τ ·` is positive at almost every level just below the start: the conclusion of Proposition 1,
-at a start that a solution reaches from below. Under (Z) at `ξ`, it gives (P)
+at a start where a solution arrives from below. Under (Z) at `ξ`, it gives (P)
 (`PositiveBelowStart.blockedBelowAbove`). -/
 def PositiveBelowStart : Prop := ∀ᶠ x in 𝓝[<] ξ ⊓ ae volume, 0 < f τ x
 

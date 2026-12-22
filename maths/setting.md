@@ -16,6 +16,8 @@ The field is *time-monotone* if it is continuous and satisfies (N).
 
 A *solution* over $[\tau, T)$, with $T \in (\tau, \infty]$, is a $C^1$ function $\varphi$ with $\varphi(\tau) = \xi$ and $\varphi'(t) = f(t, \varphi(t))$ for all $t$; at $\tau$ the derivative is one-sided.
 
+A solution *arrives* at a point $(\tau, \xi)$ *from below* if it passes through $(\tau, \xi)$ and was at a lower level at an earlier time: $\varphi(t_0) < \varphi(\tau) = \xi$ for some $t_0 < \tau$.
+
 ## The zero path and the barrier
 
 The *zero path* is the last time at which the level $x$ is not positive:

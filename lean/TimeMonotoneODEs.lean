@@ -34,9 +34,9 @@ repository.
   (`BlockedBelowAbove`, (P)), and the zero path satisfies (Z) (`ZeroPathEqEssLimsup`), any two
   solutions agree wherever both are defined. `TimeMonotoneODEs.monotoneOn_solution`: every solution
   is then non-decreasing.
-* `TimeMonotoneODEs.positiveBelowStart_of_reaches` and
-  `TimeMonotoneODEs.PositiveBelowStart.blockedBelowAbove`: under (Z), every start that a
-  solution reaches from below satisfies (P).
+* `TimeMonotoneODEs.positiveBelowStart_of_arrives` and
+  `TimeMonotoneODEs.PositiveBelowStart.blockedBelowAbove`: under (Z), every start where a
+  solution arrives from below satisfies (P).
 * `TimeMonotoneODEs.sharpness`: (Z) is sharp. Where it fails, some time-monotone field with the
   same zero path has two different solutions from a start at which it is positive.
 * `TimeMonotoneODEs.singularLimit_pointwise`: if the barrier is finite (`FiniteBarrier`), the

@@ -27,13 +27,13 @@ Full definitions: [maths/setting.md](maths/setting.md).
 - **(Z)** $\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y)$ at every level $x$: the essential upper limit ignores null sets of levels. It holds if $f$ is strictly increasing in time, as $\zeta$ is then continuous. What it means, in pictures: [maths/ess-lim-sup.md](maths/ess-lim-sup.md).
 - **(B)** The barrier is finite.
 
-A solution *reaches* a start $(\tau, \xi)$ *from below* if it passes through it, coming from an earlier time and a lower level. Every start where $f > 0$ is reached. Full statements: [maths/hypotheses.md](maths/hypotheses.md).
+A solution *arrives* at a start $(\tau, \xi)$ *from below* if it passes through it, coming from an earlier time and a lower level. At every start where $f > 0$, one does; a test for the others is in [maths/arrival-test.md](maths/arrival-test.md). Full statements: [maths/hypotheses.md](maths/hypotheses.md).
 
 ## Result 1: forward uniqueness
 
 Assume (Z).
 
-**Then from every start where $f > 0$, any two solutions agree wherever both are defined, and the solution is non-decreasing. The same holds at every start that a solution reaches from below.**
+**Then from every start where $f > 0$, any two solutions agree wherever both are defined, and the solution is non-decreasing. The same holds at every start where a solution arrives from below.**
 
 Such a solution rises on its way, so it passes a point where $f > 0$. From there the solution is unique, so every solution from the start continues it.
 
@@ -46,7 +46,7 @@ theorem uniqueness_of_pos (hf : TimeMonotone f) (hZ : ∀ x, zeroPath f x = essL
     (h : 0 < f τ ξ) (h₁ : IsSolution f τ ξ T₁ φ₁) (h₂ : IsSolution f τ ξ T₂ φ₂) :
     EqOn φ₁ φ₂ (Ico τ (min T₁ T₂))
 
-theorem uniqueness_of_reaches (hf : TimeMonotone f)
+theorem uniqueness_of_arrives (hf : TimeMonotone f)
     (hZ : ∀ x, zeroPath f x = essLimsup (zeroPath f) x) {t₀ x₀ : ℝ} (hφ : IsSolution f t₀ x₀ T φ)
     (hτ : τ ∈ Ioo t₀ T) (hx₀ : x₀ < φ τ) (h₁ : IsSolution f τ (φ τ) T₁ φ₁)
     (h₂ : IsSolution f τ (φ τ) T₂ φ₂) : EqOn φ₁ φ₂ (Ico τ (min T₁ T₂))

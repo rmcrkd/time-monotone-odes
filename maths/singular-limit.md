@@ -73,7 +73,7 @@ Two examples show that Theorem 2′ cannot give more; each $f_\varepsilon$ in th
 
 **Proof.** Fix $T_1 \in (\tau, T)$, $t \in (\tau, T_1]$ and $\eta > 0$. Each step holds for all small $\varepsilon$.
 
-*Step 1 (lower bound).* As in Step 2 of Theorem 2, if $x_1 := \overline{\varphi}(t) - \eta > \xi$, pick $s \in [\tau, t)$ with $\overline{\varphi}(s) > x_1$. Then $f(s, \cdot) > 0$ on $[\xi, x_1]$, and by (N) on the compact set $[s, T_1] \times [\xi, x_1]$. So $f_\varepsilon \ge m > 0$ there. As $\varphi_\varepsilon \ge \xi$, it rises at speed at least $m/\varepsilon$ while below $x_1$, so it reaches $x_1$ by time $s + \varepsilon (x_1 - \xi)/m < t$; as $f_\varepsilon > 0$ at the level $x_1$, it cannot fall back through it. So $\varphi_\varepsilon \ge x_1$ on $[t, T_1]$.
+*Step 1 (lower bound).* As in Step 2 of Theorem 2, if $x_1 := \overline{\varphi}(t) - \eta > \xi$, pick $s \in [\tau, t)$ with $\overline{\varphi}(s) > x_1$. Then $f(s, \cdot) > 0$ on $[\xi, x_1]$, and by (N) on the compact set $[s, T_1] \times [\xi, x_1]$. So $f_\varepsilon \ge m > 0$ there. As $\varphi_\varepsilon \ge \xi$, it rises at speed at least $m/\varepsilon$ while below $x_1$, so it comes to $x_1$ by time $s + \varepsilon (x_1 - \xi)/m < t$; as $f_\varepsilon > 0$ at the level $x_1$, it cannot fall back through it. So $\varphi_\varepsilon \ge x_1$ on $[t, T_1]$.
 
 *Step 2 (upper bound).* By (C), $\overline\varphi^\ast(t) = \overline{\varphi}(t+)$, so there is $x_0 \in [\xi, \overline{\varphi}(t+) + \eta)$ with $f(t, x_0) < 0$. Then $f_\varepsilon(t, x_0) < 0$, so $\overline\varphi_\varepsilon(t) \le x_0$. Barriers are non-decreasing, so $\varphi_\varepsilon(s) \le \overline\varphi_\varepsilon(s) \le x_0$ for $s \le t$.
 

@@ -1,6 +1,6 @@
 # (Z): the zero path equals its essential upper limit
 
-Notation is in [setting.md](setting.md). (Z) is the hypothesis of Result 1 that reads every level, and the only one needed at starts that a solution reaches. This file says what (Z) means, how it looks, what it gives, and where the same notion appears in other work.
+Notation is in [setting.md](setting.md). (Z) is the hypothesis of Result 1 that reads every level, and the only one needed at starts where a solution arrives from below. This file says what (Z) means, how it looks, what it gives, and where the same notion appears in other work.
 
 ## The condition
 
@@ -28,25 +28,23 @@ Measure matters, not shape. Let $\zeta := 1$ on a Cantor set and $-\infty$ elsew
 
 ## Why null sets of levels do not block
 
-To rise through a level where $f \le 0$, a solution must stand still there for an instant: its derivative vanishes at the time it reaches the level. The levels at which a $C^1$ path stands still, its critical values, form a null set (Sard's theorem in one dimension). So a solution can rise through a null set of blocked levels, but not through a set of positive measure.
+To rise through a level where $f \le 0$, a solution must stand still there for an instant: its derivative vanishes at the time it comes to the level. The levels at which a $C^1$ path stands still, its critical values, form a null set (Sard's theorem in one dimension). So a solution can rise through a null set of blocked levels, but not through a set of positive measure.
 
-At a hair, this leaves a choice. Between the essential upper limit and $\zeta(x)$, the level $x$ is blocked, but almost every level near it is open. A solution that reaches $x$ in this time may wait there, where $f = 0$, or cross at once. The last panel shows both, for $f(t, x) = |x - 1/2|^{1/2} + (t - 2.2)^+$: the field vanishes like a square root at the hair, so crossing takes finite time. For every hair, [Theorem 1′](uniqueness.md#p-and-z-are-sharp) builds such a field. (Z) removes every hair, and with it the choice.
+At a hair, this leaves a choice. Between the essential upper limit and $\zeta(x)$, the level $x$ is blocked, but almost every level near it is open. A solution that comes to $x$ in this time may wait there, where $f = 0$, or cross at once. The last panel shows both, for $f(t, x) = |x - 1/2|^{1/2} + (t - 2.2)^+$: the field vanishes like a square root at the hair, so crossing takes finite time. For every hair, [Theorem 1′](uniqueness.md#p-and-z-are-sharp) builds such a field. (Z) removes every hair, and with it the choice.
 
 ## What (Z) gives
-
-A solution *reaches* a start $(\tau, \xi)$ *from below* if it is defined on an interval $[t_0, \tau]$ with $t_0 < \tau$, and $\varphi(t_0) < \varphi(\tau) = \xi$: it comes from an earlier time and a lower level.
 
 **Proposition 3.** Let $\zeta$ be the zero path of a time-monotone field. These are equivalent:
 
 1. (Z) holds at every level;
 2. every time-monotone field with zero path $\zeta$ has unique solutions from each start where it is positive;
-3. every time-monotone field with zero path $\zeta$ has unique solutions from each start that one of its solutions reaches from below.
+3. every time-monotone field with zero path $\zeta$ has unique solutions from each start where one of its solutions arrives from below.
 
 *Status:* 1 ⇒ 2, 1 ⇒ 3 and 2 ⇒ 1 are proved in Lean; 3 ⇒ 2 is classical.
 
-*Proof.* 1 ⇒ 3: at such a start, (P) holds ([Proposition 1](uniqueness.md#starts-reached-from-below)), so Theorem 1 applies; in Lean, `uniqueness_of_reaches`. 1 ⇒ 2: (P) holds where $f > 0$, and Theorem 1 applies; in Lean, `uniqueness_of_pos`. 2 ⇒ 1: if (Z) fails, Theorem 1′, part 1, gives a field with zero path $\zeta$ and two solutions from a start where it is positive. 3 ⇒ 2: a start where $f > 0$ is reached from below: a solution through it, continued back in time by Peano's theorem, is below $\xi$ just before $\tau$. ∎
+*Proof.* 1 ⇒ 3: at such a start, (P) holds ([Proposition 1](uniqueness.md#starts-where-a-solution-arrives-from-below)), so Theorem 1 applies; in Lean, `uniqueness_of_arrives`. 1 ⇒ 2: (P) holds where $f > 0$, and Theorem 1 applies; in Lean, `uniqueness_of_pos`. 2 ⇒ 1: if (Z) fails, Theorem 1′, part 1, gives a field with zero path $\zeta$ and two solutions from a start where it is positive. 3 ⇒ 2: at a start where $f > 0$, a solution arrives from below: one through it, continued back in time by Peano's theorem, is below $\xi$ just before $\tau$. ∎
 
-So (Z) is exactly the condition on $\zeta$ for unique solutions from every start that a solution reaches. Starts that no solution reaches also need (P) ([starting-points.md](starting-points.md)). Which starts on the zero path are reached is studied for the motivating example in [motivating-example.md](motivating-example.md).
+So (Z) is exactly the condition on $\zeta$ for unique solutions from every start where a solution arrives from below. The other starts also need (P) ([starting-points.md](starting-points.md)). Where solutions arrive: [arrival-test.md](arrival-test.md).
 
 ## In other work
 

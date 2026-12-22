@@ -43,13 +43,13 @@ $$g(t, x) := \max\big(\min(1, \mathrm{dist}(p, H)),\ \min(1, (t - s_0)^+)\  h(x)
 
 It is time-monotone and non-negative, and it vanishes exactly on $H$: at a point of $H$ with $t > s_0$, $\zeta(x) > s_0$, so $h(x) = 0$. So its zero path is $\zeta$. As $g = 0$ on the level $\xi$ until $\zeta(\xi)$, the constant $\xi$ is a solution. With $G(x) := \int_\xi^x dy/h(y)$, finite near $\xi$, the path $w(t) := G^{-1}\big(\int_{s_0}^t \min(1, (r - s_0)^+)\  dr\big)$ solves $w' = \min(1, (t - s_0)^+)\  h(w)$ and leaves $\xi$ at $s_0$, as for autonomous equations ([Fjordholm 2018](#fjordholm2018sharp)). As $g \ge \min(1, (t - s_0)^+)\  h$, the maximal solution of $x' = g$ from $(s_0, \xi)$ stays at or above $w$ ([Hartman 2002](#hartman2002ordinary), Chapter III, Theorem 4.1). Waiting at $\xi$ until $s_0$ and then following it gives a second solution. ∎
 
-## Starts reached from below
+## Starts where a solution arrives from below
 
-**Proposition 1.** If a solution reaches $\xi$ from below at time $\tau$, that is $x_0 < \varphi(\tau) = \xi$ for a solution $\varphi$ from an earlier start $(t_0, x_0)$, then $f(\tau, \cdot) > 0$ at almost every level just below $\xi$.
+**Proposition 1.** If a solution arrives at $(\tau, \xi)$ from below, that is $x_0 < \varphi(\tau) = \xi$ for a solution $\varphi$ from an earlier start $(t_0, x_0)$, then $f(\tau, \cdot) > 0$ at almost every level just below $\xi$.
 
 *Status:* proved in Lean ([statement](#in-lean)).
 
-So, under (Z), (P) holds at such a start ([hypotheses.md](hypotheses.md)), and Theorem 1 applies. If the solution from $(t_0, x_0)$ is unique, then even $f(\tau, y) > 0$ at every level $y \in (x_0, \xi)$: at a zero level, the solution could wait until $\tau$. (P) does not make a start reached: $f = t - x$ satisfies (P) at $(0, 0)$, but the solution through it arrives from above, because whether a start is reached depends on $f$ before $\tau$ ([open-questions.md](open-questions.md#which-starts-are-reached)).
+So, under (Z), (P) holds at such a start ([hypotheses.md](hypotheses.md)), and Theorem 1 applies. If the solution from $(t_0, x_0)$ is unique, then even $f(\tau, y) > 0$ at every level $y \in (x_0, \xi)$: at a zero level, the solution could wait until $\tau$. (P) does not make a solution arrive from below: $f = t - x$ satisfies (P) at $(0, 0)$, but the solution through it arrives from above, because where solutions arrive depends on $f$ before $\tau$ ([open-questions.md](open-questions.md#where-solutions-arrive)).
 
 *Proof.* Let $y \in (x_0, \xi)$ with $f(\tau, y) \le 0$, and let $u$ be the first time with $\varphi(u) = y$. The solution arrives from below, so $\varphi'(u) \ge 0$; by (N), $0 \le f(u, y) \le f(\tau, y) \le 0$. So $y$ is a critical value of $\varphi$, and these form a null set (Sard's theorem in one dimension, as in Step 4 below). So $f(\tau, \cdot) > 0$ at almost every level of $(x_0, \xi)$. ∎
 
@@ -92,7 +92,7 @@ See [literature.md](literature.md).
 
 ## In Lean
 
-In [Uniqueness.lean](../lean/TimeMonotoneODEs/Uniqueness.lean): `uniqueness` and `monotoneOn_solution` (Theorem 1), `positiveBelowStart_of_reaches` (Proposition 1), `PositiveBelowStart.blockedBelowAbove` (so, under (Z), (P) holds at a start reached from below), `uniqueness_of_pos` (so, under (Z), solutions are unique from every start where $f > 0$), and `uniqueness_of_reaches` (so, under (Z), solutions are unique from every start reached from below). In [Sharpness.lean](../lean/TimeMonotoneODEs/Sharpness.lean): `sharpness` (Theorem 1′, part 1); its start has $f > 0$, so (P) holds there. The definitions are listed in [setting.md](setting.md#in-lean) and [hypotheses.md](hypotheses.md#in-lean).
+In [Uniqueness.lean](../lean/TimeMonotoneODEs/Uniqueness.lean): `uniqueness` and `monotoneOn_solution` (Theorem 1), `positiveBelowStart_of_arrives` (Proposition 1), `PositiveBelowStart.blockedBelowAbove` (so, under (Z), (P) holds at a start where a solution arrives from below), `uniqueness_of_pos` (so, under (Z), solutions are unique from every start where $f > 0$), and `uniqueness_of_arrives` (so, under (Z), solutions are unique from every start where a solution arrives from below). In [Sharpness.lean](../lean/TimeMonotoneODEs/Sharpness.lean): `sharpness` (Theorem 1′, part 1); its start has $f > 0$, so (P) holds there. The definitions are listed in [setting.md](setting.md#in-lean) and [hypotheses.md](hypotheses.md#in-lean).
 
 ## References
 

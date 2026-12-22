@@ -16,7 +16,7 @@ public import TimeMonotoneODEs.Uniqueness.WithinBounds
 * `uniqueness`: if `f` is time-monotone with (Z), and (P) holds at the start, then any two
   solutions from `(τ, ξ)` agree wherever both are defined.
 * `monotoneOn_solution`: under the same hypotheses, every solution is non-decreasing.
-* `positiveBelowStart_of_reaches`: at every start that a solution reaches from below, `f τ ·` is
+* `positiveBelowStart_of_arrives`: at every start where a solution arrives from below, `f τ ·` is
   positive at almost every level just below `ξ` (Proposition 1).
 * `PositiveBelowStart.blockedBelowAbove`: with (Z) at `ξ`, this gives (P).
 
@@ -51,16 +51,16 @@ theorem monotoneOn_solution (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ �
     (hZ : ZeroPathEqEssLimsup f τ ξ) (hφ : IsSolution f τ ξ T φ) : MonotoneOn φ (Ico τ T) :=
   monotoneOn_of_withinBounds hf (hP.nonneg hf) hφ (hφ.withinBounds hf hP hZ)
 
-/-- Every start that a solution reaches from below satisfies the earlier form of (P): if a solution
+/-- Every start where a solution arrives from below satisfies the earlier form of (P): if a solution
 from `(t₀, x₀)` is above `x₀` at a later time `τ`, then `f τ ·` is positive at almost every level
 just below `φ τ`. -/
-theorem positiveBelowStart_of_reaches (hf : TimeMonotone f) {t₀ x₀ : ℝ}
+theorem positiveBelowStart_of_arrives (hf : TimeMonotone f) {t₀ x₀ : ℝ}
     (hφ : IsSolution f t₀ x₀ T φ) (hτ : τ ∈ Ioo t₀ T) (hx₀ : x₀ < φ τ) :
     PositiveBelowStart f τ (φ τ) := by
   have hsub : Icc t₀ τ ⊆ Ico t₀ T := fun t ht ↦ ⟨ht.1, ht.2.trans_lt hτ.2⟩
   have cφ : ContinuousOn φ (Icc t₀ τ) :=
     fun t ht ↦ (hφ.deriv t (hsub ht)).continuousWithinAt.mono hsub
-  -- a level `y` with `f τ y ≤ 0` is a critical value: where the solution first reaches `y`,
+  -- a level `y` with `f τ y ≤ 0` is a critical value: where the solution first comes to `y`,
   -- `0 ≤ f u y ≤ f τ y ≤ 0`
   have hnull : volume {y | y ∈ Ioo x₀ (φ τ) ∧ f τ y ≤ 0} = 0 := by
     refine measure_mono_null (fun y hy ↦ ?_) (volume_critical_values hφ hsub)
@@ -109,13 +109,14 @@ theorem uniqueness_of_pos (hf : TimeMonotone f) (hZ : ∀ x, zeroPath f x = essL
     EqOn φ₁ φ₂ (Ico τ (min T₁ T₂)) :=
   uniqueness hf (BlockedBelowAbove.of_pos hf h) (fun x _ _ ↦ hZ x) h₁ h₂
 
-/-- **Result 1 at reached starts.** Under (Z) at every level, solutions are unique from every start
-that a solution reaches from below: from an earlier time `t₀` and a lower level `x₀`. -/
-theorem uniqueness_of_reaches (hf : TimeMonotone f)
+/-- **Result 1 where a solution arrives.** Under (Z) at every level, solutions are unique from
+every start where a solution arrives from below: from an earlier time `t₀` and a lower level
+`x₀`. -/
+theorem uniqueness_of_arrives (hf : TimeMonotone f)
     (hZ : ∀ x, zeroPath f x = essLimsup (zeroPath f) x) {t₀ x₀ : ℝ} (hφ : IsSolution f t₀ x₀ T φ)
     (hτ : τ ∈ Ioo t₀ T) (hx₀ : x₀ < φ τ) (h₁ : IsSolution f τ (φ τ) T₁ φ₁)
     (h₂ : IsSolution f τ (φ τ) T₂ φ₂) : EqOn φ₁ φ₂ (Ico τ (min T₁ T₂)) :=
-  uniqueness hf ((positiveBelowStart_of_reaches hf hφ hτ hx₀).blockedBelowAbove hf (hZ _))
+  uniqueness hf ((positiveBelowStart_of_arrives hf hφ hτ hx₀).blockedBelowAbove hf (hZ _))
     (fun x _ _ ↦ hZ x) h₁ h₂
 
 end TimeMonotoneODEs
