@@ -29,6 +29,7 @@ Statements and proofs on paper, with figures. Notation is in [setting.md](settin
 | [Proposition 2](arrival-test.md#freeze-time): the test with time frozen | proved | not yet |
 | [Proposition 4](arrival-test.md#a-simple-zero-path-a-parabola): the arrival test on zero paths compared with a parabola, with the exact constant | proved | not yet |
 | [Proposition 5](arrival-test.md#slow-and-fast-lines): every solution runs between slow and fast lines; [corollary](arrival-test.md#brownian-zero-paths): on a Brownian zero path, solutions arrive in every interval of levels if $2\kappa\theta < \sigma^2$, and otherwise nowhere | proved | not yet |
+| [Corollary](arrival-test.md#rougher-and-smoother-paths): on a rougher zero path ($H < 1/2$), solutions arrive in every interval of levels for all parameters; on a smoother one, nowhere | proved | not yet |
 | [Proposition 3](ess-lim-sup.md#what-z-gives): (Z) holds exactly when every field with this zero path has unique solutions from every start where one of its solutions arrives from below | proved | in Lean except one step, which needs Peano's theorem |
 | Existence of solutions (Peano) | classical | waits for Peano's theorem in Mathlib ([PR #42148](https://github.com/leanprover-community/mathlib4/pull/42148)) |
 | [Theorem 2](singular-limit.md#statement): the singular limit, pointwise and in Hausdorff distance | proved | [`singularLimit_pointwise`, `singularLimit_hausdorff`](../lean/TimeMonotoneODEs/SingularLimit.lean) |
