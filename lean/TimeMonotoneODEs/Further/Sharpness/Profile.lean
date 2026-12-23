@@ -14,11 +14,10 @@ Let `B ⊆ ℝ` be closed, and let `δₖ > 0` be radii. The profile is the cont
 `h (y) = ∑ₖ 2⁻ᵏ min (1, d (y) / δₖ)`, where `d` is the distance to `B`. It vanishes exactly on `B`.
 If `B` is null in `[a, b]` and the `δₖ` are chosen small (`exists_radius`), then `1 / h` is
 integrable on `[a, b]` (`integrableOn_inv_profile`). So a solution of `y' = h (y)` passes the
-levels of `B`, at which `h = 0`, in finite time. The proof of `sharpness` (`Sharpness.lean`) uses
-this near the level at which (Z) fails.
+levels of `B`, at which `h = 0`, in finite time (`Sharpness/BlockedLevel.lean`).
 
-The partial sums of `h`, and the partial sums plus a bound on the tail, are Lipschitz
-approximations of `h` from below and from above.
+With `B = {0}`, the profile grows from `0` as slowly as we like: it is at least `2⁻ᵏ` at distance
+`δₖ` (`pow_le_profile`), and the `δₖ` may be as small as we like (`Sharpness/BlockedBelow.lean`).
 -/
 
 @[expose] public section
@@ -38,9 +37,6 @@ noncomputable def profileTerm (k : ℕ) (y : ℝ) : ℝ := (1 / 2) ^ k * min 1 (
 /-- The profile: the sum of its terms. It is continuous and vanishes exactly on the closed set
 `B`. -/
 noncomputable def profile (y : ℝ) : ℝ := ∑' k, profileTerm B δ k y
-
-/-- The partial sums of the profile. They are Lipschitz. -/
-noncomputable def partialProfile (n : ℕ) (y : ℝ) : ℝ := ∑ k ∈ Finset.range n, profileTerm B δ k y
 
 variable {B δ}
 
@@ -62,57 +58,15 @@ theorem continuous_profile (hδ : ∀ k, 0 < δ k) : Continuous (profile B δ) :
     rw [Real.norm_eq_abs, abs_of_nonneg (profileTerm_nonneg hδ k y)]
     exact profileTerm_le k y
 
-theorem continuous_partialProfile (n : ℕ) : Continuous (partialProfile B δ n) :=
-  continuous_finsetSum _ fun k _ ↦ continuous_profileTerm k
-
 theorem profile_nonneg (hδ : ∀ k, 0 < δ k) (y : ℝ) : 0 ≤ profile B δ y :=
   tsum_nonneg (profileTerm_nonneg hδ · y)
-
-theorem partialProfile_nonneg (hδ : ∀ k, 0 < δ k) (n : ℕ) (y : ℝ) :
-    0 ≤ partialProfile B δ n y :=
-  Finset.sum_nonneg fun k _ ↦ profileTerm_nonneg hδ k y
 
 theorem profile_le_two (hδ : ∀ k, 0 < δ k) (y : ℝ) : profile B δ y ≤ 2 :=
   ((summable_profileTerm hδ y).tsum_le_tsum (profileTerm_le · y)
     summable_geometric_two).trans_eq tsum_geometric_two
 
-theorem partialProfile_le (hδ : ∀ k, 0 < δ k) (n : ℕ) (y : ℝ) :
-    partialProfile B δ n y ≤ profile B δ y :=
-  (summable_profileTerm hδ y).sum_le_tsum _ fun k _ ↦ profileTerm_nonneg hδ k y
-
-/-- The tail of the profile after `n` terms is at most `2 · 2⁻ⁿ`. -/
-theorem profile_le_partialProfile_add (hδ : ∀ k, 0 < δ k) (n : ℕ) (y : ℝ) :
-    profile B δ y ≤ partialProfile B δ n y + 2 * (1 / 2) ^ n := by
-  have hs := summable_profileTerm (B := B) hδ y
-  rw [profile, ← hs.sum_add_tsum_nat_add n, partialProfile]
-  gcongr
-  calc ∑' k, profileTerm B δ (k + n) y ≤ ∑' k : ℕ, (1 / 2 : ℝ) ^ n * (1 / 2) ^ k :=
-        ((summable_nat_add_iff n).mpr hs).tsum_le_tsum (fun k ↦ by
-          rw [← pow_add, add_comm]; exact profileTerm_le _ y) (summable_geometric_two.mul_left _)
-    _ = 2 * (1 / 2) ^ n := by rw [tsum_mul_left, tsum_geometric_two, mul_comm]
-
-/-- The partial sums are Lipschitz: each term is, with constant `2⁻ᵏ / δₖ`. -/
-theorem abs_partialProfile_sub_le (hδ : ∀ k, 0 < δ k) (n : ℕ) (y z : ℝ) :
-    |partialProfile B δ n y - partialProfile B δ n z| ≤
-      (∑ k ∈ Finset.range n, (1 / 2) ^ k / δ k) * |y - z| := by
-  rw [partialProfile, partialProfile, ← Finset.sum_sub_distrib, Finset.sum_mul]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ ↦ ?_)
-  have hd : |infDist y B - infDist z B| ≤ |y - z| := by
-    simpa [Real.dist_eq] using (lipschitz_infDist_pt B).dist_le_mul y z
-  have hmin : |min 1 (infDist y B / δ k) - min 1 (infDist z B / δ k)| ≤ |y - z| / δ k := by
-    refine (abs_min_sub_min_le_max _ _ _ _).trans (max_le ?_ ?_)
-    · rw [sub_self, abs_zero]; exact div_nonneg (abs_nonneg _) (hδ k).le
-    rw [← sub_div, abs_div, abs_of_pos (hδ k)]
-    exact div_le_div_of_nonneg_right hd (hδ k).le
-  rw [profileTerm, profileTerm, ← mul_sub, abs_mul, abs_of_pos (by positivity)]
-  calc (1 / 2 : ℝ) ^ k * _ ≤ (1 / 2) ^ k * (|y - z| / δ k) := by gcongr
-    _ = (1 / 2) ^ k / δ k * |y - z| := by ring
-
 theorem profile_eq_zero {y : ℝ} (hy : y ∈ B) : profile B δ y = 0 := by
   simp [profile, profileTerm, infDist_zero_of_mem hy]
-
-theorem partialProfile_eq_zero {y : ℝ} (hy : y ∈ B) (n : ℕ) : partialProfile B δ n y = 0 := by
-  simp [partialProfile, profileTerm, infDist_zero_of_mem hy]
 
 /-- Off the closed set `B`, the profile is positive. -/
 theorem profile_pos (hδ : ∀ k, 0 < δ k) (hB : IsClosed B) (hne : B.Nonempty) {y : ℝ}
@@ -122,6 +76,20 @@ theorem profile_pos (hδ : ∀ k, 0 < δ k) (hB : IsClosed B) (hne : B.Nonempty)
   refine (summable_profileTerm hδ y).tsum_pos (profileTerm_nonneg hδ · y) 0 ?_
   simp only [profileTerm, pow_zero, one_mul]
   exact lt_min one_pos (div_pos hd (hδ 0))
+
+/-- The profile does not decrease with the distance to `B`. -/
+theorem profile_le_profile (hδ : ∀ k, 0 < δ k) {y z : ℝ} (h : infDist y B ≤ infDist z B) :
+    profile B δ y ≤ profile B δ z :=
+  (summable_profileTerm hδ y).tsum_le_tsum (fun k ↦ mul_le_mul_of_nonneg_left
+    (min_le_min le_rfl (div_le_div_of_nonneg_right h (hδ k).le)) (by positivity))
+    (summable_profileTerm hδ z)
+
+/-- At distance `δₘ` or more from `B`, the profile is at least `2⁻ᵐ`. -/
+theorem pow_le_profile (hδ : ∀ k, 0 < δ k) {m : ℕ} {y : ℝ} (hm : δ m ≤ infDist y B) :
+    (1 / 2) ^ m ≤ profile B δ y := by
+  refine le_trans (le_of_eq ?_)
+    ((summable_profileTerm hδ y).le_tsum m fun k _ ↦ profileTerm_nonneg hδ k y)
+  rw [profileTerm, min_eq_left ((one_le_div (hδ m)).mpr hm), mul_one]
 
 /-- For a closed set `B` that is null in `[a, b]`: a radius `d ≤ 2⁻ᵏ` such that the levels of
 `[a, b]` within `d` of `B` have measure at most `4⁻ᵏ`. -/
@@ -162,10 +130,7 @@ theorem integrableOn_inv_profile (hδ : ∀ k, 0 < δ k) (hδ2 : ∀ k, δ k ≤
     classical
     obtain ⟨m, hm, hmin⟩ : ∃ m, δ m ≤ infDist y B ∧ ∀ k < m, ¬ δ k ≤ infDist y B :=
       ⟨Nat.find hex, Nat.find_spec hex, fun k hk ↦ Nat.find_min hex hk⟩
-    have hh : (1 / 2) ^ m ≤ profile B δ y := by
-      refine le_trans (le_of_eq ?_)
-        ((summable_profileTerm hδ y).le_tsum m fun k _ ↦ profileTerm_nonneg hδ k y)
-      rw [profileTerm, min_eq_left ((one_le_div (hδ m)).mpr hm), mul_one]
+    have hh : (1 / 2) ^ m ≤ profile B δ y := pow_le_profile hδ hm
     have hgeom : ∀ m : ℕ, (2 : ℝ≥0∞) ^ m ≤ 1 + ∑ k ∈ Finset.range m, 2 ^ k := by
       intro m
       induction m with
@@ -208,49 +173,6 @@ theorem integrableOn_inv_profile (hδ : ∀ k, 0 < δ k) (hδ2 : ∀ k, δ k ≤
           lintegral_indicator_one (hmeas k), Measure.restrict_apply (hmeas k)]
     _ < ⊤ := ENNReal.add_lt_top.mpr ⟨measure_Icc_lt_top,
         (tsum_le_tsum fun k ↦ by gcongr; exact hvol k).trans_lt htsum⟩
-
-/-- The partial sums of the profile plus a bound on the tail: approximations from above. -/
-noncomputable def upperProfile (B : Set ℝ) (δ : ℕ → ℝ) (n : ℕ) (y : ℝ) : ℝ :=
-  partialProfile B δ n y + 2 * (1 / 2) ^ n
-
-theorem continuous_upperProfile (n : ℕ) : Continuous (upperProfile B δ n) :=
-  (continuous_partialProfile n).add continuous_const
-
-theorem upperProfile_pos (hδ : ∀ k, 0 < δ k) (n : ℕ) (y : ℝ) : 0 < upperProfile B δ n y := by
-  have := partialProfile_nonneg (B := B) hδ n y
-  rw [upperProfile]; positivity
-
-theorem upperProfile_succ_le (n : ℕ) (y : ℝ) :
-    upperProfile B δ (n + 1) y ≤ upperProfile B δ n y := by
-  rw [upperProfile, upperProfile, partialProfile, partialProfile, Finset.sum_range_succ, pow_succ]
-  linarith [profileTerm_le (B := B) (δ := δ) n y]
-
-theorem partialProfile_le_succ (hδ : ∀ k, 0 < δ k) (n : ℕ) (y : ℝ) :
-    partialProfile B δ n y ≤ partialProfile B δ (n + 1) y := by
-  rw [partialProfile, partialProfile, Finset.sum_range_succ]
-  linarith [profileTerm_nonneg (B := B) hδ n y]
-
-/-- The approximations from above and below are within `2 · 2⁻ⁿ` of the profile. -/
-theorem abs_upperProfile_sub_le (hδ : ∀ k, 0 < δ k) (n : ℕ) (y : ℝ) :
-    |upperProfile B δ n y - profile B δ y| ≤ 2 * (1 / 2) ^ n := by
-  rw [upperProfile, abs_of_nonneg (by linarith [profile_le_partialProfile_add (B := B) hδ n y])]
-  linarith [partialProfile_le (B := B) hδ n y]
-
-theorem abs_partialProfile_sub_le_two_mul (hδ : ∀ k, 0 < δ k) (n : ℕ) (y : ℝ) :
-    |partialProfile B δ n y - profile B δ y| ≤ 2 * (1 / 2) ^ n := by
-  rw [abs_sub_comm, abs_of_nonneg (by linarith [partialProfile_le (B := B) hδ n y])]
-  linarith [profile_le_partialProfile_add (B := B) hδ n y]
-
-theorem upperProfile_le_four (hδ : ∀ k, 0 < δ k) (n : ℕ) (y : ℝ) : upperProfile B δ n y ≤ 4 := by
-  have h1 : (1 / 2 : ℝ) ^ n ≤ 1 := pow_le_one₀ (by norm_num) (by norm_num)
-  rw [upperProfile]
-  linarith [partialProfile_le (B := B) hδ n y, profile_le_two (B := B) hδ y]
-
-theorem abs_upperProfile_sub_sub_le (hδ : ∀ k, 0 < δ k) (n : ℕ) (y z : ℝ) :
-    |upperProfile B δ n y - upperProfile B δ n z| ≤
-      (∑ k ∈ Finset.range n, (1 / 2) ^ k / δ k) * |y - z| := by
-  rw [upperProfile, upperProfile, add_sub_add_right_eq_sub]
-  exact abs_partialProfile_sub_le hδ n y z
 
 end profile
 

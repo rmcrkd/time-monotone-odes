@@ -39,7 +39,7 @@ Such a solution rises on its way, so it passes a point where $f > 0$. From there
 
 <p align="center"><img alt="One field: where (Z) holds the solution waits on the barrier; where it fails, a second solution leaves the bounds" src="figures/uniqueness.svg"></p>
 
-The field may vanish along the solution. (Z) reads only the zero path, and it is sharp: where it fails, some field with the same zero path has two solutions from a start where $f > 0$. A start with no past also needs a condition (P) at the start; under (Z) and (P) the same holds, and (P) is sharp too ([maths/starting-points.md](maths/starting-points.md)). [Proof](maths/uniqueness.md); [examples and counterexamples](maths/examples.md).
+The field may vanish along the solution. (Z) reads only the zero path, and it is sharp: where it fails, some field with the same zero path has two solutions from a start where $f > 0$. Other starts: [maths/starting-points.md](maths/starting-points.md). [Proof](maths/uniqueness.md); [examples and counterexamples](maths/examples.md).
 
 ```lean
 theorem uniqueness_of_pos (hf : TimeMonotone f) (hZ : ∀ x, zeroPath f x = essLimsup (zeroPath f) x)
@@ -59,7 +59,7 @@ noncomputable def essLimsup (ζ : ℝ → EReal) (x : ℝ) : EReal :=
 
 Assume (B). Let $\varphi_\varepsilon$ solve $\varepsilon x' = f(t, x)$, $x(\tau) = \xi$, with $\xi \le \varphi_\varepsilon \le \overline{\varphi}$. Under the assumptions of Result 1, this holds for the unique solution.
 
-**Then, as $\varepsilon \to 0$, $\varphi_\varepsilon(t) \to \overline{\varphi}(t)$ for every $t > \tau$, and the graphs converge in Hausdorff distance to the completed graph of the barrier, its jumps filled in.**
+**Then, as $\varepsilon \to 0$, $\varphi_\varepsilon(t) \to \overline{\varphi}(t)$ for every $t > \tau$, and the graphs converge in Hausdorff distance to the [completed graph](maths/singular-limit.md#statement) of the barrier.**
 
 <p align="center"><img alt="Solutions of εx′ = f(t,x) from one start press against the barrier as ε falls" src="figures/singular_limit.svg"></p>
 
@@ -80,7 +80,7 @@ theorem singularLimit_hausdorff (hf : TimeMonotone f) (hB : FiniteBarrier f τ �
 
 ## Status
 
-Both results are proved on paper and in Lean. Existence of solutions is Peano's theorem, which waits for Mathlib ([PR #42148](https://github.com/leanprover-community/mathlib4/pull/42148)). Every result, with its status, and the open questions: [maths/](maths/README.md).
+Both results are proved on paper and in Lean, and so are the sharpness of (Z) and the existence of solutions. Every result, with its status, and the open questions: [maths/](maths/README.md).
 
 ## What Lean checks
 
@@ -93,7 +93,7 @@ So a reader need not check the proofs, only that the Lean definitions and statem
 | Folder | Contents |
 | --- | --- |
 | [`maths/`](maths/) | statements and proofs, in Markdown |
-| [`lean/`](lean/) | the Lean 4 proofs, on Mathlib: one file per main result, with its lemmas in a folder of the same name |
+| [`lean/`](lean/) | the Lean 4 proofs, on Mathlib: one file per main result, with its lemmas in a folder of the same name; other results in `Further/` |
 | [`figures/`](figures/) | one Python script per figure, its output, and the shared style |
 | [`literature/references.bib`](literature/references.bib) | every cited work, with a DOI or other link |
 

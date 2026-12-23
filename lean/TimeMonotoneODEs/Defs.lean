@@ -17,6 +17,8 @@ the start is `(τ, ξ)`.
 
 * `TimeMonotone f`: `f` is continuous and non-decreasing in time, (N).
 * `IsSolution f τ ξ T φ`: `φ` solves `x' = f (t, x)`, `x (τ) = ξ` on `[τ, T)`.
+* `UniqueFrom f τ ξ`: any two solutions from `(τ, ξ)` agree wherever both are defined.
+* `ArrivesFromBelow f τ ξ`: a solution from an earlier time and a lower level passes `(τ, ξ)`.
 * `zeroPath f x`: the last time at which `f · x` is not positive, in `EReal`.
 * `barrier f ξ t`: the first level at or above `ξ` at which `f t ·` is not positive.
 * `WithinBounds f τ ξ T φ`: `ξ ≤ φ ≤ barrier` on `[τ, T)`.
@@ -50,6 +52,16 @@ structure TimeMonotone : Prop where
 structure IsSolution (T : ℝ) (φ : ℝ → ℝ) : Prop where
   init : φ τ = ξ
   deriv : ∀ t ∈ Ico τ T, HasDerivWithinAt φ (f t (φ t)) (Ico τ T) t
+
+/-- Solutions are unique from `(τ, ξ)`: any two agree wherever both are defined. -/
+def UniqueFrom : Prop :=
+  ∀ ⦃T₁ T₂ : ℝ⦄ ⦃φ₁ φ₂ : ℝ → ℝ⦄, IsSolution f τ ξ T₁ φ₁ → IsSolution f τ ξ T₂ φ₂ →
+    EqOn φ₁ φ₂ (Ico τ (min T₁ T₂))
+
+/-- A solution arrives at `(τ, ξ)` from below: one from an earlier start `(t₀, x₀)` with `x₀ < ξ`
+passes through `(τ, ξ)`. -/
+def ArrivesFromBelow : Prop :=
+  ∃ (t₀ x₀ T : ℝ) (φ : ℝ → ℝ), IsSolution f t₀ x₀ T φ ∧ τ ∈ Ioo t₀ T ∧ x₀ < ξ ∧ φ τ = ξ
 
 /-- The zero path: the last time at which `f · x` is not positive, in the extended reals;
 `-∞` if `f · x` is positive throughout and `+∞` if it is never positive. -/

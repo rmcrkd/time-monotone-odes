@@ -40,9 +40,9 @@ At a hair, this leaves a choice. Between the essential upper limit and $\zeta(x)
 2. every time-monotone field with zero path $\zeta$ has unique solutions from each start where it is positive;
 3. every time-monotone field with zero path $\zeta$ has unique solutions from each start where one of its solutions arrives from below.
 
-*Status:* 1 ⇒ 2, 1 ⇒ 3 and 2 ⇒ 1 are proved in Lean; 3 ⇒ 2 is classical.
+*Status:* proved in Lean: `zeroPath_eq_essLimsup_tfae` in [Sharpness.lean](../lean/TimeMonotoneODEs/Further/Sharpness.lean) ([axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)).
 
-*Proof.* 1 ⇒ 3: at such a start, (P) holds ([Proposition 1](uniqueness.md#starts-where-a-solution-arrives-from-below)), so Theorem 1 applies; in Lean, `uniqueness_of_arrives`. 1 ⇒ 2: (P) holds where $f > 0$, and Theorem 1 applies; in Lean, `uniqueness_of_pos`. 2 ⇒ 1: if (Z) fails, Theorem 1′, part 1, gives a field with zero path $\zeta$ and two solutions from a start where it is positive. 3 ⇒ 2: at a start where $f > 0$, a solution arrives from below: one through it, continued back in time by Peano's theorem, is below $\xi$ just before $\tau$. ∎
+*Proof.* 1 ⇒ 3: at such a start, (P) holds ([Proposition 1](uniqueness.md#starts-where-a-solution-arrives-from-below)), so Theorem 1 applies. 1 ⇒ 2: (P) holds where $f > 0$, and Theorem 1 applies. 2 ⇒ 1: if (Z) fails, Theorem 1′, part 1, gives a field with zero path $\zeta$ and two solutions from a start where it is positive. 3 ⇒ 2: at a start where $f > 0$, a solution arrives from below: one through it, continued back in time by Peano's theorem, is below $\xi$ just before $\tau$. ∎
 
 So (Z) is exactly the condition on $\zeta$ for unique solutions from every start where a solution arrives from below. The other starts also need (P) ([starting-points.md](starting-points.md)). Where solutions arrive: [arrival-test.md](arrival-test.md).
 

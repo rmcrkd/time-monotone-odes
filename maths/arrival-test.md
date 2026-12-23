@@ -16,7 +16,7 @@ A Lipschitz curve $\psi$ is *slow* if $\psi'(t) \le f(t, \psi(t))$ for almost ev
 
 **Theorem 3.** Let $f$ be time-monotone. A solution arrives at $(\tau, \xi)$ from below if and only if a slow curve does.
 
-*Status:* proved on paper; not yet in Lean (it needs Peano's theorem).
+*Status:* proved on paper; not yet in Lean.
 
 So there is no equation to solve: to show that a solution arrives, draw one slow curve. The curve pushes a solution up to the level $\xi$, and time-monotonicity holds the solution there: when $f(\tau, \xi) = 0$, the field at the level $\xi$ is not positive before $\tau$. To show that no solution arrives, show that each one is late; fast curves do this ([below](#slow-and-fast-lines)).
 
