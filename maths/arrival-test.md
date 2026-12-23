@@ -116,7 +116,7 @@ In the Riemann–Liouville–Heston model ([McCrickerd 2021](#mccrickerd2021spat
 
 Part 1 covers fractional Brownian paths with $H > 1/2$ and fractional integrals, of any order, of a Brownian path. Part 2 covers its fractional derivatives of order $\tfrac12 - H$.
 
-*Status:* proved on paper; not yet in Lean. Part 2 uses a theorem of Molchan. Part 1 is known for fractional Brownian paths: as a function of the level, the speed $V$ of a solution satisfies $dV = (\kappa\theta/V - \kappa)\ dx + \sigma\ dw$, and [Mishura and Yurchenko-Tytarenko 2018](#mishura2018fractional) show, for the same singular drift, that $V$ stays positive if $H > 1/2$. For $H < 1/2$, they show that $V$ is unlikely to meet $0$ on a given interval if $\kappa\theta$ is large.
+*Status:* proved on paper; not yet in Lean. Part 2 uses a theorem of Molchan. A special case close to part 1 is known: fractional Cox–Ingersoll–Ross processes, a different model whose square root also has the drift $1/V$, stay positive for $H > 1/2$ ([Mishura and Yurchenko-Tytarenko 2018](#mishura2018fractional)).
 
 The odds suggest why. A path with exponent $H$ changes $f$ from $r$ to $2r$ or $r/2$ over a climb of order $r^{1/H}$. The climb takes a time of order $r^{1/H - 1}$, so time pushes $f$ up by a share of order $r^{1/H - 2}$ of $r$. As $r \to 0$, this share vanishes if $H < 1/2$, and grows without bound if $H > 1/2$. Only at $H = 1/2$ is it the same at every scale, so only there do the parameters decide.
 

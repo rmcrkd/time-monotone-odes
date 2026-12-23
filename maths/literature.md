@@ -25,7 +25,7 @@ Compared with this work, here the field need not be separable, a condition on th
 
 ## Where solutions arrive
 
-The arrival test ([Theorem 3](arrival-test.md#the-test)) is an instance of the method of lower and upper solutions. For the square-root diffusion, it asks when the variance gets to $0$: Feller's boundary condition ([Feller 1951](#feller1951two)). With fractional Brownian noise the same question is studied for fractional Cox–Ingersoll–Ross processes, which stay positive for $H > 1/2$ ([Mishura and Yurchenko-Tytarenko 2018](#mishura2018fractional)).
+The arrival test ([Theorem 3](arrival-test.md#the-test)) is an instance of the method of lower and upper solutions. For the square-root diffusion, it asks when the variance gets to $0$: Feller's boundary condition ([Feller 1951](#feller1951two)).
 
 ## The singular limit
 
@@ -90,8 +90,6 @@ The limit of Result 2 appears in several fields under different names.
 <a id="mechkov2015fast" name="mechkov2015fast"></a>Serguei Mechkov (2015). Fast-Reversion Limit of the Heston Model. SSRN preprint. [doi:10.2139/ssrn.2418631](https://doi.org/10.2139/ssrn.2418631)
 
 <a id="mielke2012bv" name="mielke2012bv"></a>Alexander Mielke, Riccarda Rossi and Giuseppe Savaré (2012). BV solutions and viscosity approximations of rate-independent systems. *ESAIM: Control, Optimisation and Calculus of Variations* 18, 36–80. [doi:10.1051/cocv/2010054](https://doi.org/10.1051/cocv/2010054)
-
-<a id="mishura2018fractional" name="mishura2018fractional"></a>Yuliya Mishura and Anton Yurchenko-Tytarenko (2018). Fractional Cox–Ingersoll–Ross process with non-zero “mean”. *Modern Stochastics: Theory and Applications* 5, 99–111. [doi:10.15559/18-vmsta97](https://doi.org/10.15559/18-vmsta97)
 
 <a id="mortici1999solvability" name="mortici1999solvability"></a>Cristinel Mortici (1999). On the solvability of the Cauchy problem. *Nieuw Archief voor Wiskunde* 17, 21–23. <https://zbmath.org/?q=an:1048.34500>
 
