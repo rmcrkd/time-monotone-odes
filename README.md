@@ -18,16 +18,14 @@ To the best of my knowledge, both results are new in this generality; known spec
 ## The objects
 
 - The **zero path** $\zeta(x) := \sup\lbrace t : f(t, x) \le 0 \rbrace$ is the last time at which the level $x$ is not positive. The set $\lbrace f \le 0 \rbrace$ is its hypograph, where $t \le \zeta(x)$ (shaded in the figures).
-- The **barrier** $\overline{\varphi}(t) := \inf\lbrace x \ge \xi : f(t, x) \le 0 \rbrace$ is the first level at or above the start where the field is not positive (dashed in the figures).
-
-Full definitions: [maths/setting.md](maths/setting.md).
+- The **barrier** $\overline{\varphi}(t) := \inf\lbrace x \ge \xi : f(t, x) \le 0 \rbrace$ is the first level at or above the start where the field is not positive (dashed in the figures). The **strict barrier** $\overline\varphi^\ast$ is the same with $f < 0$ in place of $f \le 0$. Both may be infinite.
 
 ## The conditions
 
 - **(Z)** $\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y)$ at every level $x$: the essential upper limit ignores null sets of levels. It holds if $f$ is strictly increasing in time, as $\zeta$ is then continuous. What it means, in pictures: [maths/ess-lim-sup.md](maths/ess-lim-sup.md).
-- **(B)** The barrier is finite.
+- **(C)** $\overline\varphi^\ast(t) = \overline{\varphi}(t+)$ for every $t \ge \tau$: the strict barrier is the right-continuous version of the barrier. It also holds if $f$ is strictly increasing in time.
 
-A solution *arrives* at a start $(\tau, \xi)$ *from below* if it passes through it, coming from an earlier time and a lower level. At every start where $f > 0$, one does; a test for the others is in [maths/arrival-test.md](maths/arrival-test.md). Full statements: [maths/hypotheses.md](maths/hypotheses.md).
+Full statements: [maths/setting.md](maths/setting.md) and [maths/hypotheses.md](maths/hypotheses.md).
 
 ## Result 1: forward uniqueness
 
@@ -35,11 +33,11 @@ Assume (Z).
 
 **Then from every start where $f > 0$, any two solutions agree wherever both are defined, and the solution is non-decreasing. The same holds at every start where a solution arrives from below.**
 
-Such a solution rises on its way, so it passes a point where $f > 0$. From there the solution is unique, so every solution from the start continues it.
+A solution *arrives from below* at a start if it comes from an earlier time and a lower level. It rises on its way, so it passes a point where $f > 0$. From there the solution is unique, so every solution from the start continues it. At which starts one arrives: [maths/arrival-test.md](maths/arrival-test.md).
 
 <p align="center"><img alt="One field: where (Z) holds the solution waits on the barrier; where it fails, a second solution leaves the bounds" src="figures/uniqueness.svg"></p>
 
-The field may vanish along the solution. (Z) reads only the zero path, and it is sharp: where it fails, some field with the same zero path has two solutions from a start where $f > 0$. Other starts: [maths/starting-points.md](maths/starting-points.md). [Proof](maths/uniqueness.md); [examples and counterexamples](maths/examples.md).
+The field may vanish along the solution. (Z) reads only the zero path, and it is sharp: where it fails, some field with the same zero path has two solutions from a start where $f > 0$. Other starts: [maths/hypotheses.md](maths/hypotheses.md#starting-points). [Proof](maths/uniqueness.md); [examples and counterexamples](maths/examples.md).
 
 ```lean
 theorem uniqueness_of_pos (hf : TimeMonotone f) (hZ : ∀ x, zeroPath f x = essLimsup (zeroPath f) x)
@@ -57,32 +55,38 @@ noncomputable def essLimsup (ζ : ℝ → EReal) (x : ℝ) : EReal :=
 
 ## Result 2: the singular limit
 
-Assume (B). Let $\varphi_\varepsilon$ solve $\varepsilon x' = f(t, x)$, $x(\tau) = \xi$, with $\xi \le \varphi_\varepsilon \le \overline{\varphi}$. Under the assumptions of Result 1, this holds for the unique solution.
+Let $f_\varepsilon$ be time-monotone fields with $f_\varepsilon \to f$ uniformly on compact sets as $\varepsilon \to 0$. Let $\varphi_\varepsilon$ solve $\varepsilon x' = f_\varepsilon(t, x)$, $x(\tau) = \xi$, between $\xi$ and the barrier of $f_\varepsilon$; put $\varphi_\varepsilon = \infty$ after a blow-up. Under the assumptions of Result 1, for each $f_\varepsilon$, this is the unique solution.
 
-**Then, as $\varepsilon \to 0$, $\varphi_\varepsilon(t) \to \overline{\varphi}(t)$ for every $t > \tau$, and the graphs converge in Hausdorff distance to the [completed graph](maths/singular-limit.md#statement) of the barrier.**
+**Then $\overline{\varphi}(t) \le \liminf \varphi_\varepsilon(t) \le \limsup \varphi_\varepsilon(t) \le \overline\varphi^\ast(t)$ for every $t > \tau$.**
+
+**Now assume (C). Then $\varphi_\varepsilon(t) \to \overline{\varphi}(t)$ at every $t > \tau$ where the barrier is continuous, and the graphs converge in Attouch–Wets distance to the completed graph of the barrier.**
 
 <p align="center"><img alt="Solutions of εx′ = f(t,x) from one start press against the barrier as ε falls" src="figures/singular_limit.svg"></p>
 
-No uniqueness and no differentiability are used. For special fields, the same limit is the quasistatic limit of rate-independent systems and the fast-reversion limit of square-root diffusions. [Proof](maths/singular-limit.md); [connections](maths/literature.md#the-singular-limit).
+(C) is sharp: where it fails, the limit depends on the family $f_\varepsilon$. If the field does not move, (C) is not needed. Attouch–Wets convergence is, broadly, Hausdorff convergence on bounded sets ([definitions](maths/singular-limit.md#graphs-and-the-distance-between-them)). For special fields, the limit is the quasistatic limit of rate-independent systems and the fast-reversion limit of square-root diffusions. [Proof](maths/singular-limit.md#proof-of-theorem-2); [connections](maths/literature.md#the-singular-limit).
 
 ```lean
-theorem singularLimit_pointwise (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ) {T : ℝ}
-    {φ : ℝ → ℝ → ℝ} (hφ : ∀ ε > 0, IsSolution (fun t x ↦ f t x / ε) τ ξ T (φ ε))
-    (hW : ∀ ε > 0, WithinBounds f τ ξ T (φ ε)) {t : ℝ} (ht : t ∈ Ioo τ T) :
+structure SingularFamily (g : ℝ → ℝ → ℝ → ℝ) (φ : ℝ → ℝ → EReal) : Prop where
+  timeMonotone : ∀ ε > 0, TimeMonotone (g ε)
+  tendsto : TendstoLocallyUniformly (fun ε ↦ Function.uncurry (g ε)) (Function.uncurry f) (𝓝[>] 0)
+  solution : ∀ ε > 0, IsMaximalSolution (fun t x ↦ g ε t x / ε) τ ξ (φ ε)
+  bounds : ∀ ε > 0, ∀ t ≥ τ, φ ε t ∈ Icc (ξ : EReal) (barrier (g ε) ξ t)
+
+theorem singularLimit_bounds (h : SingularFamily f τ ξ g φ) (ht : τ < t) :
+    barrier f ξ t ≤ liminf (fun ε ↦ φ ε t) (𝓝[>] 0) ∧
+      limsup (fun ε ↦ φ ε t) (𝓝[>] 0) ≤ strictBarrier f ξ t
+
+theorem singularLimit_tendsto (h : SingularFamily f τ ξ g φ) (hC : StrictBarrierEqRightLim f τ ξ)
+    (ht : τ < t) (hc : ContinuousAt (barrier f ξ) t) :
     Tendsto (fun ε ↦ φ ε t) (𝓝[>] 0) (𝓝 (barrier f ξ t))
 
-theorem singularLimit_hausdorff (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ)
-    (hφ : ∀ ε > 0, IsSolution (fun t x ↦ f t x / ε) τ ξ T (φ ε))
-    (hW : ∀ ε > 0, WithinBounds f τ ξ T (φ ε)) (hT₀ : T₀ ∈ Ioo τ T) :
-    Tendsto (fun ε ↦ hausdorffEDist ((Icc τ T₀).graphOn (φ ε)) (completedGraph f τ ξ T₀))
-      (𝓝[>] 0) (𝓝 0)
+theorem singularLimit_graph (h : SingularFamily f τ ξ g φ) (hC : StrictBarrierEqRightLim f τ ξ) :
+    TendstoAttouchWets (fun ε ↦ graph (φ ε) τ) (𝓝[>] 0) (completedGraph (barrier f ξ) τ ξ)
 ```
 
-## Status
-
-Both results are proved on paper and in Lean, and so are the sharpness of (Z) and the existence of solutions. Every result, with its status, and the open questions: [maths/](maths/README.md).
-
 ## What Lean checks
+
+Both results are proved on paper and in Lean, and so are the sharpness of (Z) and (C) and the existence of solutions. Every result, with its status, and the open questions: [maths/](maths/README.md).
 
 On every push, CI builds the proofs with warnings as errors, so no step is left unproved (`sorry`), and Lean's kernel checks each proof. CI also checks that the proofs use only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), and that the Lean shown in the text is copied exactly from [lean/](lean/). The "Lean proofs" badge shows the result of the latest run. The summary of [each run](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml?query=branch%3Amain) lists the axioms of each main result.
 

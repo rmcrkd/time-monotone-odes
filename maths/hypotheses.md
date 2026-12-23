@@ -1,6 +1,6 @@
 # Hypotheses
 
-Notation is in [setting.md](setting.md). Each hypothesis reads only the zero path: $f(t, x) > 0$ exactly when $t > \zeta(x)$. (Z) and (P) are stated with essential limits of $\zeta$, which ignore null sets of levels.
+Notation is in [setting.md](setting.md). (Z), (P) and (B) read only the zero path: $f(t, x) > 0$ exactly when $t > \zeta(x)$. (C) also reads where $f < 0$. (Z) and (P) are stated with essential limits of $\zeta$, which ignore null sets of levels.
 
 **(Z)** At every level $x$,
 
@@ -26,15 +26,40 @@ Fix a zero path with (Z). The *viable* starts are those where $f > 0$ and those 
 
 In the [uniqueness figure](../figures/uniqueness.svg), (P) holds at $(1.5, 1)$, under a flat part of the barrier. Blocked below fails on the top edge of each shaded strip above the level $2$, before its right end; blocked above fails on the needle at the level $4$, before time $7$.
 
-If $f(\tau, \cdot) > 0$ at almost every level just below $\xi$, then $\zeta < \tau$ there, so blocked below holds, and (Z) at $\xi$ gives blocked above. So, under (Z), (P) holds at every start where a solution arrives from below ([Proposition 1](uniqueness.md#starts-where-a-solution-arrives-from-below)). How the classes of starts are ordered: [starting-points.md](starting-points.md).
+If $f(\tau, \cdot) > 0$ at almost every level just below $\xi$, then $\zeta < \tau$ there, so blocked below holds, and (Z) at $\xi$ gives blocked above. So, under (Z), (P) holds at every start where a solution arrives from below ([Proposition 1](uniqueness.md#starts-where-a-solution-arrives-from-below)). The classes of starts are ordered [below](#starting-points).
 
-**(B)** The barrier is finite: $\overline{\varphi}(t) < \infty$ for every $t \ge \tau$. Only global existence and the singular limit use (B).
+**(B)** The barrier is finite: $\overline{\varphi}(t) < \infty$ for every $t \ge \tau$. Only the existence of a global solution uses (B).
+
+**(C)** The strict barrier is the right-continuous version of the barrier. Only the singular limit uses (C); it is stated and discussed [there](singular-limit.md#statement).
 
 More examples, and what fails without each hypothesis: [examples.md](examples.md).
 
+## Starting points
+
+At a start where a solution arrives from below, (Z) alone gives uniqueness ([Proposition 2](ess-lim-sup.md#what-z-gives)). A start may instead be given with no past, as in the [motivating example](motivating-example.md#a-start-with-no-past) with $v = 0$; then (P) decides.
+
+Fix a time-monotone field with (Z). Each class of starts below is contained in the next, and is strictly smaller:
+
+1. the starts where $f(\tau, \xi) > 0$;
+2. the starts where a solution arrives from below;
+3. the starts where $f(\tau, \cdot) > 0$ at almost every level just below $\xi$;
+4. the starts with (P);
+5. the viable starts.
+
+Class 1 is in class 2: continue a solution back in time. Class 2 is in class 3 by [Proposition 1](uniqueness.md#starts-where-a-solution-arrives-from-below), and class 3 is in class 4, as shown above; both are proved in Lean. These examples show that each is strictly smaller than the next:
+
+- $f(t, x) = ((1 - x)^+)^{1/2} + (t - 2)^+$ satisfies (Z), as $\zeta = 2$ at and above the level $1$. Its solution $1 - (1 - t/2)^2$ arrives at $(2, 1)$ from below, and $f(2, 1) = 0$.
+- $f(t, x) = t - x$ has $f(0, y) = -y > 0$ below $0$, but the solution through $(0, 0)$ arrives from above ([uniqueness.md](uniqueness.md#starts-where-a-solution-arrives-from-below)).
+- In the motivating example with $v = 0$, for almost every path, $f(0, \cdot) < 0$ on a set of positive measure in every interval $(-\delta, 0)$, and (P) holds.
+- In the example [without blocked below](examples.md), $(0, 0)$ is on the zero path, so it is viable, and (P) fails.
+
+Positivity in class 3 holds only almost everywhere, even at a start where a solution arrives. Let $C := \lbrace 0 \rbrace \cup \lbrace -1/n : n \ge 1 \rbrace$. For $x' = \mathrm{dist}(x, C)^{1/3}$, a solution from $(0, -2)$ crosses each level of $C$, where the field vanishes, and comes to $0$ at a finite time $\tau$, as $\sum_n n^{-4/3} < \infty$. Now let $f(t, x) := \mathrm{dist}(x, C)^{1/3} + (t - \tau)^+$. Then $\zeta \le \tau$ at every level, so (Z) holds wherever Theorem 1 uses it, and (P) holds at $(\tau, 0)$, a start where a solution arrives from below; but $f(\tau, \cdot)$ vanishes at levels just below $0$.
+
+Another condition at the start also gives uniqueness: $f(\tau, \cdot) \ge 0$ on a set of positive measure in every interval $(\xi - \delta, \xi)$, with blocked above. Step 3 of the proof then uses Sard's theorem, as Step 4 does. This condition does not read the zero path alone.
+
 ## In Lean
 
-The definitions are in [Defs.lean](../lean/TimeMonotoneODEs/Defs.lean): `BlockedBelowAbove` is (P), `ZeroPathEqEssLimsup` is (Z), and `FiniteBarrier` is (B). Where Lean differs in form:
+The definitions are in [Defs.lean](../lean/TimeMonotoneODEs/Defs.lean): `BlockedBelowAbove` is (P), `ZeroPathEqEssLimsup` is (Z), `FiniteBarrier` is (B), and `StrictBarrierEqRightLim` is (C). Where Lean differs in form:
 
 - `∃ᶠ s in 𝓝[>] 0` reads: for arbitrarily small $s > 0$. The zero path is compared with times in `EReal`.
 - `essLimsup` is the upper limit along `𝓝[≠] x ⊓ ae volume`: near $x$, not at $x$, ignoring null sets.

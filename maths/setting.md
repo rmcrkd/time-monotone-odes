@@ -38,9 +38,8 @@ A solution *stays within the bounds* if $\xi \le \varphi \le \overline{\varphi}$
 
 ## In Lean
 
-The definitions are in [Defs.lean](../lean/TimeMonotoneODEs/Defs.lean), in the order above: `TimeMonotone`, `IsSolution`, `zeroPath`, `barrier` and `WithinBounds`. Where Lean differs in form:
+The definitions are in [Defs.lean](../lean/TimeMonotoneODEs/Defs.lean), in the order above: `TimeMonotone`, `IsSolution`, `zeroPath`, `barrier` and `WithinBounds`. The definitions that only the singular limit uses are explained in [singular-limit.md](singular-limit.md#in-lean). Where Lean differs in form:
 
 - `Monotone f` uses the pointwise order on functions: $s \le t$ gives $f(s, x) \le f(t, x)$ at every level $x$, which is (N).
 - $T$ is finite; a solution over $[\tau, \infty)$ is one over every $[\tau, T)$. Lean asks only for the derivative. It is continuous, as $f$ and $\varphi$ are, so $\varphi$ is $C^1$.
-- `zeroPath` takes values in `EReal`.
-- The barrier is a real number, and $\inf \emptyset$ is $0$, not $\infty$. So `WithinBounds` reads $\varphi \le \overline{\varphi}$ as: $\varphi$ lies at or below every zero level, which is right also where $\overline{\varphi} = \infty$.
+- `zeroPath` and `barrier` take values in `EReal`, that is, in $[-\infty, \infty]$.

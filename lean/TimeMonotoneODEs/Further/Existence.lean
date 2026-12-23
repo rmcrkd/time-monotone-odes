@@ -72,14 +72,14 @@ theorem exists_isSolution (hf : Continuous (uncurry f)) (τ ξ : ℝ) :
   exact ⟨τ + r, by linarith, φ, hφτ, fun t ht ↦ (hφ t (hsub ht)).mono hsub⟩
 
 /-- Under (B), if `f τ ξ ≥ 0`, a solution exists on `[τ, T)` for every `T`: one that stays between
-`ξ` and the value of the barrier at `T`. -/
+`ξ` and a zero level at the time `T`. -/
 theorem exists_isSolution_of_finiteBarrier (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ)
     (hB : FiniteBarrier f τ ξ) (T : ℝ) : ∃ φ, IsSolution f τ ξ T φ := by
   rcases lt_or_ge T τ with hT | hT
   · exact ⟨fun _ ↦ ξ, rfl, fun t ht ↦ absurd (ht.1.trans_lt ht.2) hT.not_gt⟩
-  obtain ⟨φ, hφτ, hφ, -⟩ := exists_solution_mem_Icc hf.continuous hT
-    ⟨le_rfl, le_barrier hf hB hT⟩ (fun t ht ↦ h₀.trans (hf.mono ξ ht.1))
-    fun t ht ↦ (hf.mono _ ht.2).trans (barrier_mem hf hB hT).2
+  obtain ⟨y, hξy, hy⟩ := hB T hT
+  obtain ⟨φ, hφτ, hφ, -⟩ := exists_solution_mem_Icc hf.continuous hT ⟨le_rfl, hξy⟩
+    (fun t ht ↦ h₀.trans (hf.mono ξ ht.1)) fun t ht ↦ (hf.mono _ ht.2).trans hy
   exact ⟨φ, hφτ, fun t ht ↦ (hφ t (Ico_subset_Icc_self ht)).mono Ico_subset_Icc_self⟩
 
 /-- Under (P), (Z) and (B), a global solution exists. By `uniqueness`, it is the only one. -/

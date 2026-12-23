@@ -4,7 +4,7 @@ Notation is in [setting.md](setting.md), and the hypotheses in [hypotheses.md](h
 
 ## Where solutions arrive
 
-At every start where a solution arrives from below, $f(\tau, \cdot) > 0$ at almost every level just below $\xi$ ([Proposition 1](uniqueness.md#starts-where-a-solution-arrives-from-below)). The converse of (P) fails, even with the zero path fixed. $f(t, x) = t - x$ satisfies (P) at $(0, 0)$, with $\zeta(x) = x$. Let a field with this zero path have a solution that arrives at $(0, 0)$ from below. Then $\varphi'(0) = 0$. But at almost every level $y < 0$, the solution first comes to $y$ at a time $u > \zeta(y) = y$, so its chord to $(0, 0)$ has slope $y / u > 1$, and $\varphi'(0) \ge 1$. For a given zero path, at which starts does a solution of some field arrive from below?
+At every start where a solution arrives from below, $f(\tau, \cdot) > 0$ at almost every level just below $\xi$ ([Proposition 1](uniqueness.md#starts-where-a-solution-arrives-from-below)). The converse fails, even with the zero path fixed. Take $f(t, x) = t - x$ at $(0, 0)$, with $\zeta(x) = x$. Let a field with this zero path have a solution that arrives at $(0, 0)$ from below. Then $\varphi'(0) = 0$. But at almost every level $y < 0$, the solution first comes to $y$ at a time $u > \zeta(y) = y$, so its chord to $(0, 0)$ has slope $y / u > 1$, and $\varphi'(0) \ge 1$. For a given zero path, at which starts does a solution of some field arrive from below?
 
 For a given field, [Theorem 3](arrival-test.md#the-test) answers: a solution arrives if and only if a slow curve does.
 
@@ -18,7 +18,7 @@ Theorem 2 gives no rate, and none holds in general: the solutions approach the b
 
 ## Moving fields at a jump
 
-When the field also moves, $f_\varepsilon \to f$, [Theorem 2′](singular-limit.md#moving-fields) gives the limit wherever the barrier is continuous, under (C). At a jump time of the barrier, the limit depends on the family $f_\varepsilon$. Which property of the family decides it? And is there a natural condition weaker than (C)?
+[Theorem 2](singular-limit.md#statement) gives the limit wherever the barrier is continuous, under (C). At a jump time of the barrier, the limit depends on the family $f_\varepsilon$. Which property of the family decides it?
 
 ## Fields with jumps in $x$
 

@@ -32,10 +32,10 @@ The arrival test ([Theorem 3](arrival-test.md#the-test)) is an instance of the m
 The limit of Result 2 appears in several fields under different names.
 
 - **Singular perturbation.** Tikhonov's theorem asks that the root of $f(t, \cdot) = 0$ be an isolated, stable rest point ([Tikhonov 1952](#tikhonov1952systems)). Gradient flows with small viscosity need isolated critical points or a convexity bound ([Agostiniani and Rossi 2017](#agostiniani2017singular); [Agostiniani et al. 2026](#agostiniani2026singularly)). Here the first root attracts from below only, and nothing is differentiable.
-- **Rate-independent systems.** For separable fields with a smooth loading, this is the quasistatic, or vanishing-viscosity, limit ([Mielke et al. 2012](#mielke2012bv); [Rossi and Savaré 2013](#rossi2013characterization)). Step 3 of its proof uses the arc-length parametrisation introduced there ([Efendiev and Mielke 2006](#efendiev2006rate)).
+- **Rate-independent systems.** For separable fields with a smooth loading, this is the quasistatic, or vanishing-viscosity, limit ([Mielke et al. 2012](#mielke2012bv); [Rossi and Savaré 2013](#rossi2013characterization)). There, the limit is often taken in arc length, which also fills in the jumps ([Efendiev and Mielke 2006](#efendiev2006rate)).
 - **Probability and finance.** For the square-root diffusion, it is the fast-reversion limit, in which the reversion speed and the volatility grow together ([Mechkov 2015](#mechkov2015fast)). For fields strictly increasing in time, the limit and the convergence of the inverses are in [McCrickerd 2021](#mccrickerd2021spatially).
 - **Physics.** The quasistatic limit of a driven domain wall ([Alessandro et al. 1990](#alessandro1990domain)) is a standard object ([Colaiori 2008](#colaiori2008exactly)). It is written as a first passage and a running maximum in [Le Doussal and Wiese 2009](#ledoussal2009driven).
-- **Path spaces.** Hausdorff convergence of completed graphs is Skorokhod's $M_2$ convergence ([Skorokhod 1956](#skorokhod1956limit); [Whitt 2002](#whitt2002stochastic)).
+- **Path spaces.** Over a compact interval of time, Hausdorff convergence of completed graphs is Skorokhod's $M_2$ convergence ([Skorokhod 1956](#skorokhod1956limit); [Whitt 2002](#whitt2002stochastic)). Attouch–Wets convergence ([Beer 1993](#beer1993topologies)) is its counterpart for whole graphs ([singular-limit.md](singular-limit.md#graphs-and-the-distance-between-them)).
 
 ## References
 
@@ -48,6 +48,8 @@ The limit of Result 2 appears in several fields under different names.
 <a id="agostiniani2026singularly" name="agostiniani2026singularly"></a>Virginia Agostiniani, Riccarda Rossi and Giuseppe Savaré (2026). Singularly perturbed gradient flows and evolution of critical points in infinite dimensions. [doi:10.48550/arXiv.2603.17458](https://doi.org/10.48550/arXiv.2603.17458)
 
 <a id="alessandro1990domain" name="alessandro1990domain"></a>Bruno Alessandro, Cinzia Beatrice, Giorgio Bertotti and Arianna Montorsi (1990). Domain-wall dynamics and Barkhausen effect in metallic ferromagnetic materials. I. Theory. *Journal of Applied Physics* 68, 2901–2907. [doi:10.1063/1.346423](https://doi.org/10.1063/1.346423)
+
+<a id="beer1993topologies" name="beer1993topologies"></a>Gerald Beer (1993). *Topologies on Closed and Closed Convex Sets*. Springer. [doi:10.1007/978-94-015-8149-3](https://doi.org/10.1007/978-94-015-8149-3)
 
 <a id="bernfeld1975uniqueness" name="bernfeld1975uniqueness"></a>Stephen R. Bernfeld, Rodney D. Driver and V. Lakshmikantham (1975). Uniqueness for ordinary differential equations. *Mathematical Systems Theory* 9, 359–367. [doi:10.1007/BF01715361](https://doi.org/10.1007/BF01715361)
 

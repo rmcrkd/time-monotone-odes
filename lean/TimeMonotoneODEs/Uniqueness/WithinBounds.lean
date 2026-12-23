@@ -13,7 +13,7 @@ public import TimeMonotoneODEs.ForMathlib.Crossing
 
 Under (P), every solution stays at or above `ξ` (`IsSolution.ge_start`): it could leave
 downward no faster than horizontally, and would meet the line of points at which `f > 0`. Under (P)
-and (Z), no solution rises above a zero level `y` (`IsSolution.belowZeroLevels`): it would be above
+and (Z), no solution rises above a zero level `y` (`IsSolution.le_barrier`): it would be above
 `y` at an earlier time `m`, and every level of `(ξ, φ m)` at which `f m ·` is not positive is a
 critical value of the solution, a level `φ u` with `f u (φ u) = 0`. The critical values form a null
 set (`volume_critical_values`), against (Z) at `y > ξ`, and against (P), blocked above, at `y = ξ`.
@@ -150,10 +150,10 @@ theorem IsSolution.volume_nonpos_levels (hf : TimeMonotone f) (hφ : IsSolution 
 /-- Under (P) and (Z), a solution lies at or below every zero level `y`. Otherwise, at an earlier
 time `m`, it is above `y`, and `f m ·` is positive at almost every level of `(ξ, φ m)`: against (Z)
 if `y > ξ`, and against (P), blocked above, if `y = ξ`. -/
-theorem IsSolution.belowZeroLevels (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ ξ)
+theorem IsSolution.le_barrier (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ ξ)
     (hZ : ZeroPathEqEssLimsup f τ ξ) (hφ : IsSolution f τ ξ T φ) {t₁ : ℝ} (ht₁ : t₁ ∈ Ico τ T) :
-    BelowZeroLevels f ξ t₁ (φ t₁) := by
-  intro y hy
+    (φ t₁ : EReal) ≤ barrier f ξ t₁ := by
+  refine coe_le_barrier_iff.mpr fun y hy ↦ ?_
   by_contra hcon
   have hyφ : y < φ t₁ := not_le.mp hcon
   have cφ : ContinuousOn φ (Ico τ T) := fun t ht ↦ (hφ.deriv t ht).continuousWithinAt
@@ -184,6 +184,6 @@ theorem IsSolution.belowZeroLevels (hf : TimeMonotone f) (hP : BlockedBelowAbove
 /-- Under (P) and (Z) every solution is within the bounds. -/
 theorem IsSolution.withinBounds (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ ξ)
     (hZ : ZeroPathEqEssLimsup f τ ξ) (hφ : IsSolution f τ ξ T φ) : WithinBounds f τ ξ T φ :=
-  fun _ ht ↦ ⟨hφ.ge_start hf hP ht, hφ.belowZeroLevels hf hP hZ ht⟩
+  fun _ ht ↦ ⟨hφ.ge_start hf hP ht, hφ.le_barrier hf hP hZ ht⟩
 
 end TimeMonotoneODEs

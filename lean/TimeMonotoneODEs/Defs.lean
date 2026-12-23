@@ -17,21 +17,18 @@ the start is `(τ, ξ)`.
 
 * `TimeMonotone f`: `f` is continuous and non-decreasing in time, (N).
 * `IsSolution f τ ξ T φ`: `φ` solves `x' = f (t, x)`, `x (τ) = ξ` on `[τ, T)`.
+* `IsMaximalSolution f τ ξ φ`: the same for all `t ≥ τ`, with `φ` infinite from a blow-up on.
 * `UniqueFrom f τ ξ`: any two solutions from `(τ, ξ)` agree wherever both are defined.
 * `ArrivesFromBelow f τ ξ`: a solution from an earlier time and a lower level passes `(τ, ξ)`.
 * `zeroPath f x`: the last time at which `f · x` is not positive, in `EReal`.
-* `barrier f ξ t`: the first level at or above `ξ` at which `f t ·` is not positive.
+* `barrier f ξ t`: the first level at or above `ξ` at which `f t ·` is not positive, in `EReal`.
+* `strictBarrier f ξ t`: the first level at or above `ξ` at which `f t ·` is negative, in `EReal`.
 * `WithinBounds f τ ξ T φ`: `ξ ≤ φ ≤ barrier` on `[τ, T)`.
 * `BlockedBelowAbove f τ ξ`, `ZeroPathEqEssLimsup f τ ξ`, `FiniteBarrier f τ ξ`: the hypotheses
   (P), (Z), (B).
+* `StrictBarrierEqRightLim f τ ξ`: the hypothesis (C).
+* `SingularFamily f τ ξ g φ`: the setting of the singular limit, `ε x' = g ε (t, x)` with `g ε → f`.
 * `PositiveBelowStart f τ ξ`: the conclusion of Proposition 1.
-
-## Implementation notes
-
-In Lean `sInf ∅ = 0`, so the barrier is `0`, not `+∞`, at a time with no zero level.
-`WithinBounds` therefore reads `φ ≤ barrier` as "`φ` lies at or below every zero level"
-(`BelowZeroLevels`), which is right also there; results that use the value of the barrier assume
-`FiniteBarrier`.
 -/
 
 @[expose] public section
@@ -53,6 +50,15 @@ structure IsSolution (T : ℝ) (φ : ℝ → ℝ) : Prop where
   init : φ τ = ξ
   deriv : ∀ t ∈ Ico τ T, HasDerivWithinAt φ (f t (φ t)) (Ico τ T) t
 
+/-- A maximal solution of `x' = f (t, x)`, `x (τ) = ξ`, as a path on `[τ, ∞)` with values in the
+extended reals: it is continuous, solves the equation wherever it is finite, and stays infinite once
+it has blown up. -/
+structure IsMaximalSolution (φ : ℝ → EReal) : Prop where
+  init : φ τ = ξ
+  continuousOn : ContinuousOn φ (Ici τ)
+  deriv : ∀ t ≥ τ, ∀ x : ℝ, φ t = x → HasDerivWithinAt (fun s ↦ (φ s).toReal) (f t x) (Ici τ) t
+  blowUp : ∀ s ≥ τ, φ s = ⊤ ∨ φ s = ⊥ → ∀ t ≥ s, φ t = φ s
+
 /-- Solutions are unique from `(τ, ξ)`: any two agree wherever both are defined. -/
 def UniqueFrom : Prop :=
   ∀ ⦃T₁ T₂ : ℝ⦄ ⦃φ₁ φ₂ : ℝ → ℝ⦄, IsSolution f τ ξ T₁ φ₁ → IsSolution f τ ξ T₂ φ₂ →
@@ -71,18 +77,16 @@ noncomputable def zeroPath (x : ℝ) : EReal :=
 /-- The zero levels at time `t`: the levels at or above `ξ` at which `f t ·` is not positive. -/
 def zeroLevels (t : ℝ) : Set ℝ := {x | ξ ≤ x ∧ f t x ≤ 0}
 
-/-- The barrier: the first zero level at time `t`. Where there is no zero level the barrier is
-`+∞`; in Lean `sInf ∅ = 0`, so statements about its value assume `FiniteBarrier`. -/
-noncomputable def barrier (t : ℝ) : ℝ := sInf (zeroLevels f ξ t)
+/-- The barrier: the first zero level at time `t`, in the extended reals; `+∞` if there is none. -/
+noncomputable def barrier (t : ℝ) : EReal := sInf ((↑) '' zeroLevels f ξ t)
 
-/-- The level `x` lies at or below every zero level at time `t`: `x ≤ barrier t`, read so that it
-holds vacuously where the barrier is `+∞`. -/
-def BelowZeroLevels (t x : ℝ) : Prop := ∀ y ∈ zeroLevels f ξ t, x ≤ y
+/-- The strict barrier: the first level at or above `ξ` at which `f t ·` is negative, in the
+extended reals; `+∞` if there is none. -/
+noncomputable def strictBarrier (t : ℝ) : EReal := sInf ((↑) '' {x : ℝ | ξ ≤ x ∧ f t x < 0})
 
-/-- A solution is within the bounds if `ξ ≤ φ` and `φ` lies below every zero level, at every time
-of its domain. This reads `ξ ≤ φ ≤ barrier` without assuming the barrier finite. -/
+/-- A solution is within the bounds if `ξ ≤ φ ≤ barrier` at every time of its domain. -/
 def WithinBounds (T : ℝ) (φ : ℝ → ℝ) : Prop :=
-  ∀ t ∈ Ico τ T, ξ ≤ φ t ∧ BelowZeroLevels f ξ t (φ t)
+  ∀ t ∈ Ico τ T, ξ ≤ φ t ∧ (φ t : EReal) ≤ barrier f ξ t
 
 /-- (P): the start is blocked below, and blocked above if `τ < ζ ξ`. On paper both parts are limits
 of `ζ`; here they are stated in terms of `f`. Blocked below: some line going down from the start has
@@ -110,5 +114,18 @@ def ZeroPathEqEssLimsup (f : ℝ → ℝ → ℝ) (τ ξ : ℝ) : Prop :=
 
 /-- The barrier is finite: at every time `t ≥ τ` some zero level exists. -/
 def FiniteBarrier : Prop := ∀ t ≥ τ, (zeroLevels f ξ t).Nonempty
+
+/-- (C): from the start on, the strict barrier is the right-continuous version of the barrier. -/
+def StrictBarrierEqRightLim : Prop :=
+  ∀ t ≥ τ, strictBarrier f ξ t = Function.rightLim (barrier f ξ) t
+
+/-- The setting of the singular limit: time-monotone fields `g ε` that converge to `f` uniformly on
+compact sets as `ε → 0`, and for each `ε > 0` a maximal solution `φ ε` of `ε x' = g ε (t, x)`,
+`x (τ) = ξ`, between `ξ` and the barrier of `g ε`. -/
+structure SingularFamily (g : ℝ → ℝ → ℝ → ℝ) (φ : ℝ → ℝ → EReal) : Prop where
+  timeMonotone : ∀ ε > 0, TimeMonotone (g ε)
+  tendsto : TendstoLocallyUniformly (fun ε ↦ Function.uncurry (g ε)) (Function.uncurry f) (𝓝[>] 0)
+  solution : ∀ ε > 0, IsMaximalSolution (fun t x ↦ g ε t x / ε) τ ξ (φ ε)
+  bounds : ∀ ε > 0, ∀ t ≥ τ, φ ε t ∈ Icc (ξ : EReal) (barrier (g ε) ξ t)
 
 end TimeMonotoneODEs

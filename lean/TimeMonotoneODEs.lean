@@ -9,16 +9,16 @@ public import TimeMonotoneODEs.Basic
 public import TimeMonotoneODEs.Defs
 public import TimeMonotoneODEs.ForMathlib.Crossing
 public import TimeMonotoneODEs.ForMathlib.Peano
-public import TimeMonotoneODEs.ForMathlib.Polya
 public import TimeMonotoneODEs.Further.Existence
+public import TimeMonotoneODEs.Further.LimitSharpness
 public import TimeMonotoneODEs.Further.Sharpness
 public import TimeMonotoneODEs.Further.Sharpness.BlockedBelow
 public import TimeMonotoneODEs.Further.Sharpness.BlockedLevel
 public import TimeMonotoneODEs.Further.Sharpness.Field
 public import TimeMonotoneODEs.Further.Sharpness.Profile
 public import TimeMonotoneODEs.SingularLimit
-public import TimeMonotoneODEs.SingularLimit.ArcTime
-public import TimeMonotoneODEs.SingularLimit.Scaled
+public import TimeMonotoneODEs.SingularLimit.Bounds
+public import TimeMonotoneODEs.SingularLimit.Graph
 public import TimeMonotoneODEs.Uniqueness
 public import TimeMonotoneODEs.Uniqueness.Comparison
 public import TimeMonotoneODEs.Uniqueness.WithinBounds
@@ -36,10 +36,11 @@ repository.
 * **Result 1, forward uniqueness**, in `Uniqueness.lean`. Under (Z), solutions are unique from every
   start at which the field is positive (`TimeMonotoneODEs.uniqueness_of_pos`), and from every start
   where a solution arrives from below (`TimeMonotoneODEs.uniqueness_of_arrives`).
-* **Result 2, the singular limit**, in `SingularLimit.lean`. If the barrier is finite, the solutions
-  of `ε x' = f (t, x)` within the bounds converge to the barrier as `ε → 0`, at every time after
-  the start (`TimeMonotoneODEs.singularLimit_pointwise`), and their graphs converge in Hausdorff
-  distance to the completed graph of the barrier (`TimeMonotoneODEs.singularLimit_hausdorff`).
+* **Result 2, the singular limit**, in `SingularLimit.lean`. As `g ε → f`, the solutions of
+  `ε x' = g ε (t, x)` lie between the barrier and the strict barrier of `f`, in the limit
+  (`TimeMonotoneODEs.singularLimit_bounds`). Under (C), they tend to the barrier wherever it is
+  continuous (`TimeMonotoneODEs.singularLimit_tendsto`), and their graphs converge in Attouch–Wets
+  distance to its completed graph (`TimeMonotoneODEs.singularLimit_graph`).
 
 ## Further results
 
@@ -47,6 +48,8 @@ Nothing in the main results depends on these. They are in `Further/`.
 
 * `Further/Sharpness.lean`: the hypotheses of Result 1 are sharp (`TimeMonotoneODEs.sharpness`,
   `TimeMonotoneODEs.sharpness_start`, `TimeMonotoneODEs.zeroPath_eq_essLimsup_tfae`).
+* `Further/LimitSharpness.lean`: the hypothesis (C) of Result 2 is sharp
+  (`TimeMonotoneODEs.sharpness_limit`).
 * `Further/Existence.lean`: solutions exist (`TimeMonotoneODEs.exists_isSolution`,
   `TimeMonotoneODEs.exists_isSolution_forall`).
 

@@ -5,11 +5,10 @@ Statements and proofs on paper, with figures. Notation is in [setting.md](settin
 | File | Contents |
 | --- | --- |
 | [setting.md](setting.md) | the field, solutions, the zero path and the barrier |
-| [hypotheses.md](hypotheses.md) | the hypotheses (P), (Z) and (B) |
+| [hypotheses.md](hypotheses.md) | the hypotheses (P), (Z), (B) and (C), and which starts give uniqueness |
 | [ess-lim-sup.md](ess-lim-sup.md) | (Z): what it means, in pictures, what it gives, and where it appears elsewhere |
 | [uniqueness.md](uniqueness.md) | Result 1, forward uniqueness, and its sharpness |
-| [starting-points.md](starting-points.md) | which starts give uniqueness |
-| [singular-limit.md](singular-limit.md) | Result 2, the singular limit, also for moving fields |
+| [singular-limit.md](singular-limit.md) | Result 2, the singular limit, and its sharpness |
 | [examples.md](examples.md) | examples and counterexamples |
 | [motivating-example.md](motivating-example.md) | the motivating example: the integrated square-root diffusion |
 | [fast-reversion.md](fast-reversion.md) | the fast-reversion limit as a corollary |
@@ -27,8 +26,8 @@ Statements and proofs on paper, with figures. Notation is in [setting.md](settin
 | [Proposition 1](uniqueness.md#starts-where-a-solution-arrives-from-below): at a start where a solution arrives from below, $f(\tau, \cdot) > 0$ at almost every level just below $\xi$; under (Z), (P) follows | proved | [`positiveBelowStart_of_arrives`, `PositiveBelowStart.blockedBelowAbove`, `uniqueness_of_arrives`](../lean/TimeMonotoneODEs/Uniqueness.lean) |
 | [Proposition 2](ess-lim-sup.md#what-z-gives): (Z) holds exactly when every field with this zero path has unique solutions from every start where one of its solutions arrives from below | proved | [`zeroPath_eq_essLimsup_tfae`](../lean/TimeMonotoneODEs/Further/Sharpness.lean) |
 | [Existence of solutions](uniqueness.md#statement) (Peano), and a global one under (B) | classical | [`exists_isSolution`, `exists_isSolution_forall`](../lean/TimeMonotoneODEs/Further/Existence.lean) |
-| [Theorem 2](singular-limit.md#statement): the singular limit, pointwise and in Hausdorff distance | proved | [`singularLimit_pointwise`, `singularLimit_hausdorff`](../lean/TimeMonotoneODEs/SingularLimit.lean) |
-| [Theorem 2′](singular-limit.md#moving-fields): the same for moving fields | proved | not yet |
+| [Theorem 2](singular-limit.md#statement): the singular limit, first as bounds, then under (C) at each time and as graphs | proved | [`singularLimit_bounds`, `singularLimit_tendsto`, `singularLimit_graph`](../lean/TimeMonotoneODEs/SingularLimit.lean) |
+| [Theorem 2′](singular-limit.md#c-is-sharp): (C) is sharp | proved | [`sharpness_limit`](../lean/TimeMonotoneODEs/Further/LimitSharpness.lean) |
 | [Corollary](fast-reversion.md#statement): the fast-reversion limit, for every continuous $w$ | proved | not yet |
 | [Theorem 3](arrival-test.md#the-test): a solution arrives at a point from below if and only if a slow curve does: one with slope at most $f$ | proved | not yet |
 | [Proposition 3](arrival-test.md#freeze-time): the test with time frozen | proved | not yet |

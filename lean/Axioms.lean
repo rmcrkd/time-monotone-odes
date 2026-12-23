@@ -10,8 +10,9 @@ in the summary of each run. -/
 
 #print axioms TimeMonotoneODEs.uniqueness_of_pos
 #print axioms TimeMonotoneODEs.uniqueness_of_arrives
-#print axioms TimeMonotoneODEs.singularLimit_pointwise
-#print axioms TimeMonotoneODEs.singularLimit_hausdorff
+#print axioms TimeMonotoneODEs.singularLimit_bounds
+#print axioms TimeMonotoneODEs.singularLimit_tendsto
+#print axioms TimeMonotoneODEs.singularLimit_graph
 #print axioms TimeMonotoneODEs.uniqueness
 #print axioms TimeMonotoneODEs.monotoneOn_solution
 #print axioms TimeMonotoneODEs.PositiveBelowStart.blockedBelowAbove
@@ -21,3 +22,6 @@ in the summary of each run. -/
 #print axioms TimeMonotoneODEs.sharpness
 #print axioms TimeMonotoneODEs.sharpness_start
 #print axioms TimeMonotoneODEs.zeroPath_eq_essLimsup_tfae
+#print axioms TimeMonotoneODEs.sharpness_limit
+#print axioms TimeMonotoneODEs.singularLimit_tendsto_of_fixed
+#print axioms TimeMonotoneODEs.singularLimit_graph_of_fixed

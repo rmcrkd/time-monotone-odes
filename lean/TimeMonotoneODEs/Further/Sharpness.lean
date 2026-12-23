@@ -87,7 +87,7 @@ theorem sharpness (hf : TimeMonotone f) {x : ℝ} (hx : zeroPath f x ≠ essLims
   · rw [← zeroPath_lt_iff hg, hgf, zeroPath_lt_iff hf]
     exact hξσ.trans_le (hf.mono ξ hστ.le)
   · -- `φ₁` is above the zero level `x` at the time `t`
-    refine ((hw t ht).2 x ⟨hξ.2.le, ?_⟩).not_gt hlt'
+    refine (coe_le_barrier_iff.mp (hw t ht).2 x ⟨hξ.2.le, ?_⟩).not_gt hlt'
     rw [← le_zeroPath_iff hg, hgf, le_zeroPath_iff hf]
     exact (hf.mono x ht.2.le).trans hxT
 

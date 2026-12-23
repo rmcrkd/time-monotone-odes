@@ -1,6 +1,6 @@
 # Examples and counterexamples
 
-Notation is in [setting.md](setting.md), and the hypotheses in [hypotheses.md](hypotheses.md). Each claim below is checked on paper; none is in Lean yet. The motivating example has its own file: [motivating-example.md](motivating-example.md).
+Notation is in [setting.md](setting.md), and the hypotheses in [hypotheses.md](hypotheses.md). The examples are checked on paper, not in Lean. The motivating example has its own file: [motivating-example.md](motivating-example.md).
 
 ## How (Z) holds and fails
 
@@ -27,7 +27,7 @@ Each field below has two different solutions from $(0, 0)$.
 
 ## "Needed" and "sharp"
 
-The list above shows that no hypothesis can be removed: without it, some field has two solutions. Sharpness ([Theorem 1′](uniqueness.md#p-and-z-are-sharp)) is stronger: let (Z) fail at one level, or (P) at a start, in any way; then some field with the same zero path has two solutions. It is proved for both, and in Lean for (Z).
+The list above shows that no hypothesis can be removed: without it, some field has two solutions. Sharpness ([Theorem 1′](uniqueness.md#p-and-z-are-sharp)) is stronger: let (Z) fail at one level, or (P) at a start, in any way; then some field with the same zero path has two solutions. It is proved in Lean for both. For (C), see [singular-limit.md](singular-limit.md#c-is-sharp).
 
 Neither is necessary for a given field. For example, $f(t, x) = |x - 1|$ fails (Z) at the level $1$, but it is Lipschitz, so its solutions are unique; $f(t, x) = x$ fails (P) at $(0, 0)$, and is Lipschitz too.
 

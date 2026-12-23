@@ -15,9 +15,9 @@ $$x' = v + a\big(t - x + \gamma w(x)\big), \qquad x(0) = 0.$$
 
 $$\overline{\varphi}^{-1}(x) := \max_{0 \le y \le x} \big(y - \gamma w(y)\big).$$
 
-Here $\overline{\varphi}^{-1}$ is the inverse of the barrier $\overline{\varphi}$ of the limit field $t - x + \gamma w(x)$ from $(0, 0)$: $\overline{\varphi}(t) = \inf\lbrace x \ge 0 : \overline{\varphi}^{-1}(x) \ge t \rbrace \in [0, \infty]$. It is continuous, while $\overline{\varphi}$ can jump; so the inverses converge uniformly, while the solutions converge only in the sense of Theorem 2′.
+Here $\overline{\varphi}^{-1}$ is the inverse of the barrier $\overline{\varphi}$ of the limit field $t - x + \gamma w(x)$ from $(0, 0)$: $\overline{\varphi}(t) = \inf\lbrace x \ge 0 : \overline{\varphi}^{-1}(x) \ge t \rbrace \in [0, \infty]$. It is continuous, while $\overline{\varphi}$ can jump; so the inverses converge uniformly, while the solutions converge only as in Theorem 2.
 
-*Status:* proved on paper, from Theorems 1 and 2′; not yet in Lean.
+*Status:* proved on paper, from Theorems 1 and 2; not yet in Lean.
 
 With $w$ a Brownian path, $\varphi_a$ is the integrated variance, $\overline{\varphi}^{-1}$ is the running maximum of a Brownian motion with drift, and $\overline{\varphi}$ is its first-passage process, the left-continuous version of an inverse Gaussian Lévy process.
 
@@ -25,17 +25,17 @@ With $w$ a Brownian path, $\varphi_a$ is the integrated variance, $\overline{\va
 
 Write $g(x) := x - \gamma w(x)$, so $\overline{\varphi}^{-1}(x) = \max_{[0, x]} g$, and $\varepsilon := 1/a$. The equation is $\varepsilon x' = f_\varepsilon(t, x)$, with $f_\varepsilon := t - g(x) + \varepsilon v \to f := t - g(x)$.
 
-*Step 1 (one solution).* A solution exists by Peano's theorem. Each $f_\varepsilon$ is strictly increasing in time, so its zero path is continuous and (Z) holds; at the start it equals $\varepsilon v > 0$, so (P) holds. By Theorem 1 the solution is unique and non-decreasing, and it stays within its bounds. It is strictly increasing: on an interval of time at a constant level $c$, $f_\varepsilon(\cdot, c)$ would vanish. It is unbounded: if $T_a < \infty$, it leaves every compact set; if not, then below a level $L$, $x' \ge v + a(t - \max_{[0, L]} g) \to \infty$.
+*Step 1 (one solution).* A solution exists by Peano's theorem. Each $f_\varepsilon$ is strictly increasing in time, so its zero path is continuous and (Z) holds; at the start it equals $\varepsilon v > 0$. By Theorem 1 the solution is unique and non-decreasing, and it stays within its bounds. It is strictly increasing: on an interval of time at a constant level $c$, $f_\varepsilon(\cdot, c)$ would vanish. It is unbounded: if $T_a < \infty$, it leaves every compact set; if not, then below a level $L$, $x' \ge v + a(t - \max_{[0, L]} g) \to \infty$.
 
-*Step 2 (localisation).* Fix $X > 0$ and $L > X$. Replacing $w(x)$ by $w(\min(x, L))$ changes $\overline{\varphi}^{-1}$ only above $L$, and $\varphi_a$ only after it comes to $L$; so it changes neither $\overline{\varphi}^{-1}$ nor $\varphi_a^{-1}$ on $[0, X]$. So we may assume that $g(x) = x - \gamma w(L)$ for $x \ge L$. Then $g \to \infty$, so (B) holds, which it need not for the original $w$; and above $L$ the field is $v + a(t - x + \gamma w(L))$, linear in $x$, so $\varphi_a$ does not blow up, and $T_a = \infty$.
+*Step 2 (graphs).* Each $f(\cdot, x)$ is strictly increasing, so (C) holds. By Theorem 2, the graphs of $\varphi_a$ converge in Attouch–Wets distance to the completed graph of $\overline{\varphi}$.
 
-*Step 3 (graphs).* Each $f(\cdot, x)$ is strictly increasing, so (C) holds. By Theorem 2′, at every time $T_0$ at which $\overline{\varphi}$ is continuous, the graph of $\varphi_a$ over $[0, T_0]$ converges, in Hausdorff distance $\delta_a \to 0$, to the completed graph of $\overline{\varphi}$ over $[0, T_0]$. That completed graph is $\lbrace (\overline{\varphi}^{-1}(y), y) : 0 \le y \le \overline{\varphi}(T_0) \rbrace$: $g$ is first at $t$ at the level $\overline{\varphi}(t)$, so $\overline{\varphi}^{-1}(\overline{\varphi}(t)) = t$; and $\overline{\varphi}^{-1} = t$ on each vertical segment at $t$.
+*Step 3 (exchange the axes).* The graph of $\varphi_a$ becomes the graph of $\varphi_a^{-1}$, and the completed graph of $\overline{\varphi}$ becomes the graph of $\overline{\varphi}^{-1}$, as the running maximum is continuous. So the graphs of $\varphi_a^{-1}$ converge to the graph of $\overline{\varphi}^{-1}$ in Attouch–Wets distance.
 
-*Step 4 (inverses).* As $\overline{\varphi}^{-1}$ is finite, $\overline{\varphi}(t) \to \infty$; take $T_0$ as in Step 3 with $\overline{\varphi}(T_0) > X$. By Theorem 2′, $\varphi_a(T_0) > X$ for large $a$. For $x \in [0, X]$, the point $(\varphi_a^{-1}(x), x)$ lies on the graph of $\varphi_a$ over $[0, T_0]$, so it is within $\delta_a$ of some point $(\overline{\varphi}^{-1}(y), y)$ of the completed graph. So $|x - y| \le \delta_a$, and
+*Step 4 (uniform convergence).* Fix $X > 0$. The point of the limit graph above $X + 1$ is a limit of points of the graphs of $\varphi_a^{-1}$; as these functions are non-decreasing, they are bounded on $[0, X]$, uniformly for large $a$. So there are $\delta_a \to 0$ such that, for $x \in [0, X]$, the point $(x, \varphi_a^{-1}(x))$ is within $\delta_a$ of some point $(y, \overline{\varphi}^{-1}(y))$. Then $|x - y| \le \delta_a$, and
 
 $$|\varphi_a^{-1}(x) - \overline{\varphi}^{-1}(x)| \le \delta_a + \omega(\delta_a),$$
 
-where $\omega$ is the modulus of continuity of $\overline{\varphi}^{-1}$ on $[0, \overline{\varphi}(T_0)]$. This tends to $0$, uniformly in $x \in [0, X]$. ∎
+where $\omega$ is the modulus of continuity of $\overline{\varphi}^{-1}$ on $[0, X + 1]$. This tends to $0$, uniformly in $x \in [0, X]$. ∎
 
 ## References
 

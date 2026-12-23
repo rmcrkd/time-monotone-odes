@@ -97,40 +97,25 @@ theorem BlockedBelowAbove.nonneg (hP : BlockedBelowAbove f τ ξ) (hf : TimeMono
     ((hf.continuous.tendsto (τ, ξ)).comp hline).mono_left nhdsWithin_le_nhds
   exact hfreq ((hlim.eventually (gt_mem_nhds (not_le.mp hneg))).mono fun s hs ↦ hs.not_gt)
 
-theorem isClosed_zeroLevels (hf : TimeMonotone f) (t : ℝ) : IsClosed (zeroLevels f ξ t) :=
-  isClosed_Ici.inter (isClosed_le (hf.continuous_level t) continuous_const)
+/-- A level is at or below the barrier exactly when it is at or below every zero level. -/
+theorem coe_le_barrier_iff {t x : ℝ} :
+    (x : EReal) ≤ barrier f ξ t ↔ ∀ y ∈ zeroLevels f ξ t, x ≤ y := by
+  simp [barrier, le_sInf_iff]
 
-theorem bddBelow_zeroLevels (t : ℝ) : BddBelow (zeroLevels f ξ t) :=
-  ⟨ξ, fun _ hx ↦ hx.1⟩
+theorem le_barrier (t : ℝ) : (ξ : EReal) ≤ barrier f ξ t :=
+  coe_le_barrier_iff.mpr fun _ hy ↦ hy.1
 
-/-- Where some zero level exists, the barrier is one. -/
-theorem barrier_mem_of_nonempty (hf : TimeMonotone f) {t : ℝ}
-    (hne : (zeroLevels f ξ t).Nonempty) : barrier f ξ t ∈ zeroLevels f ξ t :=
-  (isClosed_zeroLevels hf t).csInf_mem hne (bddBelow_zeroLevels t)
-
-theorem barrier_mem (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ) {t : ℝ} (ht : τ ≤ t) :
-    barrier f ξ t ∈ zeroLevels f ξ t :=
-  barrier_mem_of_nonempty hf (hB t ht)
-
-theorem le_barrier (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ) {t : ℝ} (ht : τ ≤ t) :
-    ξ ≤ barrier f ξ t :=
-  (barrier_mem hf hB ht).1
+theorem barrier_le {t x : ℝ} (hξx : ξ ≤ x) (hx : f t x ≤ 0) : barrier f ξ t ≤ x :=
+  sInf_le ⟨x, ⟨hξx, hx⟩, rfl⟩
 
 /-- Below the barrier the field is positive: `f t x > 0` for `ξ ≤ x < barrier t`. -/
-theorem pos_of_lt_barrier {t x : ℝ} (hx : ξ ≤ x) (hxb : x < barrier f ξ t) : 0 < f t x := by
-  by_contra h
-  exact absurd (csInf_le (bddBelow_zeroLevels t) ⟨hx, not_lt.mp h⟩) (not_le.mpr hxb)
+theorem pos_of_lt_barrier {t x : ℝ} (hx : ξ ≤ x) (hxb : (x : EReal) < barrier f ξ t) : 0 < f t x :=
+  not_le.mp fun h ↦ (barrier_le hx h).not_gt hxb
 
-/-- Below every zero level, `f t ·` is positive at the levels in `[ξ, x)`. -/
-theorem pos_of_lt_of_belowZeroLevels {t x y : ℝ} (hx : BelowZeroLevels f ξ t x) (hy : ξ ≤ y)
-    (hyx : y < x) : 0 < f t y := by
-  by_contra h
-  exact absurd (hx y ⟨hy, not_lt.mp h⟩) (not_le.mpr hyx)
-
-/-- At a level at or above `ξ` which lies below every zero level, `f t ·` is non-negative: by
-continuity from the positive levels below it, or at `ξ` itself from `f τ ξ ≥ 0`. -/
-theorem nonneg_of_belowZeroLevels (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ) {t x : ℝ} (ht : τ ≤ t)
-    (hξx : ξ ≤ x) (hx : BelowZeroLevels f ξ t x) : 0 ≤ f t x := by
+/-- Up to the barrier the field is non-negative: by continuity from the positive levels below, or at
+`ξ` itself from `f τ ξ ≥ 0`. -/
+theorem nonneg_of_le_barrier (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ) {t x : ℝ} (ht : τ ≤ t)
+    (hξx : ξ ≤ x) (hx : (x : EReal) ≤ barrier f ξ t) : 0 ≤ f t x := by
   rcases eq_or_lt_of_le hξx with h | h
   · rw [← h]
     exact le_trans h₀ (hf.mono ξ ht)
@@ -140,20 +125,11 @@ theorem nonneg_of_belowZeroLevels (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ) {
     obtain ⟨y, ⟨hyneg, hyξ⟩, hyx⟩ :=
       (((hev.and (eventually_gt_nhds h)).filter_mono nhdsWithin_le_nhds).and
         (self_mem_nhdsWithin (s := Iio x))).exists
-    exact absurd (pos_of_lt_of_belowZeroLevels hx hyξ.le hyx) (not_lt.mpr hyneg.le)
-
-/-- The field vanishes on the barrier, wherever the barrier is finite. -/
-theorem apply_barrier_eq_zero (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ) (hB : FiniteBarrier f τ ξ)
-    {t : ℝ} (ht : τ ≤ t) : f t (barrier f ξ t) = 0 := by
-  have hmem := barrier_mem hf hB ht
-  exact le_antisymm hmem.2 (nonneg_of_belowZeroLevels hf h₀ ht hmem.1
-    (fun y hy ↦ csInf_le (bddBelow_zeroLevels t) hy))
+    exact (pos_of_lt_barrier hyξ.le ((EReal.coe_lt_coe_iff.mpr hyx).trans_le hx)).not_gt hyneg
 
 /-- The barrier is non-decreasing: a zero level at a time is one at every earlier time. -/
-theorem monotoneOn_barrier (hf : TimeMonotone f) (hB : FiniteBarrier f τ ξ) :
-    MonotoneOn (barrier f ξ) (Ici τ) := fun _ _ t ht hst ↦
-  csInf_le_csInf (bddBelow_zeroLevels _) (hB t ht) fun x hx ↦
-    ⟨hx.1, (hf.mono x hst).trans hx.2⟩
+theorem monotone_barrier (hf : TimeMonotone f) : Monotone (barrier f ξ) := fun _ _ hst ↦
+  sInf_le_sInf (image_mono fun x hx ↦ ⟨hx.1, (hf.mono x hst).trans hx.2⟩)
 
 end barrier
 
@@ -161,15 +137,10 @@ section bounds
 
 variable {T : ℝ} {φ : ℝ → ℝ}
 
-/-- Where the barrier is finite, a solution within the bounds is at or below it. -/
-theorem WithinBounds.le_barrier (hW : WithinBounds f τ ξ T φ) (hf : TimeMonotone f)
-    (hB : FiniteBarrier f τ ξ) {t : ℝ} (ht : t ∈ Ico τ T) : φ t ≤ barrier f ξ t :=
-  (hW t ht).2 _ (barrier_mem hf hB ht.1)
-
 /-- Along a solution within the bounds the field is non-negative. -/
 theorem nonneg_of_withinBounds (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ)
     (hW : WithinBounds f τ ξ T φ) {t : ℝ} (ht : t ∈ Ico τ T) : 0 ≤ f t (φ t) :=
-  nonneg_of_belowZeroLevels hf h₀ ht.1 (hW t ht).1 (hW t ht).2
+  nonneg_of_le_barrier hf h₀ ht.1 (hW t ht).1 (hW t ht).2
 
 /-- A solution of `x' = g (t, x)` that does not fall below its start `ξ` has `g τ ξ ≥ 0`. -/
 theorem IsSolution.nonneg_start {g : ℝ → ℝ → ℝ} (hφ : IsSolution g τ ξ T φ) (hT : τ < T)

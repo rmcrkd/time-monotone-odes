@@ -138,7 +138,7 @@ theorem le_of_withinBounds (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ) {T₁ T�
       exact ⟨hx, by linarith⟩
     obtain ⟨t, ht, htδ, hgt⟩ := hclose (c r - r) (by linarith [hc_gt r hr.1])
     have htT₁ : t ∈ Ico τ T₁ := ⟨hr.1.trans ht.1.le, ht.2.trans_lt ht₁T₁⟩
-    have h1 : φ t ≤ φ r := (bφ t htT₁).2 _ (hbar t (by linarith))
+    have h1 : φ t ≤ φ r := coe_le_barrier_iff.mp (bφ t htT₁).2 _ (hbar t (by linarith))
     have h2 : ψ (c r) ≤ ψ (c t) :=
       mψ hcr (hmaps t ⟨hr.1.trans ht.1.le, ht.2⟩) (hc_mono r t ht.1.le)
     have hgt' : ψ (c t) - φ t < 0 := hgt
