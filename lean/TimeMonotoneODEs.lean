@@ -9,13 +9,20 @@ public import TimeMonotoneODEs.Basic
 public import TimeMonotoneODEs.Defs
 public import TimeMonotoneODEs.ForMathlib.Crossing
 public import TimeMonotoneODEs.ForMathlib.Peano
+public import TimeMonotoneODEs.ForMathlib.Polya
 public import TimeMonotoneODEs.Further.Existence
+public import TimeMonotoneODEs.Further.FastReversion
+public import TimeMonotoneODEs.Further.HausdorffLimit
 public import TimeMonotoneODEs.Further.LimitSharpness
+public import TimeMonotoneODEs.Further.LimitZeroPath
+public import TimeMonotoneODEs.Further.MaximalSolution
 public import TimeMonotoneODEs.Further.Sharpness
 public import TimeMonotoneODEs.Further.Sharpness.BlockedBelow
 public import TimeMonotoneODEs.Further.Sharpness.BlockedLevel
 public import TimeMonotoneODEs.Further.Sharpness.Field
 public import TimeMonotoneODEs.Further.Sharpness.Profile
+public import TimeMonotoneODEs.Further.UniformLimit
+public import TimeMonotoneODEs.Further.ZeroPath
 public import TimeMonotoneODEs.SingularLimit
 public import TimeMonotoneODEs.SingularLimit.Bounds
 public import TimeMonotoneODEs.SingularLimit.Graph
@@ -46,12 +53,20 @@ repository.
 
 Nothing in the main results depends on these. They are in `Further/`.
 
+* `Further/ZeroPath.lean`: the zero paths are exactly the upper semicontinuous functions
+  (`TimeMonotoneODEs.upperSemicontinuous_iff_exists_zeroPath`).
 * `Further/Sharpness.lean`: the hypotheses of Result 1 are sharp (`TimeMonotoneODEs.sharpness`,
   `TimeMonotoneODEs.sharpness_start`, `TimeMonotoneODEs.zeroPath_eq_essLimsup_tfae`).
+* `Further/MaximalSolution.lean`: a maximal solution exists
+  (`TimeMonotoneODEs.exists_isMaximalSolution`), and under the hypotheses of Result 1 it is the only
+  one (`TimeMonotoneODEs.IsMaximalSolution.eqOn`).
 * `Further/LimitSharpness.lean`: the hypothesis (C) of Result 2 is sharp
-  (`TimeMonotoneODEs.sharpness_limit`).
-* `Further/Existence.lean`: solutions exist (`TimeMonotoneODEs.exists_isSolution`,
-  `TimeMonotoneODEs.exists_isSolution_forall`).
+  (`TimeMonotoneODEs.strictBarrierEqRightLim_iff`).
+* `Further/LimitZeroPath.lean`: the limit without (C), if the zero paths converge.
+* `Further/UniformLimit.lean`: uniform convergence of the solutions, or of their inverses
+  (`TimeMonotoneODEs.singularLimit_uniform`, `TimeMonotoneODEs.singularLimit_firstTime`).
+* `Further/HausdorffLimit.lean`: Hausdorff convergence of the graphs up to a fixed time.
+* `Further/FastReversion.lean`: the fast-reversion limit (`TimeMonotoneODEs.fastReversion`).
 
 ## Layout
 

@@ -5,8 +5,8 @@ Authors: Ryan McCrickerd
 -/
 module
 
+public import TimeMonotoneODEs.Basic
 public import TimeMonotoneODEs.ForMathlib.Peano
-public import TimeMonotoneODEs.Uniqueness
 
 /-!
 # Existence
@@ -14,10 +14,6 @@ public import TimeMonotoneODEs.Uniqueness
 ## Main statements
 
 * `exists_isSolution`: a solution exists from every start, for a short time (Peano's theorem).
-* `exists_isSolution_of_finiteBarrier`: under (B), if `f τ ξ ≥ 0`, a solution exists on `[τ, T)` for
-  every `T`.
-* `exists_isSolution_forall`: under (P), (Z) and (B), one function solves the equation on `[τ, T)`
-  for every `T`: with `uniqueness`, there is exactly one global solution.
 * `ArrivesFromBelow.of_pos`: a solution arrives from below at every point where the field is
   positive.
 
@@ -70,29 +66,6 @@ theorem exists_isSolution (hf : Continuous (uncurry f)) (τ ξ : ℝ) :
   obtain ⟨r, hr, φ, hφτ, hφ⟩ := exists_solution_near hf τ ξ
   have hsub : Ico τ (τ + r) ⊆ Icc (τ - r) (τ + r) := fun t ht ↦ ⟨by linarith [ht.1], ht.2.le⟩
   exact ⟨τ + r, by linarith, φ, hφτ, fun t ht ↦ (hφ t (hsub ht)).mono hsub⟩
-
-/-- Under (B), if `f τ ξ ≥ 0`, a solution exists on `[τ, T)` for every `T`: one that stays between
-`ξ` and a zero level at the time `T`. -/
-theorem exists_isSolution_of_finiteBarrier (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ)
-    (hB : FiniteBarrier f τ ξ) (T : ℝ) : ∃ φ, IsSolution f τ ξ T φ := by
-  rcases lt_or_ge T τ with hT | hT
-  · exact ⟨fun _ ↦ ξ, rfl, fun t ht ↦ absurd (ht.1.trans_lt ht.2) hT.not_gt⟩
-  obtain ⟨y, hξy, hy⟩ := hB T hT
-  obtain ⟨φ, hφτ, hφ, -⟩ := exists_solution_mem_Icc hf.continuous hT ⟨le_rfl, hξy⟩
-    (fun t ht ↦ h₀.trans (hf.mono ξ ht.1)) fun t ht ↦ (hf.mono _ ht.2).trans hy
-  exact ⟨φ, hφτ, fun t ht ↦ (hφ t (Ico_subset_Icc_self ht)).mono Ico_subset_Icc_self⟩
-
-/-- Under (P), (Z) and (B), a global solution exists. By `uniqueness`, it is the only one. -/
-theorem exists_isSolution_forall (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ ξ)
-    (hZ : ZeroPathEqEssLimsup f τ ξ) (hB : FiniteBarrier f τ ξ) :
-    ∃ φ, ∀ T, IsSolution f τ ξ T φ := by
-  choose ψ hψ using exists_isSolution_of_finiteBarrier hf (hP.nonneg hf) hB
-  -- at the time `t`, take the value of the solution on `[τ, t + 1)`
-  have heq : ∀ T, EqOn (fun t ↦ ψ (t + 1) t) (ψ T) (Ico τ T) := fun T t ht ↦
-    uniqueness hf hP hZ (hψ (t + 1)) (hψ T) ⟨ht.1, lt_min (lt_add_one t) ht.2⟩
-  refine ⟨fun t ↦ ψ (t + 1) t, fun T ↦ ⟨(hψ (τ + 1)).init, fun t ht ↦ ?_⟩⟩
-  have := ((hψ T).deriv t ht).congr_of_mem (heq T) ht
-  rwa [← heq T ht] at this
 
 /-- A solution arrives from below at every point where the field is positive: one through the point,
 followed back in time. -/

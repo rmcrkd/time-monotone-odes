@@ -1,12 +1,12 @@
 # Hypotheses
 
-Notation is in [setting.md](setting.md). (Z), (P) and (B) read only the zero path: $f(t, x) > 0$ exactly when $t > \zeta(x)$. (C) also reads where $f < 0$. (Z) and (P) are stated with essential limits of $\zeta$, which ignore null sets of levels.
+Notation is in [setting.md](setting.md). (Z) and (P) read only the zero path: $f(t, x) > 0$ exactly when $t > \zeta(x)$. (C) also reads where $f < 0$. (Z) and (P) are stated with essential limits of $\zeta$, which ignore null sets of levels.
 
 **(Z)** At every level $x$,
 
 $$\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y).$$
 
-Since $\zeta$ is upper semicontinuous, the inequality $\ge$ always holds. So (Z) says: for every time $s < \zeta(x)$, the levels $y$ near $x$ with $f(s, y) \le 0$ have positive measure. It holds at every level where $\zeta$ is continuous from one side; for example, if each $f(\cdot, x)$ is strictly increasing, then $\zeta$ is continuous. Theorem 1 uses (Z) only at the levels $x > \xi$ with $\zeta(x) > \tau$. What (Z) means, with pictures: [ess-lim-sup.md](ess-lim-sup.md).
+Since $\zeta$ is upper semicontinuous, the inequality $\ge$ always holds. So (Z) says: for every time $s < \zeta(x)$, the levels $y$ near $x$ with $f(s, y) \le 0$ have positive measure. It holds at every level where $\zeta$ is continuous from one side, and so everywhere if each $f(\cdot, x)$ is strictly increasing ([zero-path.md](zero-path.md)). Theorem 1 uses (Z) only at the levels $x > \xi$ with $\zeta(x) > \tau$. What (Z) means, with pictures: [ess-lim-sup.md](ess-lim-sup.md).
 
 **(P)** The start is *blocked below*, and *blocked above* if $\tau < \zeta(\xi)$:
 
@@ -27,8 +27,6 @@ Fix a zero path with (Z). The *viable* starts are those where $f > 0$ and those 
 In the [uniqueness figure](../figures/uniqueness.svg), (P) holds at $(1.5, 1)$, under a flat part of the barrier. Blocked below fails on the top edge of each shaded strip above the level $2$, before its right end; blocked above fails on the needle at the level $4$, before time $7$.
 
 If $f(\tau, \cdot) > 0$ at almost every level just below $\xi$, then $\zeta < \tau$ there, so blocked below holds, and (Z) at $\xi$ gives blocked above. So, under (Z), (P) holds at every start where a solution arrives from below ([Proposition 1](uniqueness.md#starts-where-a-solution-arrives-from-below)). The classes of starts are ordered [below](#starting-points).
-
-**(B)** The barrier is finite: $\overline{\varphi}(t) < \infty$ for every $t \ge \tau$. Only the existence of a global solution uses (B).
 
 **(C)** The strict barrier is the right-continuous version of the barrier. Only the singular limit uses (C); it is stated and discussed [there](singular-limit.md#statement).
 
@@ -59,7 +57,7 @@ Another condition at the start also gives uniqueness: $f(\tau, \cdot) \ge 0$ on 
 
 ## In Lean
 
-The definitions are in [Defs.lean](../lean/TimeMonotoneODEs/Defs.lean): `BlockedBelowAbove` is (P), `ZeroPathEqEssLimsup` is (Z), `FiniteBarrier` is (B), and `StrictBarrierEqRightLim` is (C). Where Lean differs in form:
+The definitions are in [Defs.lean](../lean/TimeMonotoneODEs/Defs.lean): `BlockedBelowAbove` is (P), `ZeroPathEqEssLimsup` is (Z), and `StrictBarrierEqRightLim` is (C). Where Lean differs in form:
 
 - `∃ᶠ s in 𝓝[>] 0` reads: for arbitrarily small $s > 0$. The zero path is compared with times in `EReal`.
 - `essLimsup` is the upper limit along `𝓝[≠] x ⊓ ae volume`: near $x$, not at $x$, ignoring null sets.

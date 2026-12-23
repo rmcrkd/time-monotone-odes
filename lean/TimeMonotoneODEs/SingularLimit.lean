@@ -22,8 +22,6 @@ maximal solution of `ε x' = g ε (t, x)`, `x (τ) = ξ`, between `ξ` and the b
 * `singularLimit_tendsto`: under (C), `φ ε t` tends to the barrier wherever it is continuous.
 * `singularLimit_graph`: under (C), the graphs converge in Attouch–Wets distance to the completed
   graph of the barrier.
-* `singularLimit_tendsto_of_fixed`, `singularLimit_graph_of_fixed`: if the field does not move, the
-  same holds without (C), and the limit at every `t > τ`.
 
 ## References
 
@@ -71,22 +69,5 @@ theorem singularLimit_graph (h : SingularFamily f τ ξ g φ) (hC : StrictBarrie
     hmono le_barrier (fun t ht y hy ↦ h.eventually_lt ht hy) fun s hs t hst y hy ↦ ?_
   have h₁ := ((singularLimit_bounds h hs).2.trans_eq (hC s hs.le)).trans (hmono.rightLim_le hst)
   exact (eventually_lt_of_limsup_lt (h₁.trans_lt hy)).mono fun ε hε ↦ hε.le
-
-/-- If the field does not move, the solutions tend to the barrier at every `t > τ`, without (C). -/
-theorem singularLimit_tendsto_of_fixed (h : SingularFamily f τ ξ (fun _ ↦ f) φ) (ht : τ < t) :
-    Tendsto (fun ε ↦ φ ε t) (𝓝[>] 0) (𝓝 (barrier f ξ t)) :=
-  tendsto_of_le_liminf_of_limsup_le (singularLimit_bounds h ht).1
-    (limsup_le_of_le (h := eventually_mem_nhdsWithin.mono fun ε hε ↦ (h.bounds ε hε t ht.le).2))
-
-/-- If the field does not move, the graphs converge to the completed graph of the barrier, without
-(C). -/
-theorem singularLimit_graph_of_fixed (h : SingularFamily f τ ξ (fun _ ↦ f) φ) :
-    TendstoAttouchWets (fun ε ↦ graph (φ ε) τ) (𝓝[>] 0) (completedGraph (barrier f ξ) τ ξ) := by
-  have hε : ∀ᶠ ε : ℝ in 𝓝[>] 0, 0 < ε := self_mem_nhdsWithin
-  have hmono := monotone_barrier (ξ := ξ) h.timeMonotone_limit
-  exact tendstoAttouchWets_graph (hε.mono fun ε hε ↦ (h.solution ε hε).init)
-    (hε.mono fun ε hε ↦ (h.solution ε hε).continuousOn) (hε.mono fun ε hε ↦ h.monotoneOn hε)
-    hmono le_barrier (fun t ht y hy ↦ h.eventually_lt ht hy) fun s hs t hst y hy ↦
-      hε.mono fun ε hε ↦ ((h.bounds ε hε s hs.le).2.trans (hmono hst.le)).trans hy.le
 
 end TimeMonotoneODEs

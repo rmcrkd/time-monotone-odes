@@ -131,6 +131,17 @@ theorem nonneg_of_le_barrier (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ) {t x :
 theorem monotone_barrier (hf : TimeMonotone f) : Monotone (barrier f ξ) := fun _ _ hst ↦
   sInf_le_sInf (image_mono fun x hx ↦ ⟨hx.1, (hf.mono x hst).trans hx.2⟩)
 
+/-- The right limit of the barrier is at most the strict barrier: a level at which `f s ·` is
+negative is at or above the barrier just after `s`. -/
+theorem rightLim_barrier_le_strictBarrier (hf : TimeMonotone f) (s : ℝ) :
+    Function.rightLim (barrier f ξ) s ≤ strictBarrier f ξ s := by
+  refine le_sInf ?_
+  rintro _ ⟨x, ⟨hξx, hx⟩, rfl⟩
+  have h : ∀ᶠ u in 𝓝[>] s, f u x < 0 :=
+    nhdsWithin_le_nhds ((hf.continuous_time x).continuousAt.eventually (gt_mem_nhds hx))
+  obtain ⟨u, hu, hsu⟩ := (h.and self_mem_nhdsWithin).exists
+  exact ((monotone_barrier hf).rightLim_le hsu).trans (barrier_le hξx hu.le)
+
 end barrier
 
 section bounds

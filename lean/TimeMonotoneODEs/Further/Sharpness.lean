@@ -8,6 +8,7 @@ module
 public import TimeMonotoneODEs.Further.Existence
 public import TimeMonotoneODEs.Further.Sharpness.BlockedBelow
 public import TimeMonotoneODEs.Further.Sharpness.BlockedLevel
+public import TimeMonotoneODEs.Uniqueness
 
 /-!
 # Sharpness of (Z) and (P)

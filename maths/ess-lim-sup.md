@@ -12,7 +12,7 @@ where the essential supremum over a set of levels is the least $s$ with $\zeta \
 
 **(Z)** At every level $x$, $\zeta(x)$ equals the essential upper limit of $\zeta$ at $x$.
 
-As $\zeta$ is upper semicontinuous, $\zeta(x)$ is never below its essential upper limit. So (Z) at $x$ says: for every time $s < \zeta(x)$, the levels near $x$ that are still blocked after time $s$, where $\zeta > s$, have positive measure in every interval around $x$.
+As $\zeta$ is upper semicontinuous ([zero-path.md](zero-path.md)), $\zeta(x)$ is never below its essential upper limit. So (Z) at $x$ says: for every time $s < \zeta(x)$, the levels near $x$ that are still blocked after time $s$, where $\zeta > s$, have positive measure in every interval around $x$.
 
 There is a second way to say it. Among the upper semicontinuous functions that equal $\zeta$ at almost every level, there is a smallest one: $\zeta^\sharp$, the essential upper limit of $\zeta$ as a function of $x$. (Z) says that $\zeta = \zeta^\sharp$. So a zero path with (Z) is fixed by its values at almost every level, and it holds nothing more.
 

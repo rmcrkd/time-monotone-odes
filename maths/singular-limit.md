@@ -43,26 +43,44 @@ These graphs are closed and unbounded. Closed sets $\Gamma_\varepsilon$ converge
 
 $$\sup_{|p| \le R} \big| d(p, \Gamma_\varepsilon) - d(p, \Gamma) \big| \to 0 \quad \text{for every } R,$$
 
-where $d(p, \Gamma)$ is the distance from the point $p$ to the set ([Beer 1993](#beer1993topologies), Chapter 3). This is Hausdorff convergence on bounded sets, without trouble at their edges: nothing is cut. If a graph is cut at a time $T$ at which the barrier jumps, the limit need not exist, as the second example below shows. Over $[\tau, T]$, with the barrier finite and continuous at $T$, part 2 gives convergence in the usual Hausdorff distance, which for completed graphs is Skorokhod's $M_2$ convergence ([Whitt 2002](#whitt2002stochastic)).
+where $d(p, \Gamma)$ is the distance from the point $p$ to the set ([Beer 1993](#beer1993topologies), Chapter 3). This is Hausdorff convergence on bounded sets, without trouble at their edges: nothing is cut. If a graph is cut at a time $T$ at which the barrier jumps, the limit need not exist, as the second example below shows. The [corollary](#uniform-convergence) gives the usual Hausdorff distance up to a suitable time $T$, which for completed graphs is Skorokhod's $M_2$ convergence ([Whitt 2002](#whitt2002stochastic)).
+
+## Uniform convergence
+
+Where the barrier is continuous, or strictly increasing, the convergence of graphs is uniform convergence. For a non-decreasing path $\psi$, let
+
+$$\psi^{-1}(x) := \inf\lbrace t \ge \tau : \psi(t) \ge x \rbrace$$
+
+be the first time at which it comes to the level $x$: its inverse, if it is continuous and strictly increasing.
+
+**Corollary.** Assume (C), or only that the graphs converge as in part 2.
+
+1. If the barrier is continuous and finite, then $\varphi_\varepsilon \to \overline{\varphi}$ uniformly on compact subsets of $(\tau, \infty)$, and of $[\tau, \infty)$ if $\overline{\varphi}(\tau) = \xi$.
+2. If the barrier is strictly increasing as long as it is finite, then $\varphi_\varepsilon^{-1} \to \overline{\varphi}^{-1}$ uniformly on $[\xi, X]$, for every level $X$ that the barrier passes.
+3. If the barrier is continuous and finite at a time $T > \tau$, then the graphs over $[\tau, T]$ converge in Hausdorff distance to the completed graph over $[\tau, T]$.
+
+*Status:* proved in Lean ([statement](#in-lean)). There, part 1 is local: on $[a, b]$, if the barrier is continuous at each time of $[a, b]$ and finite.
+
+By [zero-path.md](zero-path.md), $\overline{\varphi}^{-1}(x)$ is the running maximum of $\zeta$ over $[\xi, x)$, or $\tau$ if that is larger. Part 2 applies if each $f(\cdot, x)$ is strictly increasing and $f(t, \xi) > 0$ for $t > \tau$. This is the case of the [fast-reversion limit](fast-reversion.md), where the barrier can jump, but the inverses converge uniformly.
+
+**Proof.** The paths are non-decreasing. So, by the convergence of graphs, for $s < t$ and small $\varepsilon$: if $\overline{\varphi}(t) < y$, then $\varphi_\varepsilon(s) < y$; and if $\overline{\varphi}(s) > y$, then $\varphi_\varepsilon(t) > y$. Under part 1, this gives convergence at each time. Under part 2, the barrier is above $x$ at every time after $\overline{\varphi}^{-1}(x)$, so it gives $\varphi_\varepsilon^{-1}(x) \to \overline{\varphi}^{-1}(x)$ at each level; and $\overline{\varphi}^{-1}$ is continuous, as the barrier is not constant on any interval. Non-decreasing functions that converge at each point to a continuous limit converge uniformly on compact intervals (Pólya). For part 3, near the time $T$ replace a point past $T$ by the point of the same graph at $T$; it is close, as $\varphi_\varepsilon(T) \to \overline{\varphi}(T)$. ∎
 
 ## (C) is sharp
 
 (C) holds if each $f(\cdot, x)$ is strictly increasing: if $s < t$ and $x := \overline{\varphi}(t) < \infty$, then $f(s, x) < f(t, x) \le 0$, so $\overline\varphi^\ast(s) \le \overline{\varphi}(t)$. It fails where $f$ touches zero without a change of sign over a period of time.
 
-**Theorem 2′.** If (C) fails, there is a time at which the barrier is continuous, but at which the solutions for $f_\varepsilon = f + \sqrt{\varepsilon}$ do not tend to it.
+**Theorem 2′.** Let $f$ be time-monotone with $f(\tau, \xi) \ge 0$. Then (C) holds if and only if, for every family $f_\varepsilon \to f$, the solutions tend to the barrier at every time $t > \tau$ at which it is continuous.
 
-*Status:* proved in Lean (`sharpness_limit`).
+*Status:* proved in Lean ([statement](#in-lean)).
 
-If $f(\tau, \xi) \ge 0$, such solutions exist, by Peano's theorem. So for such $f$, (C) is exactly the condition under which part 1 holds for every family $f_\varepsilon \to f$.
-
-**Proof.** As $\lbrace f < 0 \rbrace$ is open, $\overline{\varphi}(s+) \le \overline\varphi^\ast(s)$ always. If (C) fails at $s$, take $M$ strictly between the two. Then $f(s, \cdot) \ge 0$ on $[\xi, M]$, and by (N) also at later times. So the solutions for $f + \sqrt{\varepsilon}$ rise there at speed at least $1/\sqrt{\varepsilon}$, and pass $M$ just after $s$. But $\overline{\varphi} < M$ just after $s$. ∎
+**Proof.** One direction is Theorem 2. For the other, let (C) fail, and let $f_\varepsilon := f + \sqrt{\varepsilon}$; solutions within the bounds exist ([uniqueness.md](uniqueness.md#statement)). As $\lbrace f < 0 \rbrace$ is open, $\overline{\varphi}(s+) \le \overline\varphi^\ast(s)$ always. If (C) fails at $s$, take $M$ strictly between the two. Then $f(s, \cdot) \ge 0$ on $[\xi, M]$, and by (N) also at later times. So the solutions for $f + \sqrt{\varepsilon}$ rise there at speed at least $1/\sqrt{\varepsilon}$, and pass $M$ just after $s$. But $\overline{\varphi} < M$ just after $s$, also at times at which it is continuous. ∎
 
 Two examples; each $f_\varepsilon$ in them is time-monotone, with (P) and (Z).
 
 - **Without (C), the limit depends on the family.** Let $f(t, x) := (x - 1)^2 (2 - x)$, from the start $(0, 0)$, so $\overline{\varphi} = 1$ and $\overline\varphi^\ast = 2$. For $f - \varepsilon$ the solutions tend to $1$; for $f + \varepsilon$ they pass the level $1$ and tend to $2$.
 - **At a jump, no limit.** Let $f(t, x) := t - \zeta(x)$ with $\zeta$ continuous, $\zeta(x) = x$ for $x \le 1$, $2 - x$ on $[1, 3/2]$ and $x - 1$ for $x \ge 3/2$, from the start $(0, -1)$. The field is strictly increasing in time, and the barrier jumps at $t = 1$ from $1$ to $2$. At $t = 1$ the solutions for $f - \varepsilon^{1/3}$ tend to $1$, and those for $f + \varepsilon^{1/3}$ tend to $2$.
 
-**Remark (convergence of the zero paths).** Parts 1 and 2 also hold if (C) is replaced by a condition on the family: $\zeta_\varepsilon(x) \to \zeta(x)$ at every level $x \ge \xi$, where $\zeta_\varepsilon$ is the zero path of $f_\varepsilon$. For let $t' > t$ with $y := \overline{\varphi}(t') < \infty$. Then $\zeta(y) \ge t' > t$, so $f_\varepsilon(t, y) \le 0$ for small $\varepsilon$, and $\varphi_\varepsilon(t) \le y$. This is often easy to check, and it covers a fixed field. Neither condition implies the other, and this one is not sharp: in the first example, the zero path of $f + \varepsilon^3$ at the level $1$ does not converge, but the solutions still tend to $1$, as they pass this level too slowly.
+**Remark (convergence of the zero paths).** Parts 1 and 2 also hold if (C) is replaced by a condition on the family: $\zeta_\varepsilon(x) \to \zeta(x)$ at every level $x \ge \xi$, where $\zeta_\varepsilon$ is the zero path of $f_\varepsilon$. For let $t' > t$ with $y := \overline{\varphi}(t') < \infty$. Then $\zeta(y) \ge t' > t$, so $f_\varepsilon(t, y) \le 0$ for small $\varepsilon$, and $\varphi_\varepsilon(t) \le y$. This is often easy to check, and it covers a fixed field. Neither condition implies the other, and this one is not sharp: in the first example, the zero path of $f + \varepsilon^3$ at the level $1$ does not converge, but the solutions still tend to $1$, as they pass this level too slowly. *Status:* the first sentence is proved in Lean ([statement](#in-lean)); the rest is checked on paper.
 
 ## Proof of Theorem 2
 
@@ -87,7 +105,12 @@ By the first, $\limsup d(p, \Gamma_\varepsilon) \le d(p, \Gamma)$ for each point
 
 ## In Lean
 
-In [SingularLimit.lean](../lean/TimeMonotoneODEs/SingularLimit.lean): `singularLimit_bounds`, `singularLimit_tendsto` and `singularLimit_graph` are Theorem 2, in this order, and `singularLimit_tendsto_of_fixed` and `singularLimit_graph_of_fixed` its last sentence. Theorem 2′ is `sharpness_limit`, in [LimitSharpness.lean](../lean/TimeMonotoneODEs/Further/LimitSharpness.lean).
+In [SingularLimit.lean](../lean/TimeMonotoneODEs/SingularLimit.lean): `singularLimit_bounds`, `singularLimit_tendsto` and `singularLimit_graph` are Theorem 2, in this order. The rest is in [Further/](../lean/TimeMonotoneODEs/Further/):
+
+- [LimitZeroPath.lean](../lean/TimeMonotoneODEs/Further/LimitZeroPath.lean): `singularLimit_tendsto_of_fixed` and `singularLimit_graph_of_fixed`, the last sentence of Theorem 2; `singularLimit_tendsto_of_zeroPath` and `singularLimit_graph_of_zeroPath`, the remark;
+- [UniformLimit.lean](../lean/TimeMonotoneODEs/Further/UniformLimit.lean): `singularLimit_uniform` and `singularLimit_firstTime`, parts 1 and 2 of the corollary, and the same for any graphs that converge; `firstTime` is the inverse;
+- [HausdorffLimit.lean](../lean/TimeMonotoneODEs/Further/HausdorffLimit.lean): `singularLimit_hausdorffDist`, part 3;
+- [LimitSharpness.lean](../lean/TimeMonotoneODEs/Further/LimitSharpness.lean): `strictBarrierEqRightLim_iff`, Theorem 2′.
 
 `SingularFamily` holds the setting: the fields `g ε`, their convergence, and the solutions `φ ε`, with values in $[-\infty, \infty]$ (`IsMaximalSolution`). (C) is `StrictBarrierEqRightLim`. `completedGraph` is the set of points above, and `TendstoAttouchWets` says that the distance functions converge locally uniformly. Lean's distance on $\mathbb{R}^2$ is the maximum of the two coordinate distances, not the Euclidean one; the two are within a factor $\sqrt{2}$, and give the same limits.
 

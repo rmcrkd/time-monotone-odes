@@ -24,8 +24,7 @@ the start is `(τ, ξ)`.
 * `barrier f ξ t`: the first level at or above `ξ` at which `f t ·` is not positive, in `EReal`.
 * `strictBarrier f ξ t`: the first level at or above `ξ` at which `f t ·` is negative, in `EReal`.
 * `WithinBounds f τ ξ T φ`: `ξ ≤ φ ≤ barrier` on `[τ, T)`.
-* `BlockedBelowAbove f τ ξ`, `ZeroPathEqEssLimsup f τ ξ`, `FiniteBarrier f τ ξ`: the hypotheses
-  (P), (Z), (B).
+* `BlockedBelowAbove f τ ξ`, `ZeroPathEqEssLimsup f τ ξ`: the hypotheses (P) and (Z).
 * `StrictBarrierEqRightLim f τ ξ`: the hypothesis (C).
 * `SingularFamily f τ ξ g φ`: the setting of the singular limit, `ε x' = g ε (t, x)` with `g ε → f`.
 * `PositiveBelowStart f τ ξ`: the conclusion of Proposition 1.
@@ -111,9 +110,6 @@ noncomputable def essLimsup (ζ : ℝ → EReal) (x : ℝ) : EReal :=
 zero path equals its essential upper limit. -/
 def ZeroPathEqEssLimsup (f : ℝ → ℝ → ℝ) (τ ξ : ℝ) : Prop :=
   ∀ x, ξ < x → (τ : EReal) < zeroPath f x → zeroPath f x = essLimsup (zeroPath f) x
-
-/-- The barrier is finite: at every time `t ≥ τ` some zero level exists. -/
-def FiniteBarrier : Prop := ∀ t ≥ τ, (zeroLevels f ξ t).Nonempty
 
 /-- (C): from the start on, the strict barrier is the right-continuous version of the barrier. -/
 def StrictBarrierEqRightLim : Prop :=

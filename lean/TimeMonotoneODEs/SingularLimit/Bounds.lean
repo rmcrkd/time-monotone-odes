@@ -71,6 +71,11 @@ theorem TimeMonotone.div_const (hf : TimeMonotone f) {ε : ℝ} (hε : 0 < ε) :
     TimeMonotone fun t x ↦ f t x / ε :=
   ⟨hf.continuous.div_const ε, fun _ _ hst x ↦ div_le_div_of_nonneg_right (hf.mono x hst) hε.le⟩
 
+/-- The shifted field `f + c` is time-monotone. -/
+theorem TimeMonotone.add_const (hf : TimeMonotone f) (c : ℝ) :
+    TimeMonotone fun t x ↦ f t x + c :=
+  ⟨hf.continuous.add_const c, fun _ _ hst x ↦ by simpa using hf.mono x hst⟩
+
 /-- Scaling the field does not move the barrier. -/
 theorem barrier_div_const {ε : ℝ} (hε : 0 < ε) :
     barrier (fun t x ↦ f t x / ε) ξ = barrier f ξ := by
