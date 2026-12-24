@@ -33,7 +33,7 @@ If the field does not move, $f_\varepsilon = f$, both parts hold without (C), an
 
 One fixed field, $f(t,x) = t - \zeta(x)$, with a Brownian zero path $\zeta$. As $\varepsilon$ falls, the solutions press against the barrier, and on each of its jumps they climb the vertical segment of the completed graph.
 
-The barriers may be infinite: where $\overline{\varphi}(t) = \infty$, the solutions tend to $\infty$, or have blown up. Uniqueness is not used; under the assumptions of Result 1, for each $f_\varepsilon$, the theorem applies to the unique solution. There is no rate, and nothing is differentiable, unlike in Tikhonov's theorem, which asks that the root of $f(t, \cdot) = 0$ be an isolated, stable rest point ([Tikhonov 1952](#tikhonov1952systems)).
+The barrier need not be finite: where $\overline{\varphi}(t) = \infty$, the solutions tend to $\infty$, or have blown up. Uniqueness is not used; under the assumptions of Result 1, for each $f_\varepsilon$, the theorem applies to the unique solution. There is no rate, and nothing is differentiable, unlike in Tikhonov's theorem, which asks that the root of $f(t, \cdot) = 0$ be an isolated, stable rest point ([Tikhonov 1952](#tikhonov1952systems)).
 
 ## Graphs, and the distance between them
 
@@ -43,7 +43,7 @@ These graphs are closed and unbounded. Closed sets $\Gamma_\varepsilon$ converge
 
 $$\sup_{|p| \le R} \big| d(p, \Gamma_\varepsilon) - d(p, \Gamma) \big| \to 0 \quad \text{for every } R,$$
 
-where $d(p, \Gamma)$ is the distance from the point $p$ to the set ([Beer 1993](#beer1993topologies), Chapter 3). This is Hausdorff convergence on bounded sets, without trouble at their edges: nothing is cut. If a graph is cut at a time $T$ at which the barrier jumps, the limit need not exist, as the second example below shows. The [corollary](#uniform-convergence) gives the usual Hausdorff distance up to a suitable time $T$, which for completed graphs is Skorokhod's $M_2$ convergence ([Whitt 2002](#whitt2002stochastic)).
+where $d(p, \Gamma)$ is the distance from the point $p$ to the set ([Beer 1993](#beer1993topologies), Chapter 3). This is Hausdorff convergence on bounded sets, without trouble at their edges: nothing is cut. So the barrier may be infinite: if it is infinite after a time $T$, its completed graph climbs to infinity by the time $T$, along a vertical half-line if the barrier jumps to $\infty$. If a graph is cut at a time $T$ at which the barrier jumps, the limit need not exist, as the second example below shows. The [corollary](#uniform-convergence) gives the usual Hausdorff distance up to a time $T$ at which the barrier is finite and continuous, which for completed graphs is Skorokhod's $M_2$ convergence ([Whitt 2002](#whitt2002stochastic)).
 
 ## Uniform convergence
 
@@ -80,7 +80,7 @@ Two examples; each $f_\varepsilon$ in them is time-monotone, with (P) and (Z).
 - **Without (C), the limit depends on the family.** Let $f(t, x) := (x - 1)^2 (2 - x)$, from the start $(0, 0)$, so $\overline{\varphi} = 1$ and $\overline\varphi^\ast = 2$. For $f - \varepsilon$ the solutions tend to $1$; for $f + \varepsilon$ they pass the level $1$ and tend to $2$.
 - **At a jump, no limit.** Let $f(t, x) := t - \zeta(x)$ with $\zeta$ continuous, $\zeta(x) = x$ for $x \le 1$, $2 - x$ on $[1, 3/2]$ and $x - 1$ for $x \ge 3/2$, from the start $(0, -1)$. The field is strictly increasing in time, and the barrier jumps at $t = 1$ from $1$ to $2$. At $t = 1$ the solutions for $f - \varepsilon^{1/3}$ tend to $1$, and those for $f + \varepsilon^{1/3}$ tend to $2$.
 
-**Remark (convergence of the zero paths).** Parts 1 and 2 also hold if (C) is replaced by a condition on the family: $\zeta_\varepsilon(x) \to \zeta(x)$ at every level $x \ge \xi$, where $\zeta_\varepsilon$ is the zero path of $f_\varepsilon$. For let $t' > t$ with $y := \overline{\varphi}(t') < \infty$. Then $\zeta(y) \ge t' > t$, so $f_\varepsilon(t, y) \le 0$ for small $\varepsilon$, and $\varphi_\varepsilon(t) \le y$. This is often easy to check, and it covers a fixed field. Neither condition implies the other, and this one is not sharp: in the first example, the zero path of $f + \varepsilon^3$ at the level $1$ does not converge, but the solutions still tend to $1$, as they pass this level too slowly. *Status:* the first sentence is proved in Lean ([statement](#in-lean)); the rest is checked on paper.
+**Remark (convergence of the zero paths).** Parts 1 and 2 also hold if (C) is replaced by a condition on the family: $\zeta_\varepsilon(x) \to \zeta(x)$ at every level $x \ge \xi$, where $\zeta_\varepsilon$ is the zero path of $f_\varepsilon$. For let $t' > t$ with $y := \overline{\varphi}(t') < \infty$. Then $\zeta(y) \ge t' > t$, so $f_\varepsilon(t, y) \le 0$ for small $\varepsilon$, and $\varphi_\varepsilon(t) \le y$. This is often easy to check, and it covers a fixed field. Neither condition implies the other: in the first example, a fixed field fails (C); and from $(0, 0)$, $1 - x$ satisfies (C), but at the level $1$ its zero path is $\infty$, and that of $1 - x + \varepsilon$ is $-\infty$. The new condition is not sharp either: in the first example, the zero path of $f + \varepsilon^3$ at the level $1$ does not converge, but the solutions still tend to $1$, as they pass this level too slowly. *Status:* proved in Lean ([statement](#in-lean)), except the last sentence, which is checked on paper.
 
 ## Proof of Theorem 2
 
@@ -110,6 +110,7 @@ In [SingularLimit.lean](../lean/TimeMonotoneODEs/SingularLimit.lean): `singularL
 - [LimitZeroPath.lean](../lean/TimeMonotoneODEs/Further/LimitZeroPath.lean): `singularLimit_tendsto_of_fixed` and `singularLimit_graph_of_fixed`, the last sentence of Theorem 2; `singularLimit_tendsto_of_zeroPath` and `singularLimit_graph_of_zeroPath`, the remark;
 - [UniformLimit.lean](../lean/TimeMonotoneODEs/Further/UniformLimit.lean): `singularLimit_uniform` and `singularLimit_firstTime`, parts 1 and 2 of the corollary, and the same for any graphs that converge; `firstTime` is the inverse;
 - [HausdorffLimit.lean](../lean/TimeMonotoneODEs/Further/HausdorffLimit.lean): `singularLimit_hausdorffDist`, part 3;
+- [Examples.lean](../lean/TimeMonotoneODEs/Further/Examples.lean): `exists_not_strictBarrierEqRightLim` and `exists_not_tendsto_zeroPath`, that neither condition in the remark implies the other;
 - [LimitSharpness.lean](../lean/TimeMonotoneODEs/Further/LimitSharpness.lean): `strictBarrierEqRightLim_iff`, Theorem 2′.
 
 `SingularFamily` holds the setting: the fields `g ε`, their convergence, and the solutions `φ ε`, with values in $[-\infty, \infty]$ (`IsMaximalSolution`). (C) is `StrictBarrierEqRightLim`. `completedGraph` is the set of points above, and `TendstoAttouchWets` says that the distance functions converge locally uniformly. Lean's distance on $\mathbb{R}^2$ is the maximum of the two coordinate distances, not the Euclidean one; the two are within a factor $\sqrt{2}$, and give the same limits.

@@ -10,7 +10,7 @@ For a given field, [Theorem 3](arrival-test.md#the-test) answers: a solution arr
 
 ## A rough zero path
 
-In the [motivating example](motivating-example.md) with $w$ a fractional Brownian path, $H < 1/2$, some solution arrives on the zero path in every interval of levels, for all parameters ([arrival-test.md](arrival-test.md#rougher-and-smoother-paths)). Does the solution from $(0, 0)$ almost surely do so? Its path $w$ has memory, so its corners are not fresh starts.
+In the [motivating example](motivating-example.md) with $w$ a fractional Brownian path, $H < 1/2$, some solution arrives on the zero path in every interval of levels, for all parameters ([random-paths.md](random-paths.md#rougher-and-smoother-paths)). Does the solution from $(0, 0)$ almost surely do so? Its path $w$ has memory, so its corners are not fresh starts.
 
 ## A rate in Result 2
 

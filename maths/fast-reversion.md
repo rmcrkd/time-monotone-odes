@@ -19,6 +19,8 @@ Here $\overline{\varphi}^{-1}$ is the inverse of the barrier $\overline{\varphi}
 
 *Status:* proved in Lean ([statement](#in-lean)).
 
+The initial variance $v$ is positive only to make the solution unique. If $v = 0$, the start is on the zero path, and uniqueness also needs (P) ([motivating-example.md](motivating-example.md#a-start-with-no-past)); part 2 holds, with the same proof, for any maximal solutions between $0$ and the barrier.
+
 With $w$ a Brownian path, $\varphi_a$ is the integrated variance, $\overline{\varphi}^{-1}$ is the running maximum of a Brownian motion with drift, and $\overline{\varphi}$ is its first-passage process, the left-continuous version of an inverse Gaussian Lévy process.
 
 ## Proof

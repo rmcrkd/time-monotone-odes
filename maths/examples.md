@@ -1,6 +1,6 @@
 # Examples and counterexamples
 
-Notation is in [setting.md](setting.md), and the hypotheses in [hypotheses.md](hypotheses.md). The examples are checked on paper, not in Lean. The motivating example has its own file: [motivating-example.md](motivating-example.md).
+Notation is in [setting.md](setting.md), and the hypotheses in [hypotheses.md](hypotheses.md). The examples are checked on paper; the last one below, which shows that (N) is needed, also in [Lean](../lean/TimeMonotoneODEs/Further/Examples.lean) (`not_uniqueFrom_of_not_monotone`). The motivating example has its own file: [motivating-example.md](motivating-example.md).
 
 ## How (Z) holds and fails
 

@@ -14,6 +14,7 @@ Statements and proofs on paper, with figures. Notation is in [setting.md](settin
 | [motivating-example.md](motivating-example.md) | the motivating example: the integrated square-root diffusion |
 | [fast-reversion.md](fast-reversion.md) | the fast-reversion limit as a corollary |
 | [arrival-test.md](arrival-test.md) | at which points a solution arrives from below |
+| [random-paths.md](random-paths.md) | the same on Brownian, rougher and smoother zero paths |
 | [open-questions.md](open-questions.md) | open questions |
 | [literature.md](literature.md) | prior work and connections |
 
@@ -32,8 +33,9 @@ Statements and proofs on paper, with figures. Notation is in [setting.md](settin
 | [Corollary](singular-limit.md#uniform-convergence): uniform convergence if the barrier is continuous, and of the inverses if it is strictly increasing | proved | [`singularLimit_uniform`, `singularLimit_firstTime`](../lean/TimeMonotoneODEs/Further/UniformLimit.lean) |
 | [Corollary](fast-reversion.md#statement): the fast-reversion limit, for every continuous $w$ | proved | [`fastReversion`](../lean/TimeMonotoneODEs/Further/FastReversion.lean) |
 | [Proposition 6](zero-path.md#zero-paths-are-the-upper-semicontinuous-functions): the zero paths are exactly the upper semicontinuous functions | proved | [`upperSemicontinuous_iff_exists_zeroPath`](../lean/TimeMonotoneODEs/Further/ZeroPath.lean) |
-| [Theorem 3](arrival-test.md#the-test): a solution arrives at a point from below if and only if a slow curve does: one with slope at most $f$ | proved | not yet |
-| [Proposition 3](arrival-test.md#freeze-time): the test with time frozen | proved | not yet |
-| [Proposition 4](arrival-test.md#a-simple-zero-path-a-parabola): the arrival test on zero paths compared with a parabola, with the exact constant | proved | not yet |
-| [Proposition 5](arrival-test.md#slow-and-fast-lines): every solution runs between slow and fast lines; [corollary](arrival-test.md#brownian-zero-paths): on a Brownian zero path, solutions arrive in every interval of levels if $2\kappa\theta < \sigma^2$, and otherwise nowhere | proved | not yet |
-| [Corollary](arrival-test.md#rougher-and-smoother-paths): on a rougher zero path ($H < 1/2$), solutions arrive in every interval of levels for all parameters; on a smoother one, nowhere | proved | not yet |
+| [Theorem 3](arrival-test.md#the-test): a solution arrives at a point from below if and only if a slow curve does: one with slope at most $f$ | proved | [`arrivesFromBelow_iff_slowCurve`](../lean/TimeMonotoneODEs/Further/ArrivalTest.lean) |
+| [Proposition 3](arrival-test.md#freeze-time): the test with time frozen | proved | [`ArrivesFromBelow.of_finiteClimb`, `ArrivesFromBelow.finiteClimb`](../lean/TimeMonotoneODEs/Further/ArrivalTest.lean) |
+| [Proposition 4](arrival-test.md#a-simple-zero-path-a-parabola): the arrival test on zero paths compared with a parabola, with the exact constant | proved | [`ArrivesFromBelow.of_parabola`, `not_arrivesFromBelow_of_parabola`](../lean/TimeMonotoneODEs/Further/ParabolaTest.lean) |
+| [Proposition 5](arrival-test.md#slow-and-fast-lines): every solution runs between slow and fast lines | proved | [`slowLines_last`, `fastLines_first`](../lean/TimeMonotoneODEs/Further/SlowFastLines.lean) |
+| [Corollary](random-paths.md#brownian-zero-paths): on a Brownian zero path, solutions arrive in every interval of levels if $2\kappa\theta < \sigma^2$, and otherwise nowhere | proved | not yet |
+| [Corollary](random-paths.md#rougher-and-smoother-paths): on a rougher zero path ($H < 1/2$), solutions arrive in every interval of levels for all parameters; on a smoother one, nowhere | proved | smoother: [`not_arrivesFromBelow_of_holderOnWith`](../lean/TimeMonotoneODEs/Further/ParabolaTest.lean) |

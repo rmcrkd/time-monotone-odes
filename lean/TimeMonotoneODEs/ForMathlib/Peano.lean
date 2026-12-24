@@ -460,6 +460,31 @@ theorem exists_solution_le_integral_inv (hG : Continuous (uncurry G)) {L a s b :
         exact one_div_le_one_div_of_le
           (lt_of_le_of_ne (hk0 u) (hu ⟨huI.1, huI.2.trans hy.2⟩).symm) (by linarith)
 
+/-- Two solutions, on `[a, s]` and on `[s, b]`, that agree at `s` join to one on `[a, b]`. -/
+theorem exists_solution_join {a s b : ℝ} (hs : s ∈ Icc a b) {u v : ℝ → ℝ} (h : u s = v s)
+    (hu : ∀ t ∈ Icc a s, HasDerivWithinAt u (G t (u t)) (Icc a s) t)
+    (hv : ∀ t ∈ Icc s b, HasDerivWithinAt v (G t (v t)) (Icc s b) t) :
+    ∃ φ : ℝ → ℝ, EqOn φ u (Icc a s) ∧ EqOn φ v (Icc s b) ∧
+      ∀ t ∈ Icc a b, HasDerivWithinAt φ (G t (φ t)) (Icc a b) t := by
+  obtain ⟨φ, hφ⟩ : ∃ φ : ℝ → ℝ, ∀ t, φ t = if t ≤ s then u t else v t := ⟨_, fun _ ↦ rfl⟩
+  have hleft : EqOn φ u (Icc a s) := fun t ht ↦ by simp [hφ, ht.2]
+  have hright : EqOn φ v (Icc s b) := fun t ht ↦ by
+    rcases eq_or_lt_of_le ht.1 with h' | h'
+    · simp [hφ, ← h', h]
+    · simp [hφ, not_le.mpr h']
+  refine ⟨φ, hleft, hright, fun t ht ↦ ?_⟩
+  -- the join has the right derivative on each side of `s`
+  rw [← Icc_union_Icc_eq_Icc hs.1 hs.2]
+  refine HasDerivWithinAt.union ?_ ?_
+  · by_cases h : t ∈ Icc a s
+    · rw [hleft h]
+      exact (hu t h).congr_of_mem hleft h
+    · exact HasFDerivWithinAt.of_notMem_closure (by rwa [isClosed_Icc.closure_eq])
+  · by_cases h : t ∈ Icc s b
+    · rw [hright h]
+      exact (hv t h).congr_of_mem hright h
+    · exact HasFDerivWithinAt.of_notMem_closure (by rwa [isClosed_Icc.closure_eq])
+
 /-- Peano's theorem from a point at any time `s` of `[a, b]`: a solution on `[a, b]` through
 `(s, x₀)`. Before `s`, it is a solution of the equation reversed in time. -/
 theorem exists_solution_through (hG : Continuous (uncurry G)) {L a s b : ℝ} (hs : s ∈ Icc a b)
@@ -477,23 +502,7 @@ theorem exists_solution_through (hG : Continuous (uncurry G)) {L a s b : ℝ} (h
       ((hasDerivAt_neg t).hasDerivWithinAt (s := Icc a s))
       (fun r hr ↦ ⟨neg_le_neg hr.2, neg_le_neg hr.1⟩)
     simpa [Function.comp_def] using h
-  -- the two solutions agree at `s`, so their join has the right derivative on each side
-  refine ⟨fun t ↦ if t ≤ s then v (-t) else u t, by simp [hv0], fun t ht ↦ ?_⟩
-  have hleft : EqOn (fun t ↦ if t ≤ s then v (-t) else u t) (fun t ↦ v (-t)) (Icc a s) :=
-    fun t ht ↦ by simp [ht.2]
-  have hright : EqOn (fun t ↦ if t ≤ s then v (-t) else u t) u (Icc s b) := fun t ht ↦ by
-    rcases eq_or_lt_of_le ht.1 with h | h
-    · simp [← h, hv0, hu0]
-    · simp [not_le.mpr h]
-  rw [← Icc_union_Icc_eq_Icc hs.1 hs.2]
-  refine HasDerivWithinAt.union ?_ ?_
-  · by_cases h : t ∈ Icc a s
-    · rw [hleft h]
-      exact (hv' t h).congr_of_mem hleft h
-    · exact HasFDerivWithinAt.of_notMem_closure (by rwa [isClosed_Icc.closure_eq])
-  · by_cases h : t ∈ Icc s b
-    · rw [hright h]
-      exact (hu t h).congr_of_mem hright h
-    · exact HasFDerivWithinAt.of_notMem_closure (by rwa [isClosed_Icc.closure_eq])
+  obtain ⟨φ, -, hφ, h⟩ := exists_solution_join hs (hv0.trans hu0.symm) hv' hu
+  exact ⟨φ, (hφ ⟨le_rfl, hs.2⟩).trans hu0, h⟩
 
 end TimeMonotoneODEs

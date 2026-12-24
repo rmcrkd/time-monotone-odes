@@ -10,17 +10,21 @@ public import TimeMonotoneODEs.Defs
 public import TimeMonotoneODEs.ForMathlib.Crossing
 public import TimeMonotoneODEs.ForMathlib.Peano
 public import TimeMonotoneODEs.ForMathlib.Polya
+public import TimeMonotoneODEs.Further.ArrivalTest
+public import TimeMonotoneODEs.Further.Examples
 public import TimeMonotoneODEs.Further.Existence
 public import TimeMonotoneODEs.Further.FastReversion
 public import TimeMonotoneODEs.Further.HausdorffLimit
 public import TimeMonotoneODEs.Further.LimitSharpness
 public import TimeMonotoneODEs.Further.LimitZeroPath
 public import TimeMonotoneODEs.Further.MaximalSolution
+public import TimeMonotoneODEs.Further.ParabolaTest
 public import TimeMonotoneODEs.Further.Sharpness
 public import TimeMonotoneODEs.Further.Sharpness.BlockedBelow
 public import TimeMonotoneODEs.Further.Sharpness.BlockedLevel
 public import TimeMonotoneODEs.Further.Sharpness.Field
 public import TimeMonotoneODEs.Further.Sharpness.Profile
+public import TimeMonotoneODEs.Further.SlowFastLines
 public import TimeMonotoneODEs.Further.UniformLimit
 public import TimeMonotoneODEs.Further.ZeroPath
 public import TimeMonotoneODEs.SingularLimit
@@ -67,6 +71,10 @@ Nothing in the main results depends on these. They are in `Further/`.
   (`TimeMonotoneODEs.singularLimit_uniform`, `TimeMonotoneODEs.singularLimit_firstTime`).
 * `Further/HausdorffLimit.lean`: Hausdorff convergence of the graphs up to a fixed time.
 * `Further/FastReversion.lean`: the fast-reversion limit (`TimeMonotoneODEs.fastReversion`).
+* `Further/ArrivalTest.lean`: a solution arrives at a point from below if and only if a curve with
+  slope at most `f` does (`TimeMonotoneODEs.arrivesFromBelow_iff_slowCurve`).
+* `Further/ParabolaTest.lean`, `Further/SlowFastLines.lean`: two ways to use that test.
+* `Further/Examples.lean`: fields that show which hypotheses are needed.
 
 ## Layout
 
