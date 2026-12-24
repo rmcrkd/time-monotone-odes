@@ -1,6 +1,6 @@
 # Result 2: the singular limit
 
-Notation is in [1-setting.md](1-setting.md), and the hypotheses in [2-hypotheses.md](2-hypotheses.md).
+Notation is in [1-setting.md](1-setting.md).
 
 For $\varepsilon > 0$, consider
 
@@ -13,6 +13,8 @@ where each field $f_\varepsilon$ is time-monotone, and $f_\varepsilon \to f$ uni
 A fixed field cannot push a solution through a level where it touches zero, but a moving field can. So a second barrier matters, the *strict barrier*, the first level at or above the start at which $f$ is negative:
 
 $$\overline\varphi^\ast(t) := \inf\lbrace x \ge \xi : f(t, x) < 0 \rbrace \in [\xi, \infty].$$
+
+Both barriers are non-decreasing. The barrier is left-continuous, as $\lbrace f \le 0 \rbrace$ is closed, and the strict barrier is right-continuous, as $\lbrace f < 0 \rbrace$ is open (both [in Lean](../lean/TimeMonotoneODEs/Further/ZeroPath.lean)).
 
 Let $\varphi_\varepsilon$ be a maximal solution with $\xi \le \varphi_\varepsilon \le \overline\varphi_\varepsilon$, where $\overline\varphi_\varepsilon$ is the barrier of $f_\varepsilon$. If it blows up, put $\varphi_\varepsilon = \infty$ from then on.
 
@@ -68,7 +70,7 @@ be the first time at which it comes to the level $x$: its inverse, if it is cont
 
 *Status:* proved in Lean ([statement](#in-lean)). There, part 1 is local: on $[a, b]$, if the barrier is continuous at each time of $[a, b]$ and finite.
 
-By [a-zero-path.md](a-zero-path.md), $\overline{\varphi}^{-1}(x)$ is the running maximum of $\zeta$ over $[\xi, x)$, or $\tau$ if that is larger. Part 2 applies if each $f(\cdot, x)$ is strictly increasing and $f(t, \xi) > 0$ for $t > \tau$. This is the case of the [fast-reversion limit](6-fast-reversion.md), where the barrier can jump, but the inverses converge uniformly.
+By [a-zero-path.md](a-zero-path.md), $\overline{\varphi}^{-1}(x)$ is the running maximum of $\zeta$ over $[\xi, x)$, or $\tau$ if that is larger. Part 2 applies if each $f(\cdot, x)$ is strictly increasing and $f(t, \xi) > 0$ for $t > \tau$. This is the case of the [fast-reversion limit](5-fast-reversion.md), where the barrier can jump, but the inverses converge uniformly.
 
 **Proof.** The paths are non-decreasing. So, by the convergence of graphs, for $s < t$ and small $\varepsilon$: if $\overline{\varphi}(t) < y$, then $\varphi_\varepsilon(s) < y$; and if $\overline{\varphi}(s) > y$, then $\varphi_\varepsilon(t) > y$. Under part 1, this gives convergence at each time. Under part 2, the barrier is above $x$ at every time after $\overline{\varphi}^{-1}(x)$, so it gives $\varphi_\varepsilon^{-1}(x) \to \overline{\varphi}^{-1}(x)$ at each level; and $\overline{\varphi}^{-1}$ is continuous, as the barrier is not constant on any interval. Non-decreasing functions that converge at each point to a continuous limit converge uniformly on compact intervals (Pólya). For part 3, near the time $T$ replace a point past $T$ by the point of the same graph at $T$; it is close, as $\varphi_\varepsilon(T) \to \overline{\varphi}(T)$. ∎
 
@@ -80,9 +82,9 @@ By [a-zero-path.md](a-zero-path.md), $\overline{\varphi}^{-1}(x)$ is the running
 
 *Status:* proved in Lean ([statement](#in-lean)).
 
-**Proof.** One direction is Theorem 2. For the other, let (C) fail, and let $f_\varepsilon := f + \sqrt{\varepsilon}$; solutions within the bounds exist ([3-uniqueness.md](3-uniqueness.md#statement)). As $\lbrace f < 0 \rbrace$ is open, $\overline{\varphi}(s+) \le \overline\varphi^\ast(s)$ always. If (C) fails at $s$, take $M$ strictly between the two. Then $f(s, \cdot) \ge 0$ on $[\xi, M]$, and by (N) also at later times. So the solutions for $f + \sqrt{\varepsilon}$ rise there at speed at least $1/\sqrt{\varepsilon}$, and pass $M$ just after $s$. But $\overline{\varphi} < M$ just after $s$, also at times at which it is continuous. ∎
+**Proof.** One direction is Theorem 2. For the other, let (C) fail, and let $f_\varepsilon := f + \sqrt{\varepsilon}$; solutions within the bounds exist ([2-uniqueness.md](2-uniqueness.md#statement)). As $\lbrace f < 0 \rbrace$ is open, $\overline{\varphi}(s+) \le \overline\varphi^\ast(s)$ always. If (C) fails at $s$, take $M$ strictly between the two. Then $f(s, \cdot) \ge 0$ on $[\xi, M]$, and by (N) also at later times. So the solutions for $f + \sqrt{\varepsilon}$ rise there at speed at least $1/\sqrt{\varepsilon}$, and pass $M$ just after $s$. But $\overline{\varphi} < M$ just after $s$, also at times at which it is continuous. ∎
 
-Two examples; each $f_\varepsilon$ in them is time-monotone, with (P) and (Z).
+Two examples; each $f_\varepsilon$ in them is time-monotone with (Z), and positive at the start.
 
 - **Without (C), the limit depends on the family.** Let $f(t, x) := (x - 1)^2 (2 - x)$, from the start $(0, 0)$, so $\overline{\varphi} = 1$ and $\overline\varphi^\ast = 2$. For $f - \varepsilon$ the solutions tend to $1$; for $f + \varepsilon$ they pass the level $1$ and tend to $2$.
 - **At a jump, no limit.** Let $f(t, x) := t - \zeta(x)$ with $\zeta$ continuous, $\zeta(x) = x$ for $x \le 1$, $2 - x$ on $[1, 3/2]$ and $x - 1$ for $x \ge 3/2$, from the start $(0, -1)$. The field is strictly increasing in time, and the barrier jumps at $t = 1$ from $1$ to $2$. At $t = 1$ the solutions for $f - \varepsilon^{1/3}$ tend to $1$, and those for $f + \varepsilon^{1/3}$ tend to $2$.
@@ -108,7 +110,7 @@ By the first, $\limsup d(p, \Gamma_\varepsilon) \le d(p, \Gamma)$ for each point
 
 ## Connections
 
-[McCrickerd 2021](#mccrickerd2021spatially) proves the limit for moving fields that are strictly increasing in time and converge uniformly (Theorem 3.17 there, as uniform convergence of the exit times). The same limit appears in several fields under different names: [7-literature.md](7-literature.md#the-singular-limit). Its use for the square-root diffusion: [6-fast-reversion.md](6-fast-reversion.md).
+[McCrickerd 2021](#mccrickerd2021spatially) proves the limit for moving fields that are strictly increasing in time and converge uniformly (Theorem 3.17 there, as uniform convergence of the exit times). The same limit appears in several fields under different names: [6-literature.md](6-literature.md#the-singular-limit). Its use for the square-root diffusion: [5-fast-reversion.md](5-fast-reversion.md).
 
 ## In Lean
 

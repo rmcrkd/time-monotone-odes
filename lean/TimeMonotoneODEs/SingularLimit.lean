@@ -25,7 +25,7 @@ maximal solution of `ε x' = g ε (t, x)`, `x (τ) = ξ`, between `ξ` and the b
 
 ## References
 
-* `maths/4-singular-limit.md`
+* `maths/3-singular-limit.md`
 -/
 
 @[expose] public section

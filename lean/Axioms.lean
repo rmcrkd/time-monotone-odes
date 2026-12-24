@@ -13,12 +13,14 @@ in the summary of each run. -/
 #print axioms TimeMonotoneODEs.singularLimit_bounds
 #print axioms TimeMonotoneODEs.singularLimit_tendsto
 #print axioms TimeMonotoneODEs.singularLimit_graph
-#print axioms TimeMonotoneODEs.uniqueness
-#print axioms TimeMonotoneODEs.monotoneOn_solution
+#print axioms TimeMonotoneODEs.uniqueness_of_ge
+#print axioms TimeMonotoneODEs.uniqueness_of_blocked
 #print axioms TimeMonotoneODEs.PositiveBelowStart.blockedBelowAbove
 #print axioms TimeMonotoneODEs.positiveBelowStart_of_arrives
 #print axioms TimeMonotoneODEs.upperSemicontinuous_iff_exists_zeroPath
 #print axioms TimeMonotoneODEs.lt_barrier_iff
+#print axioms TimeMonotoneODEs.continuousWithinAt_barrier
+#print axioms TimeMonotoneODEs.continuousWithinAt_strictBarrier
 #print axioms TimeMonotoneODEs.sharpness
 #print axioms TimeMonotoneODEs.sharpness_start
 #print axioms TimeMonotoneODEs.zeroPath_eq_essLimsup_tfae
@@ -27,7 +29,7 @@ in the summary of each run. -/
 #print axioms TimeMonotoneODEs.IsMaximalSolution.eqOn
 #print axioms TimeMonotoneODEs.exists_isSolution_forall
 #print axioms TimeMonotoneODEs.IsSolution.ae_exists_pos
-#print axioms TimeMonotoneODEs.eqOn_of_monotoneOn
+#print axioms TimeMonotoneODEs.StrictInTime.uniqueness_of_ge
 #print axioms TimeMonotoneODEs.strictBarrierEqRightLim_iff
 #print axioms TimeMonotoneODEs.singularLimit_tendsto_of_zeroPath
 #print axioms TimeMonotoneODEs.singularLimit_graph_of_zeroPath

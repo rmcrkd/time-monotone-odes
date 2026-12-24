@@ -27,7 +27,7 @@ is held constant; this choice plays no part, as the levels in the statements are
 
 ## References
 
-* `maths/e-random-arrivals.md`
+* `maths/f-random-arrivals.md`
 -/
 
 @[expose] public section

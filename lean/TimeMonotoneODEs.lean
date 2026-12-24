@@ -23,7 +23,6 @@ public import TimeMonotoneODEs.Further.HausdorffLimit
 public import TimeMonotoneODEs.Further.LimitSharpness
 public import TimeMonotoneODEs.Further.LimitZeroPath
 public import TimeMonotoneODEs.Further.MaximalSolution
-public import TimeMonotoneODEs.Further.MonotoneSolutions
 public import TimeMonotoneODEs.Further.ParabolaTest
 public import TimeMonotoneODEs.Further.Sharpness
 public import TimeMonotoneODEs.Further.Sharpness.BlockedBelow
@@ -31,6 +30,7 @@ public import TimeMonotoneODEs.Further.Sharpness.BlockedLevel
 public import TimeMonotoneODEs.Further.Sharpness.Field
 public import TimeMonotoneODEs.Further.Sharpness.Profile
 public import TimeMonotoneODEs.Further.SlowFastLines
+public import TimeMonotoneODEs.Further.Starts
 public import TimeMonotoneODEs.Further.UniformLimit
 public import TimeMonotoneODEs.Further.ZeroPath
 public import TimeMonotoneODEs.SingularLimit
@@ -50,9 +50,10 @@ repository.
 
 ## Main results
 
-* **Result 1, forward uniqueness**, in `Uniqueness.lean`. Under (Z), solutions are unique from every
-  start at which the field is positive (`TimeMonotoneODEs.uniqueness_of_pos`), and from every start
-  where a solution arrives from below (`TimeMonotoneODEs.uniqueness_of_arrives`).
+* **Result 1, forward uniqueness**, in `Uniqueness.lean`. Under (Z), solutions are unique and
+  non-decreasing from every start at which the field is positive
+  (`TimeMonotoneODEs.uniqueness_of_pos`), and from every start where a solution arrives from below
+  (`TimeMonotoneODEs.uniqueness_of_arrives`).
 * **Result 2, the singular limit**, in `SingularLimit.lean`. As `g ε → f`, the solutions of
   `ε x' = g ε (t, x)` lie between the barrier and the strict barrier of `f`, in the limit
   (`TimeMonotoneODEs.singularLimit_bounds`). Under (C), they tend to the barrier wherever it is
@@ -65,15 +66,13 @@ Nothing in the main results depends on these. They are in `Further/`.
 
 * `Further/ZeroPath.lean`: the zero paths are exactly the upper semicontinuous functions
   (`TimeMonotoneODEs.upperSemicontinuous_iff_exists_zeroPath`).
-* `Further/Sharpness.lean`: the hypotheses of Result 1 are sharp (`TimeMonotoneODEs.sharpness`,
+* `Further/Starts.lean`: uniqueness from all other starts, under a condition (P) at the start
+  (`TimeMonotoneODEs.uniqueness_of_blocked`).
+* `Further/Sharpness.lean`: (Z) and (P) are sharp (`TimeMonotoneODEs.sharpness`,
   `TimeMonotoneODEs.sharpness_start`, `TimeMonotoneODEs.zeroPath_eq_essLimsup_tfae`).
 * `Further/MaximalSolution.lean`: a maximal solution exists
-  (`TimeMonotoneODEs.exists_isMaximalSolution`), and under the hypotheses of Result 1 it is the only
-  one (`TimeMonotoneODEs.IsMaximalSolution.eqOn`).
-* `Further/MonotoneSolutions.lean`: a solution that rises passes almost every level at a point where
-  the field is positive (`TimeMonotoneODEs.IsSolution.ae_exists_pos`); if the field is strictly
-  increasing in time, there is at most one non-decreasing solution from every start
-  (`TimeMonotoneODEs.eqOn_of_monotoneOn`).
+  (`TimeMonotoneODEs.exists_isMaximalSolution`), and under (P) and (Z) it is the only one
+  (`TimeMonotoneODEs.IsMaximalSolution.eqOn`).
 * `Further/LimitSharpness.lean`: the hypothesis (C) of Result 2 is sharp
   (`TimeMonotoneODEs.strictBarrierEqRightLim_iff`).
 * `Further/LimitZeroPath.lean`: the limit without (C), if the zero paths converge.

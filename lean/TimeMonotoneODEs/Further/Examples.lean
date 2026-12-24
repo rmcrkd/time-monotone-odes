@@ -22,9 +22,9 @@ public import TimeMonotoneODEs.Basic
 
 ## References
 
-* `maths/c-examples.md`
-* `maths/5-motivating-example.md`, a start with zero variance
-* `maths/4-singular-limit.md`, the remark on the convergence of the zero paths
+* `maths/d-examples.md`
+* `maths/4-motivating-example.md`, a start with zero variance
+* `maths/3-singular-limit.md`, the remark on the convergence of the zero paths
 -/
 
 @[expose] public section
@@ -33,15 +33,19 @@ open Set Filter Topology Function
 
 namespace TimeMonotoneODEs
 
-/-- Without (N): the field `1 + √|x - t|` is continuous and positive, so (Z) holds and (P) would
-follow, but `t` and `t + t ^ 2 / 4` both solve the equation from `(0, 0)`. -/
+/-- Without (N): the field `1 + √|x - t|` is continuous and positive, so (Z) holds, but
+`t` and `t + t ^ 2 / 4` both solve the equation from `(0, 0)`. -/
 theorem not_uniqueFrom_of_not_monotone : ∃ f : ℝ → ℝ → ℝ, Continuous (uncurry f) ∧
-    (∀ t x, 0 < f t x) ∧ ZeroPathEqEssLimsup f 0 0 ∧ ¬ UniqueFrom f 0 0 := by
+    (∀ t x, 0 < f t x) ∧ (∀ x, zeroPath f x = essLimsup (zeroPath f) x) ∧
+      ¬ UniqueFrom f 0 0 := by
   have hpos : ∀ t x : ℝ, 0 < 1 + √|x - t| := fun t x ↦ by positivity
-  refine ⟨fun t x ↦ 1 + √|x - t|, by unfold uncurry; fun_prop, hpos, fun x _ h ↦ ?_, fun h ↦ ?_⟩
+  refine ⟨fun t x ↦ 1 + √|x - t|, by unfold uncurry; fun_prop, hpos, fun x ↦ ?_, fun h ↦ ?_⟩
   · -- the zero path is `-∞` at every level
-    have : zeroPath (fun t x ↦ 1 + √|x - t|) x = ⊥ := by simp [zeroPath, (hpos _ x).not_ge]
-    simp [this] at h
+    have : zeroPath (fun t x ↦ 1 + √|x - t|) = fun _ ↦ ⊥ := by
+      ext x
+      simp [zeroPath, (hpos _ x).not_ge]
+    rw [this]
+    exact limsup_const_bot.symm
   have h₁ : IsSolution (fun t x ↦ 1 + √|x - t|) 0 0 2 fun t ↦ t :=
     ⟨rfl, fun t _ ↦ by simpa using! hasDerivWithinAt_id t _⟩
   have h₂ : IsSolution (fun t x ↦ 1 + √|x - t|) 0 0 2 fun t ↦ t + t ^ 2 / 4 := by

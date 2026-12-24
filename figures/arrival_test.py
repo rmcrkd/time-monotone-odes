@@ -1,4 +1,4 @@
-"""The arrival test of maths/d-arrival-test.md, on three zero paths.
+"""The arrival test of maths/e-arrival-test.md, on three zero paths.
 
 Field f(t, x) = a (t - zeta(x)); the point is (0, 0), on the zero path. Left and middle: the zero
 path is a parabola, -x = c t^2, with c below and above the critical a / 8; the solutions are Euler

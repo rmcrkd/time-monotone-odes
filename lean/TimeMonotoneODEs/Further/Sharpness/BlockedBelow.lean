@@ -8,6 +8,7 @@ module
 public import TimeMonotoneODEs.ForMathlib.Peano
 public import TimeMonotoneODEs.Further.Sharpness.Field
 public import TimeMonotoneODEs.Further.Sharpness.Profile
+public import TimeMonotoneODEs.Further.Starts
 
 /-!
 # Two solutions from a start that is not blocked below

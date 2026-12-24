@@ -1,6 +1,6 @@
 # The arrival test
 
-At which points does a solution arrive from below? This file answers for every time-monotone field, from the values of $f$ just below the point: first an exact test, then three ways to use it. There is no probability here; its use on Brownian and other random paths is in [e-random-arrivals.md](e-random-arrivals.md). Notation is in [1-setting.md](1-setting.md).
+At which points does a solution arrive from below? This file answers for every time-monotone field, from the values of $f$ just below the point: first an exact test, then three ways to use it. There is no probability here; its use on Brownian and other random paths is in [f-random-arrivals.md](f-random-arrivals.md). Notation is in [1-setting.md](1-setting.md).
 
 ## The question
 
@@ -57,7 +57,7 @@ The same constant decides any zero path that is compared with a parabola.
 
 *Status:* proved in Lean ([statement](#in-lean)).
 
-Part 1 says that the zero path stays behind the parabola with $c = a/8$; part 2, that it stays in front of a steeper one. In particular, for such $f$, no solution arrives where $\zeta$ has a finite slope. For the [motivating example](5-motivating-example.md) with any continuous path $w$, not only a Brownian one, the test reads as follows. Let $C > 0$. If $w(\xi - u) - w(\xi) \ge C\sqrt u$ for small $u > 0$, with $\sigma^2 C^2 \ge 8\kappa\theta$, a solution arrives at the level $\xi$ on the zero path. If instead $w(\xi - u) - w(\xi) \le C\sqrt u$, with $\sigma^2 C^2 < 8\kappa\theta$, none does. Both are in Lean too.
+Part 1 says that the zero path stays behind the parabola with $c = a/8$; part 2, that it stays in front of a steeper one. In particular, for such $f$, no solution arrives where $\zeta$ has a finite slope. For the [motivating example](4-motivating-example.md) with any continuous path $w$, not only a Brownian one, the test reads as follows. Let $C > 0$. If $w(\xi - u) - w(\xi) \ge C\sqrt u$ for small $u > 0$, with $\sigma^2 C^2 \ge 8\kappa\theta$, a solution arrives at the level $\xi$ on the zero path. If instead $w(\xi - u) - w(\xi) \le C\sqrt u$, with $\sigma^2 C^2 < 8\kappa\theta$, none does. Both are in Lean too.
 
 The constant $8$ is sharp in one sense: among zero paths compared with a parabola, it separates the points where solutions arrive from those where none does. But the two parts do not cover every zero path. A path that oscillates may cross these parabolas again and again as $x \to \xi$. Then the parabola test says nothing, and the curve must follow the path more closely.
 
@@ -83,5 +83,5 @@ The smaller $q$, the closer the lines are to the solution. They read $f$ only as
 The results of this file are all in [Further/](../lean/TimeMonotoneODEs/Further/):
 
 - [ArrivalTest.lean](../lean/TimeMonotoneODEs/Further/ArrivalTest.lean): `arrivesFromBelow_iff_slowCurve` is Theorem 3; `ArrivesFromBelow.of_finiteClimb` and `ArrivesFromBelow.finiteClimb` are Proposition 3.
-- [ParabolaTest.lean](../lean/TimeMonotoneODEs/Further/ParabolaTest.lean): `ArrivesFromBelow.of_parabola` and `not_arrivesFromBelow_of_parabola` are Proposition 4; `ArrivesFromBelow.of_sqrt_le` and `not_arrivesFromBelow_of_le_sqrt` are the test for the motivating example, and `not_arrivesFromBelow_of_holderOnWith` is its consequence for [smoother paths](e-random-arrivals.md#rougher-and-smoother-paths).
+- [ParabolaTest.lean](../lean/TimeMonotoneODEs/Further/ParabolaTest.lean): `ArrivesFromBelow.of_parabola` and `not_arrivesFromBelow_of_parabola` are Proposition 4; `ArrivesFromBelow.of_sqrt_le` and `not_arrivesFromBelow_of_le_sqrt` are the test for the motivating example, and `not_arrivesFromBelow_of_holderOnWith` is its consequence for [smoother paths](f-random-arrivals.md#rougher-and-smoother-paths).
 - [SlowFastLines.lean](../lean/TimeMonotoneODEs/Further/SlowFastLines.lean): `fastLines_first` and `slowLines_last`, then `ArrivesFromBelow.of_slowLines` and `exists_eq_of_fastLines`, are Proposition 5 and its two parts. `IsLine` is one line; it may stop before its corner.

@@ -19,7 +19,7 @@ public import TimeMonotoneODEs.ForMathlib.Peano
 
 ## References
 
-* `maths/3-uniqueness.md`, after Theorem 1
+* `maths/2-uniqueness.md`, after Theorem 1
 -/
 
 @[expose] public section

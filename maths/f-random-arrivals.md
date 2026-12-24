@@ -1,10 +1,10 @@
 # Arrivals on random paths
 
-Where do solutions of the [motivating example](5-motivating-example.md) arrive on the zero path, when its path $w$ is random? The tests in [d-arrival-test.md](d-arrival-test.md) need no probability; here they are applied to Brownian paths, and to rougher and smoother ones. Notation is in [1-setting.md](1-setting.md).
+Where do solutions of the [motivating example](4-motivating-example.md) arrive on the zero path, when its path $w$ is random? The tests in [e-arrival-test.md](e-arrival-test.md) need no probability; here they are applied to Brownian paths, and to rougher and smoother ones. Notation is in [1-setting.md](1-setting.md).
 
 ## Brownian zero paths
 
-In the [motivating example](5-motivating-example.md), $f(t, x) = v + \kappa(\theta t - x) + \sigma w(x)$. Let $w$ be a Brownian path on the levels $x \ge 0$. [Proposition 5](d-arrival-test.md#slow-and-fast-lines) decides, for all parameters, whether solutions arrive on the zero path.
+In the [motivating example](4-motivating-example.md), $f(t, x) = v + \kappa(\theta t - x) + \sigma w(x)$. Let $w$ be a Brownian path on the levels $x \ge 0$. [Proposition 5](e-arrival-test.md#slow-and-fast-lines) decides, for all parameters, whether solutions arrive on the zero path.
 
 **Corollary (Brownian paths).** Consider the points $(\zeta(\xi), \xi)$ of the zero path with $\xi > 0$. Almost surely:
 
@@ -29,7 +29,7 @@ We stop the chain when it leaves $(\delta, \rho)$, and add up the steps.
 
 *Part 1.* Take $q$ so close to $1$ that $A = qa$ satisfies $2A < \sigma^2$. Let $p := \tfrac12(1 - 2A/\sigma^2)$, $g := r^p$ and $\rho := 1$. Then $Lg = -\tfrac12 p^2\sigma^2 r^{p - 2} - \kappa p\ r^{p - 1}$, which is at most $-\tfrac12 p^2\sigma^2$ on $(\delta, 1)$. So the mean of $g$ never exceeds $r_0^p$, and it falls at a fixed rate as long as the chain is in $(\delta, 1)$. Hence the chain leaves at $1$ or above with probability at most $r_0^p$, and is still in $(\delta, 1)$ after the height $X$ with probability at most a multiple of $r_0^p$. Together: on every fine grid, it stays above $\delta$ over the height $X$ with probability at most $K r_0^p$, where $K$ does not depend on $\delta$ or $r_0$.
 
-Now suppose that no solution arrives on the zero path at a level in $(x_0, x_0 + X]$. Then the solution from the start climbs through all these levels, and by compactness $f \ge 2\delta$ on it for some $\delta > 0$. By [Proposition 5](d-arrival-test.md#slow-and-fast-lines), $f$ is at least as large on the slow lines, so the chain stays above $\delta$ on every fine grid. For each $\delta$ this has probability at most $K r_0^p$, and so has the union over $\delta$, as these events grow when $\delta$ falls. As $r_0$ is arbitrary, the probability is $0$. Take all rational $x_0$ and $X$.
+Now suppose that no solution arrives on the zero path at a level in $(x_0, x_0 + X]$. Then the solution from the start climbs through all these levels, and by compactness $f \ge 2\delta$ on it for some $\delta > 0$. By [Proposition 5](e-arrival-test.md#slow-and-fast-lines), $f$ is at least as large on the slow lines, so the chain stays above $\delta$ on every fine grid. For each $\delta$ this has probability at most $K r_0^p$, and so has the union over $\delta$, as these events grow when $\delta$ falls. As $r_0$ is arbitrary, the probability is $0$. Take all rational $x_0$ and $X$.
 
 *Part 2.* Let $g := -\log r + (r - e)^2$ with $e := \kappa/a$. For $A = a/q \ge a/2$,
 
@@ -52,11 +52,11 @@ In the Riemann–Liouville–Heston model ([McCrickerd 2021](#mccrickerd2021spat
 
 Part 1 covers fractional Brownian paths with $H > 1/2$ and fractional integrals, of any order, of a Brownian path. Part 2 covers its fractional derivatives of order $\tfrac12 - H$.
 
-*Status:* part 1 is proved in Lean ([`not_arrivesFromBelow_of_holderOnWith`](../lean/TimeMonotoneODEs/Further/ParabolaTest.lean)), part 2 on paper, with a theorem of Molchan. A special case close to part 1 is known: fractional Cox–Ingersoll–Ross processes, a different model whose square root also has the drift $1/V$, stay positive for $H > 1/2$ ([Mishura and Yurchenko-Tytarenko 2018](#mishura2018fractional)).
+*Status:* part 1 is proved in Lean ([`not_arrivesFromBelow_of_holderOnWith`](../lean/TimeMonotoneODEs/Further/ParabolaTest.lean)), part 2 on paper, with a theorem of Molchan. A special case close to part 1 is known: fractional Cox–Ingersoll–Ross processes, a different model, stay positive for $H > 1/2$ ([Mishura and Yurchenko-Tytarenko 2018](#mishura2018fractional)).
 
 The same scaling suggests why. A path with exponent $H$ changes $f$ from $r$ to $2r$ or $r/2$ over a climb of order $r^{1/H}$. The climb takes a time of order $r^{1/H - 1}$, so time pushes $f$ up by a share of order $r^{1/H - 2}$ of $r$. As $r \to 0$, this share vanishes if $H < 1/2$, and grows without bound if $H > 1/2$. Only at $H = 1/2$ is it the same at every scale, so only there do the parameters decide.
 
-*Proof.* Part 1. For small $u$, $w(\xi - u) - w(\xi)$ is at most $C\sqrt u$ for every $C > 0$, and the [parabola test](d-arrival-test.md#a-simple-zero-path-a-parabola) applies.
+*Proof.* Part 1. For small $u$, $w(\xi - u) - w(\xi)$ is at most $C\sqrt u$ for every $C > 0$, and the [parabola test](e-arrival-test.md#a-simple-zero-path-a-parabola) applies.
 
 Part 2. By the parabola test it is enough to find levels $\xi$ with $w(\xi - u) - w(\xi) \ge (u/2)^\gamma$ for small $u > 0$ and some $\gamma < 1/2$. Fix $\gamma \in (H, 1/2)$ and an interval $[x_0, x_1]$ of levels. Let $M(x) := \max_{[x_0, x]} (w(x_0) - w)$ be the depth of the path so far. Each depth $b \in (0, M(x_1)]$ is first attained at one level $\xi$, a *new minimum* of $w$. There $w(\xi - u) - w(\xi) \ge M(\xi) - M(\xi - u)$. We show that this is at least $(u/2)^\gamma$ for small $u$, for almost every depth $b$ whose new minimum is above $x_0 + h$, where $h > 0$ is fixed.
 
@@ -69,7 +69,7 @@ There are at most $C/u$ cells, so the bad depths for $u$ have mean total length 
 
 For the fractional derivative, extend the Brownian path to the levels below $0$ by an independent one; the law of $w$ does not change. Then $w$ is a positive multiple of a fractional Brownian path plus a path that is smooth above the level $0$ (the formula of Mandelbrot and Van Ness). The smooth path changes $w(\xi - u) - w(\xi)$ by at most a multiple of $u$, so the same levels pass the parabola test. ∎
 
-In both corollaries, the levels where solutions arrive are exceptional: at a given level $\xi$, almost surely, none does. Otherwise $w(\xi - u) - w(\xi) \ge -\kappa\delta/\sigma$ for all $u \le \delta$ and every small $\delta$ ([Proposition 3](d-arrival-test.md#freeze-time), part 2). By scaling, this has the probability that a fractional Brownian path stays above $-\kappa\delta^{1 - H}/\sigma$ over the length $1$, which goes to $0$ with $\delta$. For the fractional derivative, the smooth path only makes the constant larger.
+In both corollaries, the levels where solutions arrive are exceptional: at a given level $\xi$, almost surely, none does. Otherwise $w(\xi - u) - w(\xi) \ge -\kappa\delta/\sigma$ for all $u \le \delta$ and every small $\delta$ ([Proposition 3](e-arrival-test.md#freeze-time), part 2). By scaling, this has the probability that a fractional Brownian path stays above $-\kappa\delta^{1 - H}/\sigma$ over the length $1$, which goes to $0$ with $\delta$. For the fractional derivative, the smooth path only makes the constant larger.
 
 ## In Lean
 

@@ -6,8 +6,8 @@ Authors: Ryan McCrickerd
 module
 
 public import TimeMonotoneODEs.ForMathlib.Peano
+public import TimeMonotoneODEs.Further.Starts
 public import TimeMonotoneODEs.SingularLimit.Bounds
-public import TimeMonotoneODEs.Uniqueness
 
 /-!
 # Maximal solutions
@@ -30,7 +30,7 @@ and so has a smallest solution `u n` for all times. The paths `u n` agree as lon
 
 ## References
 
-* `maths/3-uniqueness.md`, after Theorem 1
+* `maths/2-uniqueness.md`, after Theorem 1; `maths/c-other-starts.md`
 -/
 
 @[expose] public section
@@ -320,7 +320,7 @@ theorem eqOn (hφ : IsMaximalSolution f τ ξ φ) (hψ : IsMaximalSolution f τ 
     filter_upwards [Ioo_mem_nhdsLT hτu] with s hs
     have hs' : s ∈ Ico τ u := ⟨hs.1.le, hs.2⟩
     have hs'' : s ∈ Ico τ v := ⟨hs.1.le, hs.2.trans_le huv⟩
-    have h := uniqueness hf hP hZ (hφ.isSolution hfin) (hψ.isSolution hfin')
+    have h := (uniqueness_of_blocked hf hP hZ (hφ.isSolution hfin) (hψ.isSolution hfin')).1
       ⟨hs'.1, lt_min hs'.2 hs''.2⟩
     rw [← EReal.coe_toReal (hfin s hs').1 (hfin s hs').2,
       ← EReal.coe_toReal (hfin' s hs'').1 (hfin' s hs'').2]

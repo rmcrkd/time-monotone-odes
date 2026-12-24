@@ -21,7 +21,7 @@ Skorokhod's `M₂` convergence on `[τ, T]`.
 
 ## References
 
-* `maths/4-singular-limit.md`
+* `maths/3-singular-limit.md`
 -/
 
 @[expose] public section

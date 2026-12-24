@@ -30,7 +30,7 @@ a Markov chain (`GridChain.lean`).
 
 ## References
 
-* `maths/d-arrival-test.md`, Proposition 5
+* `maths/e-arrival-test.md`, Proposition 5
 -/
 
 @[expose] public section

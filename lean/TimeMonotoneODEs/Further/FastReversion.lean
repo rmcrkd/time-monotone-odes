@@ -25,7 +25,7 @@ inverse tends to the running maximum of `y - γ w y`, uniformly on compact sets.
 
 ## References
 
-* `maths/6-fast-reversion.md`
+* `maths/5-fast-reversion.md`
 -/
 
 @[expose] public section

@@ -1,10 +1,10 @@
 # Setting
 
-All results are about the scalar initial value problem
+The field, the objects that are read from it, and the one hypothesis of Result 1. All results are about the scalar initial value problem
 
 $$x' = f(t, x), \qquad x(\tau) = \xi,$$
 
-where $f : \mathbb{R}^2 \to \mathbb{R}$ is continuous. The field need not be Lipschitz, or even differentiable, in $x$. The hypotheses are in [2-hypotheses.md](2-hypotheses.md).
+where $f : \mathbb{R}^2 \to \mathbb{R}$ is continuous. The field need not be Lipschitz, or even differentiable, in $x$.
 
 ## Time-monotone fields
 
@@ -30,16 +30,27 @@ The *barrier* is the first level at or above the start at which the field is not
 
 $$\overline{\varphi}(t) := \inf\lbrace x \ge \xi : f(t, x) \le 0 \rbrace \in [\xi, \infty].$$
 
-By (N), the barrier is non-decreasing. Two facts are used throughout, for $t \ge \tau$. The first holds by definition; the second by continuity and, where the barrier is $\xi$, by (N) and $f(\tau, \xi) \ge 0$, which (P) gives:
+By (N), the barrier is non-decreasing. Two facts are used throughout, for $t \ge \tau$. The first holds by definition; the second by continuity and, where the barrier is $\xi$, by (N) if $f(\tau, \xi) \ge 0$:
 
 $$f(t, x) > 0 \ \text{ for } \xi \le x < \overline{\varphi}(t), \qquad f(t, \overline{\varphi}(t)) = 0 \ \text{ when } \overline{\varphi}(t) < \infty.$$
 
 A solution *stays within the bounds* if $\xi \le \varphi \le \overline{\varphi}$ on its domain.
 
+## The hypothesis (Z)
+
+**(Z)** At every level $x$,
+
+$$\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y).$$
+
+The essential upper limit ignores null sets of levels. As $\zeta$ is upper semicontinuous, the inequality $\ge$ always holds. So (Z) says: for every time $s < \zeta(x)$, the levels $y$ near $x$ with $f(s, y) \le 0$ have positive measure. It holds at every level where $\zeta$ is continuous from one side, and so everywhere if each $f(\cdot, x)$ is strictly increasing ([a-zero-path.md](a-zero-path.md)). What (Z) means, with pictures: [b-ess-lim-sup.md](b-ess-lim-sup.md).
+
+Result 2 uses one more hypothesis, (C), on the barrier. It is stated [there](3-singular-limit.md#statement).
+
 ## In Lean
 
-The definitions are in [Defs.lean](../lean/TimeMonotoneODEs/Defs.lean), in the order above: `TimeMonotone`, `IsSolution`, `zeroPath`, `barrier` and `WithinBounds`. The definitions that only the singular limit uses are explained in [4-singular-limit.md](4-singular-limit.md#in-lean). Where Lean differs in form:
+The definitions are in [Defs.lean](../lean/TimeMonotoneODEs/Defs.lean), in the order above: `TimeMonotone`, `IsSolution`, `ArrivesFromBelow`, `zeroPath`, `barrier`, `WithinBounds` and `essLimsup`. (Z) is `∀ x, zeroPath f x = essLimsup (zeroPath f) x`. The definitions that only the singular limit uses are explained in [3-singular-limit.md](3-singular-limit.md#in-lean). Where Lean differs in form:
 
 - `Monotone f` uses the pointwise order on functions: $s \le t$ gives $f(s, x) \le f(t, x)$ at every level $x$, which is (N).
 - $T$ is finite; a solution over $[\tau, \infty)$ is one over every $[\tau, T)$. Lean asks only for the derivative. It is continuous, as $f$ and $\varphi$ are, so $\varphi$ is $C^1$.
 - `zeroPath` and `barrier` take values in `EReal`, that is, in $[-\infty, \infty]$.
+- `essLimsup` is the upper limit along `𝓝[≠] x ⊓ ae volume`: near $x$, not at $x$, ignoring null sets.

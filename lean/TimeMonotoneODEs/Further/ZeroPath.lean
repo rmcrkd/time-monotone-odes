@@ -18,6 +18,8 @@ increasing in time gives.
 * `upperSemicontinuous_iff_exists_zeroPath`: the zero paths of time-monotone fields are exactly the
   upper semicontinuous functions.
 * `lt_barrier_iff`: the barrier is the inverse of the running maximum of the zero path.
+* `continuousWithinAt_barrier`, `continuousWithinAt_strictBarrier`: the barrier is left-continuous,
+  and the strict barrier is right-continuous.
 * `continuousAt_zeroPath`: `ζ` is continuous at a level where `f` is negative before `ζ`.
 * `eq_essLimsup_of_tendsto`: (Z) holds at a level where `ζ` is continuous from one side.
 * `StrictInTime`: if each `f · x` is strictly increasing, then `ζ` is continuous, (Z) and (C) hold,
@@ -123,6 +125,37 @@ theorem eq_essLimsup_of_tendsto (hf : TimeMonotone f) {x : ℝ}
       refine ((?_ : 0 < volume (Ioo x u)).trans_le (measure_mono hsub)).ne'
       simpa using hu
     exact (h.mono_left inf_le_left).limsup_eq.ge.trans le_sup_right
+
+/-- The barrier is left-continuous: the zero path attains its maximum on `[ξ, x]`, so if every level
+of `[ξ, x]` is open at the time `t`, they are all open just before `t`. -/
+theorem continuousWithinAt_barrier (hf : TimeMonotone f) (t : ℝ) :
+    ContinuousWithinAt (barrier f ξ) (Iic t) t := by
+  refine tendsto_order.mpr ⟨fun a ha ↦ ?_, fun a ha ↦ eventually_mem_nhdsWithin.mono
+    fun s hs ↦ (monotone_barrier hf hs).trans_lt ha⟩
+  rcases lt_or_ge a ξ with h | h
+  · exact .of_forall fun s ↦ h.trans_le (le_barrier s)
+  obtain ⟨x, hax, hxt⟩ := EReal.lt_iff_exists_real_btwn.mp ha
+  have hξx : ξ ≤ x := EReal.coe_le_coe_iff.mp (h.trans hax.le)
+  obtain ⟨y, hy, hmax⟩ := ((upperSemicontinuous_zeroPath hf).upperSemicontinuousOn _).exists_isMaxOn
+    (nonempty_Icc.mpr hξx) isCompact_Icc
+  obtain ⟨s, hys, hst⟩ := EReal.lt_iff_exists_real_btwn.mp ((lt_barrier_iff hf hξx).mp hxt y hy)
+  filter_upwards [mem_nhdsWithin_of_mem_nhds (Ioi_mem_nhds (EReal.coe_lt_coe_iff.mp hst))] with r hr
+  exact hax.trans ((lt_barrier_iff hf hξx).mpr fun z hz ↦
+    ((hmax hz).trans_lt hys).trans (EReal.coe_lt_coe_iff.mpr hr))
+
+/-- The strict barrier is right-continuous: a level at which the field is negative at the time `t`
+is still one just after `t`. -/
+theorem continuousWithinAt_strictBarrier (hf : TimeMonotone f) (t : ℝ) :
+    ContinuousWithinAt (strictBarrier f ξ) (Ici t) t := by
+  have hmono : Monotone (strictBarrier f ξ) := fun s r hsr ↦
+    sInf_le_sInf (image_mono fun x hx ↦ ⟨hx.1, (hf.mono x hsr).trans_lt hx.2⟩)
+  refine tendsto_order.mpr ⟨fun a ha ↦ eventually_mem_nhdsWithin.mono
+    fun s hs ↦ ha.trans_le (hmono hs), fun a ha ↦ ?_⟩
+  obtain ⟨_, ⟨x, hx, rfl⟩, hxa⟩ := sInf_lt_iff.mp ha
+  filter_upwards [mem_nhdsWithin_of_mem_nhds
+    ((hf.continuous_time x).continuousAt.eventually (gt_mem_nhds hx.2))] with s hs
+  have hle : strictBarrier f ξ s ≤ x := sInf_le ⟨x, ⟨hx.1, hs⟩, rfl⟩
+  exact hle.trans_lt hxa
 
 section StrictInTime
 

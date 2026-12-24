@@ -25,7 +25,7 @@ mean, one step changes `V r` by about `h (V' r (A / r - κ) + V'' r σ² / 2)`.
 
 ## References
 
-* `maths/e-random-arrivals.md`
+* `maths/f-random-arrivals.md`
 -/
 
 @[expose] public section

@@ -23,7 +23,7 @@ from the field just below the point.
 
 ## References
 
-* `maths/d-arrival-test.md`, Theorem 3 and Proposition 3
+* `maths/e-arrival-test.md`, Theorem 3 and Proposition 3
 -/
 
 @[expose] public section

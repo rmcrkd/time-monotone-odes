@@ -24,10 +24,10 @@ the start is `(τ, ξ)`.
 * `barrier f ξ t`: the first level at or above `ξ` at which `f t ·` is not positive, in `EReal`.
 * `strictBarrier f ξ t`: the first level at or above `ξ` at which `f t ·` is negative, in `EReal`.
 * `WithinBounds f τ ξ T φ`: `ξ ≤ φ ≤ barrier` on `[τ, T)`.
-* `BlockedBelowAbove f τ ξ`, `ZeroPathEqEssLimsup f τ ξ`: the hypotheses (P) and (Z).
+* `essLimsup ζ x`: the essential upper limit of `ζ` at `x`. The hypothesis (Z) is
+  `∀ x, zeroPath f x = essLimsup (zeroPath f) x`.
 * `StrictBarrierEqRightLim f τ ξ`: the hypothesis (C).
 * `SingularFamily f τ ξ g φ`: the setting of the singular limit, `ε x' = g ε (t, x)` with `g ε → f`.
-* `PositiveBelowStart f τ ξ`: the conclusion of Proposition 1.
 -/
 
 @[expose] public section
@@ -87,29 +87,10 @@ noncomputable def strictBarrier (t : ℝ) : EReal := sInf ((↑) '' {x : ℝ | �
 def WithinBounds (T : ℝ) (φ : ℝ → ℝ) : Prop :=
   ∀ t ∈ Ico τ T, ξ ≤ φ t ∧ (φ t : EReal) ≤ barrier f ξ t
 
-/-- (P): the start is blocked below, and blocked above if `τ < ζ ξ`. On paper both parts are limits
-of `ζ`; here they are stated in terms of `f`. Blocked below: some line going down from the start has
-points arbitrarily close to it at which `f > 0`. Blocked above: at every time `s < ζ ξ`, `f s ·` is
-not positive on a set of positive measure in every interval `(ξ, ξ + ε)`. -/
-structure BlockedBelowAbove : Prop where
-  blocked_below : ∃ c ≥ 0, ∃ᶠ s in 𝓝[>] (0 : ℝ), 0 < f (τ + c * s) (ξ - s)
-  blocked_above : (τ : EReal) < zeroPath f ξ → ∀ s : ℝ, (s : EReal) < zeroPath f ξ →
-    ∀ ε > 0, 0 < volume {y | y ∈ Ioo ξ (ξ + ε) ∧ f s y ≤ 0}
-
-/-- `f τ ·` is positive at almost every level just below the start: the conclusion of Proposition 1,
-at a start where a solution arrives from below. Under (Z) at `ξ`, it gives (P)
-(`PositiveBelowStart.blockedBelowAbove`). -/
-def PositiveBelowStart : Prop := ∀ᶠ x in 𝓝[<] ξ ⊓ ae volume, 0 < f τ x
-
 /-- The essential upper limit of `ζ` at `x`: the upper limit of `ζ y` as `y → x`, `y ≠ x`, in
 which null sets of levels are ignored. -/
 noncomputable def essLimsup (ζ : ℝ → EReal) (x : ℝ) : EReal :=
   limsup ζ (𝓝[≠] x ⊓ ae volume)
-
-/-- (Z), at the levels that Theorem 1 uses: at every level `x > ξ` whose zero path is past `τ`, the
-zero path equals its essential upper limit. -/
-def ZeroPathEqEssLimsup (f : ℝ → ℝ → ℝ) (τ ξ : ℝ) : Prop :=
-  ∀ x, ξ < x → (τ : EReal) < zeroPath f x → zeroPath f x = essLimsup (zeroPath f) x
 
 /-- (C): from the start on, the strict barrier is the right-continuous version of the barrier. -/
 def StrictBarrierEqRightLim : Prop :=

@@ -25,7 +25,7 @@ at the point `(τ, ξ)`.
 
 ## References
 
-* `maths/d-arrival-test.md`, Proposition 4
+* `maths/e-arrival-test.md`, Proposition 4
 -/
 
 @[expose] public section

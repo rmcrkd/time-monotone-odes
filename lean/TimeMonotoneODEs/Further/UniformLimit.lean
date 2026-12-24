@@ -22,7 +22,7 @@ compact sets if `ψ` is continuous, and their inverses do if `ψ` is strictly in
 
 ## References
 
-* `maths/4-singular-limit.md`, the corollary to Theorem 2
+* `maths/3-singular-limit.md`, the corollary to Theorem 2
 -/
 
 @[expose] public section

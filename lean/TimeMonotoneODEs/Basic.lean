@@ -12,8 +12,8 @@ public import TimeMonotoneODEs.Defs
 
 Basic facts about the barrier, the bounds, the zero path and (Z): the field is positive below the
 barrier and vanishes on it, the barrier is non-decreasing, a solution within the bounds is
-non-decreasing, `f t x > 0` exactly when `t` is past the zero path of `x`, the zero path is upper
-semicontinuous, and so (Z) is the inequality `ζ x ≤ essLimsup ζ x` (`zeroPathEqEssLimsup_iff_le`).
+non-decreasing, `f t x > 0` exactly when `t` is past the zero path of `x`, and the zero path is
+upper semicontinuous, so that it is at least its essential upper limit.
 -/
 
 @[expose] public section
@@ -36,66 +36,6 @@ theorem TimeMonotone.continuous_time (hf : TimeMonotone f) (x : ℝ) : Continuou
 /-- At each level `x`, the field is non-decreasing in time. -/
 theorem TimeMonotone.mono (hf : TimeMonotone f) (x : ℝ) : Monotone fun t ↦ f t x :=
   fun _ _ hst ↦ hf.monotone hst x
-
-/-- (P) as an interval: for some `δ > 0`, `f τ ·` is positive at almost every level of
-`(ξ - δ, ξ)`. -/
-theorem positiveBelowStart_iff :
-    PositiveBelowStart f τ ξ ↔ ∃ δ > 0, ∀ᵐ x, x ∈ Ioo (ξ - δ) ξ → 0 < f τ x := by
-  rw [PositiveBelowStart, eventually_inf]
-  constructor
-  · rintro ⟨s, hs, t, ht, h⟩
-    obtain ⟨l, hl, hsub⟩ := mem_nhdsLT_iff_exists_Ioo_subset.mp hs
-    refine ⟨ξ - l, by linarith [mem_Iio.mp hl], ?_⟩
-    filter_upwards [ht] with x hx hxI
-    exact h x ⟨hsub (by simpa using hxI), hx⟩
-  · rintro ⟨δ, hδ, h⟩
-    exact ⟨Ioo (ξ - δ) ξ, Ioo_mem_nhdsLT (by linarith), _, h, fun x hx ↦ hx.2 hx.1⟩
-
-/-- A field positive at every level just below the start satisfies (P). -/
-theorem PositiveBelowStart.of_forall (h : ∀ᶠ x in 𝓝[<] ξ, 0 < f τ x) :
-    PositiveBelowStart f τ ξ :=
-  h.filter_mono inf_le_left
-
-/-- Under (P), levels at which `f τ ·` is positive lie arbitrarily close below `ξ`. -/
-theorem PositiveBelowStart.exists_pos (hP : PositiveBelowStart f τ ξ) {a : ℝ} (ha : a < ξ) :
-    ∃ y ∈ Ioo a ξ, 0 < f τ y := by
-  obtain ⟨δ, hδ, h⟩ := positiveBelowStart_iff.mp hP
-  have hne : volume (Ioo (max a (ξ - δ)) ξ) ≠ 0 := by
-    rw [Real.volume_Ioo]; exact ENNReal.ofReal_pos.mpr (by simp [ha, hδ]) |>.ne'
-  obtain ⟨y, hy, hpos⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae hne
-    (p := fun y ↦ 0 < f τ y) ((ae_restrict_iff' measurableSet_Ioo).mpr
-      (h.mono fun x hx hxI ↦ hx ⟨(le_max_right _ _).trans_lt hxI.1, hxI.2⟩))
-  exact ⟨y, ⟨(le_max_left _ _).trans_lt hy.1, hy.2⟩, hpos⟩
-
-/-- (P) gives `f τ ξ ≥ 0`, by continuity from the levels just below `ξ`. -/
-theorem PositiveBelowStart.nonneg (hP : PositiveBelowStart f τ ξ) (hf : TimeMonotone f) :
-    0 ≤ f τ ξ := by
-  by_contra hneg
-  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.mp
-    ((hf.continuous_level τ).continuousAt.eventually (gt_mem_nhds (not_le.mp hneg)))
-  obtain ⟨y, hy, hpos⟩ := hP.exists_pos (show ξ - ε < ξ by linarith)
-  exact (hball (by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hy.1, hy.2])).not_gt hpos
-
-/-- Positivity at almost every level just below the start makes the start blocked below, with
-`c = 0`. -/
-theorem PositiveBelowStart.blocked_below (hP : PositiveBelowStart f τ ξ) :
-    ∃ c ≥ 0, ∃ᶠ s in 𝓝[>] (0 : ℝ), 0 < f (τ + c * s) (ξ - s) := by
-  refine ⟨0, le_rfl, frequently_iff.mpr fun {U} hU ↦ ?_⟩
-  obtain ⟨u, hu, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp hU
-  obtain ⟨y, hy, hpos⟩ := hP.exists_pos (show ξ - u < ξ by linarith [mem_Ioi.mp hu])
-  exact ⟨ξ - y, hsub ⟨by linarith [hy.2], by linarith [hy.1]⟩, by simpa using hpos⟩
-
-/-- (P) gives `f τ ξ ≥ 0`, by continuity along the line. -/
-theorem BlockedBelowAbove.nonneg (hP : BlockedBelowAbove f τ ξ) (hf : TimeMonotone f) :
-    0 ≤ f τ ξ := by
-  obtain ⟨c, -, hfreq⟩ := hP.blocked_below
-  by_contra hneg
-  have hline : Tendsto (fun s : ℝ ↦ ((τ + c * s, ξ - s) : ℝ × ℝ)) (𝓝 0) (𝓝 (τ, ξ)) := by
-    simpa using ((continuous_const.add (continuous_const.mul continuous_id)).prodMk
-      (continuous_const.sub continuous_id)).tendsto (0 : ℝ)
-  have hlim : Tendsto (fun s : ℝ ↦ f (τ + c * s) (ξ - s)) (𝓝[>] 0) (𝓝 (f τ ξ)) :=
-    ((hf.continuous.tendsto (τ, ξ)).comp hline).mono_left nhdsWithin_le_nhds
-  exact hfreq ((hlim.eventually (gt_mem_nhds (not_le.mp hneg))).mono fun s hs ↦ hs.not_gt)
 
 /-- A level is at or below the barrier exactly when it is at or below every zero level. -/
 theorem coe_le_barrier_iff {t x : ℝ} :
@@ -231,20 +171,6 @@ theorem essLimsup_le_of_upperSemicontinuous {ζ : ℝ → EReal} (hζ : UpperSem
     (x : ℝ) : essLimsup ζ x ≤ ζ x :=
   (limsup_le_limsup_of_le (inf_le_left.trans nhdsWithin_le_nhds)).trans (hζ.limsup_le x)
 
-/-- The zero path being upper semicontinuous, (Z) is the inequality `ζ x ≤ essLimsup ζ x`. -/
-theorem zeroPathEqEssLimsup_iff_le (hf : TimeMonotone f) :
-    ZeroPathEqEssLimsup f τ ξ ↔ ∀ x, ξ < x → (τ : EReal) < zeroPath f x →
-      zeroPath f x ≤ essLimsup (zeroPath f) x :=
-  forall₃_congr fun x _ _ ↦ ⟨Eq.le, fun h ↦ le_antisymm h
-    (essLimsup_le_of_upperSemicontinuous (upperSemicontinuous_zeroPath hf) x)⟩
-
 end essLimsup
-
-/-- (P) holds if `f τ ξ > 0`: the start is blocked below by continuity, and `τ > ζ ξ`. -/
-theorem BlockedBelowAbove.of_pos (hf : TimeMonotone f) (h : 0 < f τ ξ) :
-    BlockedBelowAbove f τ ξ :=
-  ⟨(PositiveBelowStart.of_forall (nhdsWithin_le_nhds
-    ((hf.continuous_level τ).continuousAt.eventually (lt_mem_nhds h)))).blocked_below,
-    fun hτ ↦ absurd hτ (not_lt.mpr ((zeroPath_lt_iff hf).mpr h).le)⟩
 
 end TimeMonotoneODEs

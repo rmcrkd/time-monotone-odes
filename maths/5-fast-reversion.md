@@ -1,8 +1,8 @@
 # Corollary: the fast-reversion limit
 
-Notation is in [1-setting.md](1-setting.md), and the hypotheses in [2-hypotheses.md](2-hypotheses.md).
+Notation is in [1-setting.md](1-setting.md).
 
-In the fast-reversion limit of the Heston model, the reversion speed and the volatility of the variance grow together ([Mechkov 2015](#mechkov2015fast)). The integrated variance solves a random ODE ([5-motivating-example.md](5-motivating-example.md)), and the limit comes from that ODE alone. This corollary states it without probability.
+In the fast-reversion limit of the Heston model, the reversion speed and the volatility of the variance grow together ([Mechkov 2015](#mechkov2015fast)). The integrated variance solves a random ODE ([4-motivating-example.md](4-motivating-example.md)), and the limit comes from that ODE alone. This corollary states it without probability.
 
 ## Statement
 
@@ -19,7 +19,7 @@ Here $\overline{\varphi}^{-1}$ is the inverse of the barrier $\overline{\varphi}
 
 *Status:* proved in Lean ([statement](#in-lean)).
 
-If $v = 0$, the start is on the zero path, and another solution may fall below it ([5-motivating-example.md](5-motivating-example.md#a-start-with-zero-variance)). Part 2 then holds, with the same proof, for the only maximal solution that is non-decreasing.
+If $v = 0$, the same holds, with the same proof, for the only maximal solution with $\varphi_a \ge 0$; another one may fall below $0$ ([4-motivating-example.md](4-motivating-example.md#a-start-with-zero-variance)).
 
 With $w$ a Brownian path, $\varphi_a$ is the integrated variance, $\overline{\varphi}^{-1}$ is the running maximum of a Brownian motion with drift, and $\overline{\varphi}$ is its first-passage process, the left-continuous version of an inverse Gaussian Lévy process.
 
@@ -27,9 +27,9 @@ With $w$ a Brownian path, $\varphi_a$ is the integrated variance, $\overline{\va
 
 Write $\zeta(x) := x - \gamma w(x)$ and $\varepsilon := 1/a$. The equation is $\varepsilon x' = f_\varepsilon(t, x)$, with $f_\varepsilon := t - \zeta(x) + \varepsilon v$, and $f_\varepsilon \to f := t - \zeta(x)$. These fields are strictly increasing in time.
 
-*Part 1.* As $f_\varepsilon(0, 0) = \varepsilon v > 0$, there is exactly one maximal solution, and it is non-decreasing ([Theorem 1](3-uniqueness.md#statement)). It is strictly increasing: on an interval of time at a constant level $c$, $f_\varepsilon(\cdot, c)$ would vanish. It is unbounded: below a level $L$, $x' \ge v + a(t - \max_{[0, L]} \zeta) \to \infty$.
+*Part 1.* As $f_\varepsilon(0, 0) = \varepsilon v > 0$, there is exactly one maximal solution, and it is non-decreasing ([Theorem 1](2-uniqueness.md#statement)). It is strictly increasing: on an interval of time at a constant level $c$, $f_\varepsilon(\cdot, c)$ would vanish. It is unbounded: below a level $L$, $x' \ge v + a(t - \max_{[0, L]} \zeta) \to \infty$.
 
-*Part 2.* The field $f$ satisfies (C), and its barrier from $(0, 0)$ is strictly increasing as long as it is finite, as $f(t, 0) = t > 0$ for $t > 0$ ([a-zero-path.md](a-zero-path.md#fields-that-are-strictly-increasing-in-time)). So the inverses converge to $\overline{\varphi}^{-1}$, uniformly on compact sets, by the [corollary](4-singular-limit.md#uniform-convergence) to Theorem 2. And $\overline{\varphi}^{-1}$ is the running maximum of $\zeta$ ([a-zero-path.md](a-zero-path.md#the-barrier-is-its-running-maximum-read-as-a-function-of-time)). ∎
+*Part 2.* The field $f$ satisfies (C), and its barrier from $(0, 0)$ is strictly increasing as long as it is finite, as $f(t, 0) = t > 0$ for $t > 0$ ([a-zero-path.md](a-zero-path.md#fields-that-are-strictly-increasing-in-time)). So the inverses converge to $\overline{\varphi}^{-1}$, uniformly on compact sets, by the [corollary](3-singular-limit.md#uniform-convergence) to Theorem 2. And $\overline{\varphi}^{-1}$ is the running maximum of $\zeta$ ([a-zero-path.md](a-zero-path.md#the-barrier-is-its-running-maximum-read-as-a-function-of-time)). ∎
 
 ## In Lean
 

@@ -44,7 +44,7 @@ $$\overline{\varphi}^{-1}(x) := \inf\lbrace t \ge \tau : \overline{\varphi}(t) \
 
 ## Fields that are strictly increasing in time
 
-If each $f(\cdot, x)$ is strictly increasing, then $\zeta$ is continuous: $f < 0$ before the time $\zeta(x)$, so the argument above also holds with the signs exchanged. Then (Z) and (C) hold. If also $f(t, \xi) > 0$ for $t > \tau$, the barrier is strictly increasing as long as it is finite. The [motivating example](5-motivating-example.md) is of this kind.
+If each $f(\cdot, x)$ is strictly increasing, then $\zeta$ is continuous: $f < 0$ before the time $\zeta(x)$, so the argument above also holds with the signs exchanged. Then (Z) and (C) hold. If also $f(t, \xi) > 0$ for $t > \tau$, the barrier is strictly increasing as long as it is finite. The [motivating example](4-motivating-example.md) is of this kind.
 
 *Status:* proved in Lean ([statement](#in-lean)).
 
