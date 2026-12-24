@@ -1,6 +1,6 @@
 # (Z): the zero path equals its essential upper limit
 
-Notation is in [setting.md](setting.md). (Z) is the hypothesis of Result 1 that reads every level, and the only one needed at starts where a solution arrives from below. This file says what (Z) means, how it looks, what it gives, and where the same notion appears in other work.
+Notation is in [1-setting.md](1-setting.md). (Z) is the hypothesis of Result 1 that reads every level, and the only one needed at starts where a solution arrives from below. This file says what (Z) means, how it looks, what it gives, and where the same notion appears in other work.
 
 ## The condition
 
@@ -12,7 +12,7 @@ where the essential supremum over a set of levels is the least $s$ with $\zeta \
 
 **(Z)** At every level $x$, $\zeta(x)$ equals the essential upper limit of $\zeta$ at $x$.
 
-As $\zeta$ is upper semicontinuous ([zero-path.md](zero-path.md)), $\zeta(x)$ is never below its essential upper limit. So (Z) at $x$ says: for every time $s < \zeta(x)$, the levels near $x$ that are still blocked after time $s$, where $\zeta > s$, have positive measure in every interval around $x$.
+As $\zeta$ is upper semicontinuous ([a-zero-path.md](a-zero-path.md)), $\zeta(x)$ is never below its essential upper limit. So (Z) at $x$ says: for every time $s < \zeta(x)$, the levels near $x$ that are still blocked after time $s$, where $\zeta > s$, have positive measure in every interval around $x$.
 
 There is a second way to say it. Among the upper semicontinuous functions that equal $\zeta$ at almost every level, there is a smallest one: $\zeta^\sharp$, the essential upper limit of $\zeta$ as a function of $x$. (Z) says that $\zeta = \zeta^\sharp$. So a zero path with (Z) is fixed by its values at almost every level, and it holds nothing more.
 
@@ -30,7 +30,7 @@ Measure matters, not shape. Let $\zeta := 1$ on a Cantor set and $-\infty$ elsew
 
 To rise through a level where $f \le 0$, a solution must stand still there for an instant: its derivative vanishes at the time it comes to the level. The levels at which a $C^1$ path stands still, its critical values, form a null set (Sard's theorem in one dimension). So a solution can rise through a null set of blocked levels, but not through a set of positive measure.
 
-At a hair, this leaves a choice. Between the essential upper limit and $\zeta(x)$, the level $x$ is blocked, but almost every level near it is open. A solution that comes to $x$ in this time may wait there, where $f = 0$, or cross at once. The last panel shows both, for $f(t, x) = |x - 1/2|^{1/2} + (t - 2.2)^+$: the field vanishes like a square root at the hair, so crossing takes finite time. For every hair, [Theorem 1′](uniqueness.md#p-and-z-are-sharp) builds such a field. (Z) removes every hair, and with it the choice.
+At a hair, this leaves a choice. Between the essential upper limit and $\zeta(x)$, the level $x$ is blocked, but almost every level near it is open. A solution that comes to $x$ in this time may wait there, where $f = 0$, or cross at once. The last panel shows both, for $f(t, x) = |x - 1/2|^{1/2} + (t - 2.2)^+$: the field vanishes like a square root at the hair, so crossing takes finite time. For every hair, [Theorem 1′](3-uniqueness.md#p-and-z-are-sharp) builds such a field. (Z) removes every hair, and with it the choice.
 
 ## What (Z) gives
 
@@ -42,9 +42,9 @@ At a hair, this leaves a choice. Between the essential upper limit and $\zeta(x)
 
 *Status:* proved in Lean: `zeroPath_eq_essLimsup_tfae` in [Sharpness.lean](../lean/TimeMonotoneODEs/Further/Sharpness.lean) ([axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)).
 
-*Proof.* 1 ⇒ 3: at such a start, (P) holds ([Proposition 1](uniqueness.md#starts-where-a-solution-arrives-from-below)), so Theorem 1 applies. 1 ⇒ 2: (P) holds where $f > 0$, and Theorem 1 applies. 2 ⇒ 1: if (Z) fails, Theorem 1′, part 1, gives a field with zero path $\zeta$ and two solutions from a start where it is positive. 3 ⇒ 2: at a start where $f > 0$, a solution arrives from below: one through it, continued back in time by Peano's theorem, is below $\xi$ just before $\tau$. ∎
+*Proof.* 1 ⇒ 3: at such a start, (P) holds ([Proposition 1](3-uniqueness.md#starts-where-a-solution-arrives-from-below)), so Theorem 1 applies. 1 ⇒ 2: (P) holds where $f > 0$, and Theorem 1 applies. 2 ⇒ 1: if (Z) fails, Theorem 1′, part 1, gives a field with zero path $\zeta$ and two solutions from a start where it is positive. 3 ⇒ 2: at a start where $f > 0$, a solution arrives from below: one through it, continued back in time by Peano's theorem, is below $\xi$ just before $\tau$. ∎
 
-So (Z) is exactly the condition on $\zeta$ for unique solutions from every start where a solution arrives from below. The other starts also need (P) ([hypotheses.md](hypotheses.md#starting-points)). Where solutions arrive: [arrival-test.md](arrival-test.md).
+So (Z) is exactly the condition on $\zeta$ for unique solutions from every start where a solution arrives from below. The other starts also need (P) ([2-hypotheses.md](2-hypotheses.md#starting-points)). Where solutions arrive: [d-arrival-test.md](d-arrival-test.md).
 
 ## In other work
 
@@ -54,7 +54,7 @@ So (Z) is exactly the condition on $\zeta$ for unique solutions from every start
 
 **Normal semicontinuous functions.** An upper semicontinuous function is *normal* if it equals the upper envelope of its lower envelope ([Dilworth 1950](#dilworth1950normal)). This is the topological form of (Z), with open sets in place of sets of positive measure, and it is stronger. If $\zeta$ is normal and $\zeta(x) > s$, then $\zeta > s$ on open intervals arbitrarily close to $x$, so (Z) holds. The function equal to $1$ on a fat Cantor set and $0$ elsewhere satisfies (Z), but it is not normal: its lower envelope is $0$.
 
-**Uniqueness for ordinary differential equations.** We have not found (Z), or the zero path, in work on uniqueness for ordinary differential equations. The nearest conditions are a continuous zero path ([McCrickerd 2021](#mccrickerd2021spatially)) and the sharp criterion for autonomous fields, which reads how fast $f$ vanishes, not only where ([Fjordholm 2018](#fjordholm2018sharp)). Other prior work is in [literature.md](literature.md). This search is not complete, and pointers are welcome.
+**Uniqueness for ordinary differential equations.** We have not found (Z), or the zero path, in work on uniqueness for ordinary differential equations. The nearest conditions are a continuous zero path ([McCrickerd 2021](#mccrickerd2021spatially)) and the sharp criterion for autonomous fields, which reads how fast $f$ vanishes, not only where ([Fjordholm 2018](#fjordholm2018sharp)). Other prior work is in [7-literature.md](7-literature.md). This search is not complete, and pointers are welcome.
 
 ## References
 

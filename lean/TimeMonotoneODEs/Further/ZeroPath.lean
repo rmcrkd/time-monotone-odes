@@ -25,7 +25,7 @@ increasing in time gives.
 
 ## References
 
-* `maths/zero-path.md`
+* `maths/a-zero-path.md`
 -/
 
 @[expose] public section

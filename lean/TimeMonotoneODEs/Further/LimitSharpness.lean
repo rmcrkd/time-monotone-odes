@@ -19,7 +19,7 @@ condition under which every family tends to the barrier wherever it is continuou
 
 ## References
 
-* `maths/singular-limit.md`
+* `maths/4-singular-limit.md`
 -/
 
 @[expose] public section

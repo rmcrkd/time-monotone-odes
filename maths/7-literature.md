@@ -1,6 +1,6 @@
 # Literature
 
-Prior work on the two results, by how close it is, and the fields in which the same objects appear. Notation is in [setting.md](setting.md).
+Prior work on the two results, by how close it is, and the fields in which the same objects appear. Notation is in [1-setting.md](1-setting.md).
 
 ## Uniqueness
 
@@ -25,7 +25,7 @@ Compared with this work, here the field need not be separable, a condition on th
 
 ## Where solutions arrive
 
-The arrival test ([Theorem 3](arrival-test.md#the-test)) is an instance of the method of lower and upper solutions. For the square-root diffusion, it asks when the variance gets to $0$: Feller's boundary condition ([Feller 1951](#feller1951two)).
+The arrival test ([Theorem 3](d-arrival-test.md#the-test)) is an instance of the method of lower and upper solutions. For the square-root diffusion, it asks when the variance gets to $0$: Feller's boundary condition ([Feller 1951](#feller1951two)).
 
 ## The singular limit
 
@@ -35,7 +35,7 @@ The limit of Result 2 appears in several fields under different names.
 - **Rate-independent systems.** For separable fields with a smooth loading, this is the quasistatic, or vanishing-viscosity, limit ([Mielke et al. 2012](#mielke2012bv); [Rossi and Savaré 2013](#rossi2013characterization)). There, the limit is often taken in arc length, which also fills in the jumps ([Efendiev and Mielke 2006](#efendiev2006rate)).
 - **Probability and finance.** For the square-root diffusion, it is the fast-reversion limit, in which the reversion speed and the volatility grow together ([Mechkov 2015](#mechkov2015fast)). For fields strictly increasing in time, the limit and the convergence of the inverses are in [McCrickerd 2021](#mccrickerd2021spatially).
 - **Physics.** The quasistatic limit of a driven domain wall ([Alessandro et al. 1990](#alessandro1990domain)) is a standard object ([Colaiori 2008](#colaiori2008exactly)). It is written as a first passage and a running maximum in [Le Doussal and Wiese 2009](#ledoussal2009driven).
-- **Path spaces.** Over a compact interval of time, Hausdorff convergence of completed graphs is Skorokhod's $M_2$ convergence ([Skorokhod 1956](#skorokhod1956limit); [Whitt 2002](#whitt2002stochastic)). Attouch–Wets convergence ([Beer 1993](#beer1993topologies)) is its counterpart for whole graphs ([singular-limit.md](singular-limit.md#graphs-and-the-distance-between-them)).
+- **Path spaces.** Over a compact interval of time, Hausdorff convergence of completed graphs is Skorokhod's $M_2$ convergence ([Skorokhod 1956](#skorokhod1956limit); [Whitt 2002](#whitt2002stochastic)). Attouch–Wets convergence ([Beer 1993](#beer1993topologies)) is its counterpart for whole graphs ([4-singular-limit.md](4-singular-limit.md#graphs-and-the-distance-between-them)).
 
 ## References
 

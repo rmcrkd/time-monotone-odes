@@ -1,6 +1,6 @@
 # Result 2: the singular limit
 
-Notation is in [setting.md](setting.md), and the hypotheses in [hypotheses.md](hypotheses.md).
+Notation is in [1-setting.md](1-setting.md), and the hypotheses in [2-hypotheses.md](2-hypotheses.md).
 
 For $\varepsilon > 0$, consider
 
@@ -43,7 +43,14 @@ These graphs are closed and unbounded. Closed sets $\Gamma_\varepsilon$ converge
 
 $$\sup_{|p| \le R} \big| d(p, \Gamma_\varepsilon) - d(p, \Gamma) \big| \to 0 \quad \text{for every } R,$$
 
-where $d(p, \Gamma)$ is the distance from the point $p$ to the set ([Beer 1993](#beer1993topologies), Chapter 3). This is Hausdorff convergence on bounded sets, without trouble at their edges: nothing is cut. So the barrier may be infinite: if it is infinite after a time $T$, its completed graph climbs to infinity by the time $T$, along a vertical half-line if the barrier jumps to $\infty$. If a graph is cut at a time $T$ at which the barrier jumps, the limit need not exist, as the second example below shows. The [corollary](#uniform-convergence) gives the usual Hausdorff distance up to a time $T$ at which the barrier is finite and continuous, which for completed graphs is Skorokhod's $M_2$ convergence ([Whitt 2002](#whitt2002stochastic)).
+where $d(p, \Gamma)$ is the distance from the point $p$ to the set ([Beer 1993](#beer1993topologies), Chapter 3). This is Hausdorff convergence on bounded sets, without trouble at their edges: nothing is cut.
+
+**Remark (why not Hausdorff distance).** The fields converge on compact sets, and Attouch–Wets convergence asks the same of the graphs, no more. So it needs nothing from the barrier. If the barrier is infinite after a time $T$, its completed graph climbs to infinity by the time $T$, along a vertical half-line if the barrier jumps to $\infty$, and the graphs of the solutions converge to it. The usual Hausdorff distance compares whole graphs at once, and it fails in two ways:
+
+- *Far away.* For $f_\varepsilon(t, x) = (1 + \varepsilon) t - x$ from $(0, 0)$, the barrier of the limit is $t$, and $\varphi_\varepsilon(t) - t \to \infty$ as $t \to \infty$. So the Hausdorff distance between the graphs is infinite for every $\varepsilon$.
+- *At a cut.* If the graphs are cut at a time $T$ at which the barrier jumps, the limit need not exist, as the second example [below](#c-is-sharp) shows.
+
+It works up to a time $T$ at which the barrier is finite and continuous ([corollary](#uniform-convergence), part 3); for completed graphs this is Skorokhod's $M_2$ convergence ([Whitt 2002](#whitt2002stochastic)).
 
 ## Uniform convergence
 
@@ -61,7 +68,7 @@ be the first time at which it comes to the level $x$: its inverse, if it is cont
 
 *Status:* proved in Lean ([statement](#in-lean)). There, part 1 is local: on $[a, b]$, if the barrier is continuous at each time of $[a, b]$ and finite.
 
-By [zero-path.md](zero-path.md), $\overline{\varphi}^{-1}(x)$ is the running maximum of $\zeta$ over $[\xi, x)$, or $\tau$ if that is larger. Part 2 applies if each $f(\cdot, x)$ is strictly increasing and $f(t, \xi) > 0$ for $t > \tau$. This is the case of the [fast-reversion limit](fast-reversion.md), where the barrier can jump, but the inverses converge uniformly.
+By [a-zero-path.md](a-zero-path.md), $\overline{\varphi}^{-1}(x)$ is the running maximum of $\zeta$ over $[\xi, x)$, or $\tau$ if that is larger. Part 2 applies if each $f(\cdot, x)$ is strictly increasing and $f(t, \xi) > 0$ for $t > \tau$. This is the case of the [fast-reversion limit](6-fast-reversion.md), where the barrier can jump, but the inverses converge uniformly.
 
 **Proof.** The paths are non-decreasing. So, by the convergence of graphs, for $s < t$ and small $\varepsilon$: if $\overline{\varphi}(t) < y$, then $\varphi_\varepsilon(s) < y$; and if $\overline{\varphi}(s) > y$, then $\varphi_\varepsilon(t) > y$. Under part 1, this gives convergence at each time. Under part 2, the barrier is above $x$ at every time after $\overline{\varphi}^{-1}(x)$, so it gives $\varphi_\varepsilon^{-1}(x) \to \overline{\varphi}^{-1}(x)$ at each level; and $\overline{\varphi}^{-1}$ is continuous, as the barrier is not constant on any interval. Non-decreasing functions that converge at each point to a continuous limit converge uniformly on compact intervals (Pólya). For part 3, near the time $T$ replace a point past $T$ by the point of the same graph at $T$; it is close, as $\varphi_\varepsilon(T) \to \overline{\varphi}(T)$. ∎
 
@@ -73,7 +80,7 @@ By [zero-path.md](zero-path.md), $\overline{\varphi}^{-1}(x)$ is the running max
 
 *Status:* proved in Lean ([statement](#in-lean)).
 
-**Proof.** One direction is Theorem 2. For the other, let (C) fail, and let $f_\varepsilon := f + \sqrt{\varepsilon}$; solutions within the bounds exist ([uniqueness.md](uniqueness.md#statement)). As $\lbrace f < 0 \rbrace$ is open, $\overline{\varphi}(s+) \le \overline\varphi^\ast(s)$ always. If (C) fails at $s$, take $M$ strictly between the two. Then $f(s, \cdot) \ge 0$ on $[\xi, M]$, and by (N) also at later times. So the solutions for $f + \sqrt{\varepsilon}$ rise there at speed at least $1/\sqrt{\varepsilon}$, and pass $M$ just after $s$. But $\overline{\varphi} < M$ just after $s$, also at times at which it is continuous. ∎
+**Proof.** One direction is Theorem 2. For the other, let (C) fail, and let $f_\varepsilon := f + \sqrt{\varepsilon}$; solutions within the bounds exist ([3-uniqueness.md](3-uniqueness.md#statement)). As $\lbrace f < 0 \rbrace$ is open, $\overline{\varphi}(s+) \le \overline\varphi^\ast(s)$ always. If (C) fails at $s$, take $M$ strictly between the two. Then $f(s, \cdot) \ge 0$ on $[\xi, M]$, and by (N) also at later times. So the solutions for $f + \sqrt{\varepsilon}$ rise there at speed at least $1/\sqrt{\varepsilon}$, and pass $M$ just after $s$. But $\overline{\varphi} < M$ just after $s$, also at times at which it is continuous. ∎
 
 Two examples; each $f_\varepsilon$ in them is time-monotone, with (P) and (Z).
 
@@ -101,7 +108,7 @@ By the first, $\limsup d(p, \Gamma_\varepsilon) \le d(p, \Gamma)$ for each point
 
 ## Connections
 
-[McCrickerd 2021](#mccrickerd2021spatially) proves the limit for moving fields that are strictly increasing in time and converge uniformly (Theorem 3.17 there, as uniform convergence of the exit times). The same limit appears in several fields under different names: [literature.md](literature.md#the-singular-limit). Its use for the square-root diffusion: [fast-reversion.md](fast-reversion.md).
+[McCrickerd 2021](#mccrickerd2021spatially) proves the limit for moving fields that are strictly increasing in time and converge uniformly (Theorem 3.17 there, as uniform convergence of the exit times). The same limit appears in several fields under different names: [7-literature.md](7-literature.md#the-singular-limit). Its use for the square-root diffusion: [6-fast-reversion.md](6-fast-reversion.md).
 
 ## In Lean
 

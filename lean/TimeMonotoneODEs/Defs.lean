@@ -10,7 +10,7 @@ public import Mathlib
 /-!
 # Time-monotone ODEs: definitions
 
-The objects of `maths/setting.md`, in its order. The field is `f t x`, at time `t` and level `x`;
+The objects of `maths/1-setting.md`, in its order. The field is `f t x`, at time `t` and level `x`;
 the start is `(τ, ξ)`.
 
 ## Main definitions

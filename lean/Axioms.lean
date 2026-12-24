@@ -26,6 +26,8 @@ in the summary of each run. -/
 #print axioms TimeMonotoneODEs.IsMaximalSolution.mem_Icc_barrier
 #print axioms TimeMonotoneODEs.IsMaximalSolution.eqOn
 #print axioms TimeMonotoneODEs.exists_isSolution_forall
+#print axioms TimeMonotoneODEs.IsSolution.ae_exists_pos
+#print axioms TimeMonotoneODEs.eqOn_of_monotoneOn
 #print axioms TimeMonotoneODEs.strictBarrierEqRightLim_iff
 #print axioms TimeMonotoneODEs.singularLimit_tendsto_of_zeroPath
 #print axioms TimeMonotoneODEs.singularLimit_graph_of_zeroPath
@@ -50,6 +52,9 @@ in the summary of each run. -/
 #print axioms TimeMonotoneODEs.fastLines_first
 #print axioms TimeMonotoneODEs.ArrivesFromBelow.of_slowLines
 #print axioms TimeMonotoneODEs.exists_eq_of_fastLines
+#print axioms TimeMonotoneODEs.ae_exists_arrivesFromBelow_of_brownian
+#print axioms TimeMonotoneODEs.ae_not_arrivesFromBelow_of_brownian
 #print axioms TimeMonotoneODEs.not_uniqueFrom_of_not_monotone
+#print axioms TimeMonotoneODEs.not_uniqueFrom_pathField
 #print axioms TimeMonotoneODEs.exists_not_strictBarrierEqRightLim
 #print axioms TimeMonotoneODEs.exists_not_tendsto_zeroPath

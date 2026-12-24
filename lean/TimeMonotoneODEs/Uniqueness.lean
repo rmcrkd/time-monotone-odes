@@ -28,7 +28,7 @@ agree (`eqOn_of_withinBounds`, in `Uniqueness/Comparison.lean`).
 
 ## References
 
-* `maths/uniqueness.md`, Theorem 1 and Proposition 1
+* `maths/3-uniqueness.md`, Theorem 1 and Proposition 1
 -/
 
 @[expose] public section

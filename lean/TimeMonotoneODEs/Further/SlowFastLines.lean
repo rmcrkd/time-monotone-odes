@@ -30,7 +30,7 @@ between them.
 
 ## References
 
-* `maths/arrival-test.md`, Proposition 5
+* `maths/d-arrival-test.md`, Proposition 5
 -/
 
 @[expose] public section
@@ -200,7 +200,7 @@ theorem slowLines_le (hf : TimeMonotone f) (hq : 1 < q) {n : ℕ}
 
 /-- The solution is on or below the fast lines, so before each corner it is below its level. -/
 theorem le_fastLines (hf : TimeMonotone f) (hq : 1 < q) {n : ℕ}
-    (hp : ∀ i < n, IsLine f q q (p i) (p (i + 1))) (hφ₀ : φ (p 0).1 = (p 0).2)
+    (hp : ∀ i < n, IsLine f q q (p i) (p (i + 1))) (hφ₀ : φ (p 0).1 ≤ (p 0).2)
     (hφ : ∀ t ∈ Icc (p 0).1 T, HasDerivWithinAt φ (f t (φ t)) (Icc (p 0).1 T) t) :
     (∀ i ≤ n, (p 0).1 ≤ (p i).1 ∧ ((p i).1 ≤ T → φ (p i).1 ≤ (p i).2) ∧
       ∀ t ∈ Icc (p 0).1 T, t < (p i).1 → φ t < (p i).2) ∧
@@ -216,7 +216,7 @@ theorem le_fastLines (hf : TimeMonotone f) (hq : 1 < q) {n : ℕ}
       ∀ t ∈ Icc (p 0).1 T, t < (p i).1 → φ t < (p i).2 := by
     intro i
     induction i with
-    | zero => exact fun _ ↦ ⟨le_rfl, fun _ ↦ hφ₀.le, fun t ht hlt ↦ absurd ht.1 (not_le.mpr hlt)⟩
+    | zero => exact fun _ ↦ ⟨le_rfl, fun _ ↦ hφ₀, fun t ht hlt ↦ absurd ht.1 (not_le.mpr hlt)⟩
     | succ i ih =>
       intro hi
       obtain ⟨h₁, h₂, h₃⟩ := ih (by lia)
@@ -252,11 +252,11 @@ theorem slowLines_last (hf : TimeMonotone f) (hq : 1 < q) {n : ℕ}
     exact absurd (h₂ i hi s hs hst.le) (not_le.mpr (h ▸ this))
   exact ⟨hts, hf.mono _ hts⟩
 
-/-- **Proposition 5, the fast lines.** Let a solution and the fast lines leave the same point. At
+/-- **Proposition 5, the fast lines.** Let the fast lines leave a point on or above a solution. At
 each level to which both have climbed, the fast lines come first, and `f` is at least its value on
 them. -/
 theorem fastLines_first (hf : TimeMonotone f) (hq : 1 < q) {n : ℕ}
-    (hp : ∀ i < n, IsLine f q q (p i) (p (i + 1))) (hφ₀ : φ (p 0).1 = (p 0).2)
+    (hp : ∀ i < n, IsLine f q q (p i) (p (i + 1))) (hφ₀ : φ (p 0).1 ≤ (p 0).2)
     {t : ℝ} (ht : (p 0).1 ≤ t)
     (hφ : ∀ r ∈ Icc (p 0).1 t, HasDerivWithinAt φ (f r (φ r)) (Icc (p 0).1 t) r) {i : ℕ}
     (hi : i < n) {s : ℝ} (hs : s ∈ Icc (p i).1 (p (i + 1)).1) (h : φ t = lineAt f q (p i) s) :

@@ -8,16 +8,22 @@ module
 public import TimeMonotoneODEs.Basic
 public import TimeMonotoneODEs.Defs
 public import TimeMonotoneODEs.ForMathlib.Crossing
+public import TimeMonotoneODEs.ForMathlib.GaussianStep
 public import TimeMonotoneODEs.ForMathlib.Peano
 public import TimeMonotoneODEs.ForMathlib.Polya
+public import TimeMonotoneODEs.ForMathlib.TaylorBounds
 public import TimeMonotoneODEs.Further.ArrivalTest
+public import TimeMonotoneODEs.Further.BrownianArrivals
 public import TimeMonotoneODEs.Further.Examples
 public import TimeMonotoneODEs.Further.Existence
 public import TimeMonotoneODEs.Further.FastReversion
+public import TimeMonotoneODEs.Further.GridChain
+public import TimeMonotoneODEs.Further.GridLines
 public import TimeMonotoneODEs.Further.HausdorffLimit
 public import TimeMonotoneODEs.Further.LimitSharpness
 public import TimeMonotoneODEs.Further.LimitZeroPath
 public import TimeMonotoneODEs.Further.MaximalSolution
+public import TimeMonotoneODEs.Further.MonotoneSolutions
 public import TimeMonotoneODEs.Further.ParabolaTest
 public import TimeMonotoneODEs.Further.Sharpness
 public import TimeMonotoneODEs.Further.Sharpness.BlockedBelow
@@ -64,6 +70,10 @@ Nothing in the main results depends on these. They are in `Further/`.
 * `Further/MaximalSolution.lean`: a maximal solution exists
   (`TimeMonotoneODEs.exists_isMaximalSolution`), and under the hypotheses of Result 1 it is the only
   one (`TimeMonotoneODEs.IsMaximalSolution.eqOn`).
+* `Further/MonotoneSolutions.lean`: a solution that rises passes almost every level at a point where
+  the field is positive (`TimeMonotoneODEs.IsSolution.ae_exists_pos`); if the field is strictly
+  increasing in time, there is at most one non-decreasing solution from every start
+  (`TimeMonotoneODEs.eqOn_of_monotoneOn`).
 * `Further/LimitSharpness.lean`: the hypothesis (C) of Result 2 is sharp
   (`TimeMonotoneODEs.strictBarrierEqRightLim_iff`).
 * `Further/LimitZeroPath.lean`: the limit without (C), if the zero paths converge.
@@ -74,6 +84,11 @@ Nothing in the main results depends on these. They are in `Further/`.
 * `Further/ArrivalTest.lean`: a solution arrives at a point from below if and only if a curve with
   slope at most `f` does (`TimeMonotoneODEs.arrivesFromBelow_iff_slowCurve`).
 * `Further/ParabolaTest.lean`, `Further/SlowFastLines.lean`: two ways to use that test.
+* `Further/BrownianArrivals.lean`: for the integral of a square-root diffusion, solutions arrive on
+  the zero path in every interval of levels, or nowhere, by Feller's condition
+  (`TimeMonotoneODEs.ae_exists_arrivesFromBelow_of_brownian`,
+  `TimeMonotoneODEs.ae_not_arrivesFromBelow_of_brownian`). `Further/GridLines.lean` and
+  `Further/GridChain.lean` are its two halves, without and with probability.
 * `Further/Examples.lean`: fields that show which hypotheses are needed.
 
 ## Layout

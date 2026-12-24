@@ -1,6 +1,6 @@
 # Examples and counterexamples
 
-Notation is in [setting.md](setting.md), and the hypotheses in [hypotheses.md](hypotheses.md). The examples are checked on paper; the last one below, which shows that (N) is needed, also in [Lean](../lean/TimeMonotoneODEs/Further/Examples.lean) (`not_uniqueFrom_of_not_monotone`). The motivating example has its own file: [motivating-example.md](motivating-example.md).
+Notation is in [1-setting.md](1-setting.md), and the hypotheses in [2-hypotheses.md](2-hypotheses.md). The examples are checked on paper; those without blocked below and without (N) also in [Lean](../lean/TimeMonotoneODEs/Further/Examples.lean) (`not_uniqueFrom_pathField`, `not_uniqueFrom_of_not_monotone`). The motivating example has its own file: [5-motivating-example.md](5-motivating-example.md).
 
 ## How (Z) holds and fails
 
@@ -21,13 +21,13 @@ The [uniqueness figure](../figures/uniqueness.svg) shows these three cases in on
 Each field below has two different solutions from $(0, 0)$.
 
 - **Without (Z).** $f(t, x) = |x - 1|^{1/2}$ satisfies (P), and the level $1$ is flat for all time. The solution $1 - (1 - t/2)^2$ comes to the level at $t = 2$. It may stay there until any time $s \ge 2$, and then follow $1 + (t - s)^2/4$.
-- **Without blocked below.** $f(t, x) := t - 3\sqrt{-x}$ for $x \le 0$ and $t + x$ for $x \ge 0$ is strictly increasing in time, so (Z) holds, and the start is on the zero path. But $f < 0$ near the start on every line going down from it. Both $-t^2$ and $e^t - 1 - t$ are solutions.
+- **Without blocked below.** $f(t, x) := t - 3\sqrt{-x}$ for $x \le 0$ and $f(t, x) := t$ for $x \ge 0$ is strictly increasing in time, so (Z) holds, and the start is on the zero path. But $f < 0$ near the start on every line going down from it. Both $t^2/2$ and $-t^2$ are solutions. This is a case of the [motivating example](5-motivating-example.md#a-start-with-zero-variance).
 - **Without blocked above.** Let $S := \lbrace 0 \rbrace \cup \bigcup_{n \ge 1} [-2 \cdot 4^{-n}, -4^{-n}]$ and $f(t, x) := \mathrm{dist}(x, S)^{1/2} + (t - 1)^+$. Then $\zeta = 1$ on $S$ and $-\infty$ off it, so (Z) holds at every level, even at $0$, and the start is blocked below, through the gaps of $S$. It waits until $\zeta(0) = 1$, but nothing blocks it above: both $0$ and $t^2/4$ are solutions. The classical $x' = \sqrt{x \vee 0}$ fails both parts of (P).
 - **Without (N).** $f(t, x) = 1 + \sqrt{|x - t|}$ is positive everywhere. With $y = x - t$ the equation becomes $y' = \sqrt{|y|}$, which has many solutions.
 
 ## "Needed" and "sharp"
 
-The list above shows that no hypothesis can be removed: without it, some field has two solutions. Sharpness ([Theorem 1′](uniqueness.md#p-and-z-are-sharp)) is stronger: let (Z) fail at one level, or (P) at a start, in any way; then some field with the same zero path has two solutions. It is proved in Lean for both. For (C), see [singular-limit.md](singular-limit.md#c-is-sharp).
+The list above shows that no hypothesis can be removed: without it, some field has two solutions. Sharpness ([Theorem 1′](3-uniqueness.md#p-and-z-are-sharp)) is stronger: let (Z) fail at one level, or (P) at a start, in any way; then some field with the same zero path has two solutions. It is proved in Lean for both. For (C), see [4-singular-limit.md](4-singular-limit.md#c-is-sharp).
 
 Neither is necessary for a given field. For example, $f(t, x) = |x - 1|$ fails (Z) at the level $1$, but it is Lipschitz, so its solutions are unique; $f(t, x) = x$ fails (P) at $(0, 0)$, and is Lipschitz too.
 

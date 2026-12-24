@@ -1,10 +1,10 @@
 # The arrival test
 
-At which points does a solution arrive from below? This file answers for every time-monotone field, from the values of $f$ just below the point: first an exact test, then three ways to use it. There is no probability here: Brownian and other random paths are in [random-paths.md](random-paths.md). Notation is in [setting.md](setting.md).
+At which points does a solution arrive from below? This file answers for every time-monotone field, from the values of $f$ just below the point: first an exact test, then three ways to use it. There is no probability here; its use on Brownian and other random paths is in [e-random-arrivals.md](e-random-arrivals.md). Notation is in [1-setting.md](1-setting.md).
 
 ## The question
 
-A solution *arrives* at $(\tau, \xi)$ *from below* if it passes through it and was at a lower level at an earlier time; a curve may do the same. From such a point, (Z) alone gives uniqueness ([Proposition 2](ess-lim-sup.md#what-z-gives)). There are three cases.
+A solution *arrives* at $(\tau, \xi)$ *from below* if it passes through it and was at a lower level at an earlier time; a curve may do the same. From such a point, (Z) alone gives uniqueness ([Proposition 2](b-ess-lim-sup.md#what-z-gives)). There are three cases.
 
 1. If $f(\tau, \xi) > 0$, a solution always arrives: continue one back in time.
 2. If $f(\tau, \xi) < 0$, no solution arrives: by (N), $f(t, \xi) < 0$ for all $t \le \tau$, so no solution climbs to the level $\xi$ by the time $\tau$.
@@ -57,7 +57,7 @@ The same constant decides any zero path that is compared with a parabola.
 
 *Status:* proved in Lean ([statement](#in-lean)).
 
-Part 1 says that the zero path stays behind the parabola with $c = a/8$; part 2, that it stays in front of a steeper one. In particular, for such $f$, no solution arrives where $\zeta$ has a finite slope. For the [motivating example](motivating-example.md) with any continuous path $w$, not only a Brownian one, the test reads as follows. Let $C > 0$. If $w(\xi - u) - w(\xi) \ge C\sqrt u$ for small $u > 0$, with $\sigma^2 C^2 \ge 8\kappa\theta$, a solution arrives at the level $\xi$ on the zero path. If instead $w(\xi - u) - w(\xi) \le C\sqrt u$, with $\sigma^2 C^2 < 8\kappa\theta$, none does. Both are in Lean too.
+Part 1 says that the zero path stays behind the parabola with $c = a/8$; part 2, that it stays in front of a steeper one. In particular, for such $f$, no solution arrives where $\zeta$ has a finite slope. For the [motivating example](5-motivating-example.md) with any continuous path $w$, not only a Brownian one, the test reads as follows. Let $C > 0$. If $w(\xi - u) - w(\xi) \ge C\sqrt u$ for small $u > 0$, with $\sigma^2 C^2 \ge 8\kappa\theta$, a solution arrives at the level $\xi$ on the zero path. If instead $w(\xi - u) - w(\xi) \le C\sqrt u$, with $\sigma^2 C^2 < 8\kappa\theta$, none does. Both are in Lean too.
 
 The constant $8$ is sharp in one sense: among zero paths compared with a parabola, it separates the points where solutions arrive from those where none does. But the two parts do not cover every zero path. A path that oscillates may cross these parabolas again and again as $x \to \xi$. Then the parabola test says nothing, and the curve must follow the path more closely.
 
@@ -65,7 +65,7 @@ The constant $8$ is sharp in one sense: among zero paths compared with a parabol
 
 ## Slow and fast lines
 
-Fix a ratio $q > 1$. Start at a point where $f = r > 0$, and draw a straight line of slope $r/q$. Stop when $f$, read along the line, has risen to $qr$ or fallen to $r/q$. This is a *corner*: start again from it, with the new value of $f$. These lines are slow. With the slope $qr$ instead, and the same rule for corners, they are fast. A solution runs between them.
+Fix a ratio $q > 1$. Start at a point where $f = r > 0$, and draw a straight line of slope $r/q$. Stop when $f$, read along the line, has risen to $qr$ or fallen to $r/q$. This is a *corner*: start again from it, with the new value of $f$. These lines are slow. With the slope $qr$ instead, and the same rule for corners, they are fast. A solution runs between them. A line may also stop sooner, at any point; only part 1 below needs the corners as described.
 
 **Proposition 5.** Let $f$ be time-monotone, and let a solution, the slow lines and the fast lines leave the same point, where $f > 0$. At each level to which they have climbed with $f > 0$ on the way, the fast lines come first and the slow lines last. So at that level, $f$ is smallest on the fast lines and largest on the slow lines. In particular:
 
@@ -83,5 +83,5 @@ The smaller $q$, the closer the lines are to the solution. They read $f$ only as
 The results of this file are all in [Further/](../lean/TimeMonotoneODEs/Further/):
 
 - [ArrivalTest.lean](../lean/TimeMonotoneODEs/Further/ArrivalTest.lean): `arrivesFromBelow_iff_slowCurve` is Theorem 3; `ArrivesFromBelow.of_finiteClimb` and `ArrivesFromBelow.finiteClimb` are Proposition 3.
-- [ParabolaTest.lean](../lean/TimeMonotoneODEs/Further/ParabolaTest.lean): `ArrivesFromBelow.of_parabola` and `not_arrivesFromBelow_of_parabola` are Proposition 4; `ArrivesFromBelow.of_sqrt_le` and `not_arrivesFromBelow_of_le_sqrt` are the test for the motivating example, and `not_arrivesFromBelow_of_holderOnWith` is its consequence for [smoother paths](random-paths.md#rougher-and-smoother-paths).
+- [ParabolaTest.lean](../lean/TimeMonotoneODEs/Further/ParabolaTest.lean): `ArrivesFromBelow.of_parabola` and `not_arrivesFromBelow_of_parabola` are Proposition 4; `ArrivesFromBelow.of_sqrt_le` and `not_arrivesFromBelow_of_le_sqrt` are the test for the motivating example, and `not_arrivesFromBelow_of_holderOnWith` is its consequence for [smoother paths](e-random-arrivals.md#rougher-and-smoother-paths).
 - [SlowFastLines.lean](../lean/TimeMonotoneODEs/Further/SlowFastLines.lean): `fastLines_first` and `slowLines_last`, then `ArrivesFromBelow.of_slowLines` and `exists_eq_of_fastLines`, are Proposition 5 and its two parts. `IsLine` is one line; it may stop before its corner.

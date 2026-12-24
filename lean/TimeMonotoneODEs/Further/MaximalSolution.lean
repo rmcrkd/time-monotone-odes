@@ -30,7 +30,7 @@ and so has a smallest solution `u n` for all times. The paths `u n` agree as lon
 
 ## References
 
-* `maths/uniqueness.md`, after Theorem 1
+* `maths/3-uniqueness.md`, after Theorem 1
 -/
 
 @[expose] public section

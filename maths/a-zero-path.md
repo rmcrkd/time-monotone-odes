@@ -1,6 +1,6 @@
 # The zero path
 
-Notation is in [setting.md](setting.md). Both results read a field mainly through its zero path
+Notation is in [1-setting.md](1-setting.md). Both results read a field mainly through its zero path
 
 $$\zeta(x) := \sup\lbrace t : f(t, x) \le 0 \rbrace \in [-\infty, \infty].$$
 
@@ -44,7 +44,7 @@ $$\overline{\varphi}^{-1}(x) := \inf\lbrace t \ge \tau : \overline{\varphi}(t) \
 
 ## Fields that are strictly increasing in time
 
-If each $f(\cdot, x)$ is strictly increasing, then $\zeta$ is continuous: $f < 0$ before the time $\zeta(x)$, so the argument above also holds with the signs exchanged. Then (Z) and (C) hold. If also $f(t, \xi) > 0$ for $t > \tau$, the barrier is strictly increasing as long as it is finite. The [motivating example](motivating-example.md) is of this kind.
+If each $f(\cdot, x)$ is strictly increasing, then $\zeta$ is continuous: $f < 0$ before the time $\zeta(x)$, so the argument above also holds with the signs exchanged. Then (Z) and (C) hold. If also $f(t, \xi) > 0$ for $t > \tau$, the barrier is strictly increasing as long as it is finite. The [motivating example](5-motivating-example.md) is of this kind.
 
 *Status:* proved in Lean ([statement](#in-lean)).
 
@@ -60,7 +60,7 @@ Upper semicontinuity bounds $\zeta$ near $x$ from above by $\zeta(x)$. Lower sem
 
 Lower semicontinuity says that *all* levels near $x$ stay blocked almost until $\zeta(x)$. (Z) says that *enough* of them do: a set of positive measure, in every interval around $x$. So (Z) allows jumps and oscillations, and forbids only hairs. It holds wherever $\zeta$ is continuous from one side (proved in Lean).
 
-What (Z) means, and why it is the right condition: [ess-lim-sup.md](ess-lim-sup.md).
+What (Z) means, and why it is the right condition: [b-ess-lim-sup.md](b-ess-lim-sup.md).
 
 ## In Lean
 

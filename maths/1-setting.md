@@ -4,7 +4,7 @@ All results are about the scalar initial value problem
 
 $$x' = f(t, x), \qquad x(\tau) = \xi,$$
 
-where $f : \mathbb{R}^2 \to \mathbb{R}$ is continuous. The field need not be Lipschitz, or even differentiable, in $x$. The hypotheses are in [hypotheses.md](hypotheses.md).
+where $f : \mathbb{R}^2 \to \mathbb{R}$ is continuous. The field need not be Lipschitz, or even differentiable, in $x$. The hypotheses are in [2-hypotheses.md](2-hypotheses.md).
 
 ## Time-monotone fields
 
@@ -24,7 +24,7 @@ The *zero path* is the last time at which the level $x$ is not positive:
 
 $$\zeta(x) := \sup\lbrace t : f(t, x) \le 0 \rbrace \in [-\infty, \infty].$$
 
-Under (N) and continuity, $f(t, x) > 0$ exactly when $t > \zeta(x)$. So $\lbrace f \le 0 \rbrace$ is the *hypograph* of $\zeta$, the set where $t \le \zeta(x)$. It is closed, so $\zeta$ is upper semicontinuous. Its properties, with pictures: [zero-path.md](zero-path.md).
+Under (N) and continuity, $f(t, x) > 0$ exactly when $t > \zeta(x)$. So $\lbrace f \le 0 \rbrace$ is the *hypograph* of $\zeta$, the set where $t \le \zeta(x)$. It is closed, so $\zeta$ is upper semicontinuous. Its properties, with pictures: [a-zero-path.md](a-zero-path.md).
 
 The *barrier* is the first level at or above the start at which the field is not positive:
 
@@ -38,7 +38,7 @@ A solution *stays within the bounds* if $\xi \le \varphi \le \overline{\varphi}$
 
 ## In Lean
 
-The definitions are in [Defs.lean](../lean/TimeMonotoneODEs/Defs.lean), in the order above: `TimeMonotone`, `IsSolution`, `zeroPath`, `barrier` and `WithinBounds`. The definitions that only the singular limit uses are explained in [singular-limit.md](singular-limit.md#in-lean). Where Lean differs in form:
+The definitions are in [Defs.lean](../lean/TimeMonotoneODEs/Defs.lean), in the order above: `TimeMonotone`, `IsSolution`, `zeroPath`, `barrier` and `WithinBounds`. The definitions that only the singular limit uses are explained in [4-singular-limit.md](4-singular-limit.md#in-lean). Where Lean differs in form:
 
 - `Monotone f` uses the pointwise order on functions: $s \le t$ gives $f(s, x) \le f(t, x)$ at every level $x$, which is (N).
 - $T$ is finite; a solution over $[\tau, \infty)$ is one over every $[\tau, T)$. Lean asks only for the derivative. It is continuous, as $f$ and $\varphi$ are, so $\varphi$ is $C^1$.

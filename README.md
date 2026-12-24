@@ -13,19 +13,19 @@ $$x' = f(t, x), \qquad x(\tau) = \xi,$$
 
 for a continuous field $f$ that is non-decreasing in time and has no regularity in $x$. Both are proved in Lean 4 with Mathlib, and explained in [maths/](maths/) with proofs on paper and figures.
 
-To the best of my knowledge, both results are new in this generality; known special cases are in [maths/literature.md](maths/literature.md). Corrections are welcome.
+To the best of my knowledge, both results are new in this generality; known special cases are in [maths/7-literature.md](maths/7-literature.md). Corrections are welcome.
 
 ## The objects
 
-- The **zero path** $\zeta(x) := \sup\lbrace t : f(t, x) \le 0 \rbrace$ is the last time at which the level $x$ is not positive. The set $\lbrace f \le 0 \rbrace$ is its hypograph, where $t \le \zeta(x)$ (shaded in the figures). More: [maths/zero-path.md](maths/zero-path.md).
+- The **zero path** $\zeta(x) := \sup\lbrace t : f(t, x) \le 0 \rbrace$ is the last time at which the level $x$ is not positive. The set $\lbrace f \le 0 \rbrace$ is its hypograph, where $t \le \zeta(x)$ (shaded in the figures). More: [maths/a-zero-path.md](maths/a-zero-path.md).
 - The **barrier** $\overline{\varphi}(t) := \inf\lbrace x \ge \xi : f(t, x) \le 0 \rbrace$ is the first level at or above the start where the field is not positive (dashed in the figures). The **strict barrier** $\overline\varphi^\ast$ is the same with $f < 0$ in place of $f \le 0$. Both may be infinite.
 
 ## The conditions
 
-- **(Z)** $\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y)$ at every level $x$: the essential upper limit ignores null sets of levels. It holds if $f$ is strictly increasing in time, as $\zeta$ is then continuous. What it means, in pictures: [maths/ess-lim-sup.md](maths/ess-lim-sup.md).
+- **(Z)** $\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y)$ at every level $x$: the essential upper limit ignores null sets of levels. It holds if $f$ is strictly increasing in time, as $\zeta$ is then continuous. What it means, in pictures: [maths/b-ess-lim-sup.md](maths/b-ess-lim-sup.md).
 - **(C)** $\overline\varphi^\ast(t) = \overline{\varphi}(t+)$ for every $t \ge \tau$: the strict barrier is the right-continuous version of the barrier. It also holds if $f$ is strictly increasing in time.
 
-Full statements: [maths/setting.md](maths/setting.md) and [maths/hypotheses.md](maths/hypotheses.md).
+Full statements: [maths/1-setting.md](maths/1-setting.md) and [maths/2-hypotheses.md](maths/2-hypotheses.md).
 
 ## Result 1: forward uniqueness
 
@@ -33,11 +33,11 @@ Assume (Z).
 
 **Then from every start where $f > 0$, any two solutions agree wherever both are defined, and the solution is non-decreasing. The same holds at every start where a solution arrives from below.**
 
-A solution *arrives from below* at a start if it comes from an earlier time and a lower level. It rises on its way, so it passes a point where $f > 0$. From there the solution is unique, so every solution from the start continues it. At which starts one arrives: [maths/arrival-test.md](maths/arrival-test.md).
+A solution *arrives from below* at a start if it comes from an earlier time and a lower level. It rises on its way, and it passes almost every level at a point where $f > 0$. From there the solution is unique, so every solution from the start continues it. At which starts one arrives: [maths/d-arrival-test.md](maths/d-arrival-test.md).
 
 <p align="center"><img alt="One field: where (Z) holds the solution waits on the barrier; where it fails, a second solution leaves the bounds" src="figures/uniqueness.svg"></p>
 
-The field may vanish along the solution. (Z) reads only the zero path, and it is sharp: where it fails, some field with the same zero path has two solutions from a start where $f > 0$. Other starts: [maths/hypotheses.md](maths/hypotheses.md#starting-points). [Proof](maths/uniqueness.md); [examples and counterexamples](maths/examples.md).
+The field may vanish along the solution. (Z) reads only the zero path, and it is sharp: where it fails, some field with the same zero path has two solutions from a start where $f > 0$. Other starts: [maths/2-hypotheses.md](maths/2-hypotheses.md#starting-points). [Proof](maths/3-uniqueness.md); [examples and counterexamples](maths/c-examples.md).
 
 ```lean
 theorem uniqueness_of_pos (hf : TimeMonotone f) (hZ : ∀ x, zeroPath f x = essLimsup (zeroPath f) x)
@@ -63,7 +63,7 @@ Let $f_\varepsilon$ be time-monotone fields with $f_\varepsilon \to f$ uniformly
 
 <p align="center"><img alt="Solutions of εx′ = f(t,x) from one start press against the barrier as ε falls" src="figures/singular_limit.svg"></p>
 
-(C) is sharp: where it fails, the limit depends on the family $f_\varepsilon$. If the field does not move, (C) is not needed. Attouch–Wets convergence is, broadly, Hausdorff convergence on bounded sets ([definitions](maths/singular-limit.md#graphs-and-the-distance-between-them)). For special fields, the limit is the quasistatic limit of rate-independent systems and the fast-reversion limit of square-root diffusions. [Proof](maths/singular-limit.md#proof-of-theorem-2); [connections](maths/literature.md#the-singular-limit).
+(C) is sharp: where it fails, the limit depends on the family $f_\varepsilon$. If the field does not move, (C) is not needed. Attouch–Wets convergence is, broadly, Hausdorff convergence on bounded sets, so the barrier may even be infinite ([definitions](maths/4-singular-limit.md#graphs-and-the-distance-between-them)). For special fields, the limit is the quasistatic limit of rate-independent systems and the fast-reversion limit of square-root diffusions. [Proof](maths/4-singular-limit.md#proof-of-theorem-2); [connections](maths/7-literature.md#the-singular-limit).
 
 ```lean
 structure SingularFamily (g : ℝ → ℝ → ℝ → ℝ) (φ : ℝ → ℝ → EReal) : Prop where
@@ -96,7 +96,7 @@ So a reader need not check the proofs, only that the Lean definitions and statem
 
 | Folder | Contents |
 | --- | --- |
-| [`maths/`](maths/) | statements and proofs, in Markdown |
+| [`maths/`](maths/README.md) | statements and proofs, in Markdown, numbered in reading order |
 | [`lean/`](lean/) | the Lean 4 proofs, on Mathlib: one file per main result, with its lemmas in a folder of the same name; other results in `Further/` |
 | [`figures/`](figures/) | one Python script per figure, its output, and the shared style |
 | [`literature/references.bib`](literature/references.bib) | every cited work, with a DOI or other link |
@@ -113,7 +113,7 @@ scripts/check.sh                                 # every check that CI runs
 
 ## AI assistance
 
-Claude (Anthropic) helped with all aspects of this repository. Notably, Claude helped to bring (Z) to its present sharp form ([details](maths/uniqueness.md#where-z-comes-from)). The author is responsible for any errors.
+Claude (Anthropic) helped with all aspects of this repository. Notably, Claude helped to bring (Z) to its present sharp form ([details](maths/3-uniqueness.md#where-z-comes-from)). The author is responsible for any errors.
 
 ## Licence
 

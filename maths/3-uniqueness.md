@@ -1,6 +1,6 @@
 # Result 1: forward uniqueness
 
-Notation is in [setting.md](setting.md), and the hypotheses in [hypotheses.md](hypotheses.md).
+Notation is in [1-setting.md](1-setting.md), and the hypotheses in [2-hypotheses.md](2-hypotheses.md).
 
 ## Statement
 
@@ -25,7 +25,7 @@ The field can vanish along the solution: at every time when the solution stands 
 
 *Status:* proved in Lean ([statement](#in-lean); [axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)).
 
-With Theorem 1, part 2 says: for a zero path with (Z), the starts from which every time-monotone field with that zero path has a unique solution are exactly those with (P). Neither hypothesis is necessary for a given field: see [examples.md](examples.md).
+With Theorem 1, part 2 says: for a zero path with (Z), the starts from which every time-monotone field with that zero path has a unique solution are exactly those with (P). Neither hypothesis is necessary for a given field: see [c-examples.md](c-examples.md).
 
 *Proof of part 2.* Let $H := \lbrace f \le 0 \rbrace = \lbrace (t, x) : t \le \zeta(x) \rbrace$, which is closed; with each point it contains every earlier point at the same level. So $D(t, x) := \min(1, \mathrm{dist}((t, x), H))$ is continuous and non-decreasing in time, and it vanishes exactly on $H$.
 
@@ -55,9 +55,19 @@ It is time-monotone and non-negative, and it vanishes exactly on $H$: at a point
 
 *Status:* proved in Lean ([statement](#in-lean)).
 
-So, under (Z), (P) holds at such a start ([hypotheses.md](hypotheses.md)), and Theorem 1 applies. If the solution from $(t_0, x_0)$ is unique, then even $f(\tau, y) > 0$ at every level $y \in (x_0, \xi)$: at a zero level, the solution could wait until $\tau$. (P) does not make a solution arrive from below: $f = t - x$ satisfies (P) at $(0, 0)$, but the solution through it arrives from above, because where solutions arrive depends on $f$ before $\tau$ ([open-questions.md](open-questions.md#where-solutions-arrive)).
+So, under (Z), (P) holds at such a start ([2-hypotheses.md](2-hypotheses.md)), and Theorem 1 applies. If the solution from $(t_0, x_0)$ is unique, then even $f(\tau, y) > 0$ at every level $y \in (x_0, \xi)$: at a zero level, the solution could wait until $\tau$. (P) does not make a solution arrive from below: $f = t - x$ satisfies (P) at $(0, 0)$, but the solution through it arrives from above, because where solutions arrive depends on $f$ before $\tau$ ([8-open-questions.md](8-open-questions.md#where-solutions-arrive)).
 
 *Proof.* Let $y \in (x_0, \xi)$ with $f(\tau, y) \le 0$, and let $u$ be the first time with $\varphi(u) = y$. The solution arrives from below, so $\varphi'(u) \ge 0$; by (N), $0 \le f(u, y) \le f(\tau, y) \le 0$. So $y$ is a critical value of $\varphi$, and these form a null set (Sard's theorem in one dimension, as in Step 4 below). So $f(\tau, \cdot) > 0$ at almost every level of $(x_0, \xi)$. ∎
+
+**Points where $f > 0$ are the rule.** A solution that rises from the level $x_0$ to the level $\xi$ passes almost every level between them, and so a dense set of levels, at a point where $f > 0$. The other levels are critical values, as in the proof above. So if a solution rises from $-\infty$ to $\infty$, it has such a point at almost every level, and under (Z) it is unique from each of them on. This is why Result 1 leads with these starts. In time they can be rare: a solution may wait at one level for as long as the field vanishes there. *Status:* proved in Lean ([statement](#in-lean)).
+
+## Non-decreasing solutions
+
+**Remark.** Let $f$ be time-monotone, and strictly increasing in time. Then from every start there is at most one *non-decreasing* solution: two of them agree wherever both are defined. *Status:* proved in Lean ([statement](#in-lean)).
+
+This is weaker than Theorem 1. It compares only non-decreasing solutions, and another solution may fall below the start: in the example [without blocked below](c-examples.md#each-hypothesis-is-needed), $t^2/2$ is the non-decreasing solution, and $-t^2$ is another. There is no such solution if a solution arrives at the start from below, or if (P) holds.
+
+*Proof.* Let $\varphi$ be a non-decreasing solution, so $f(t, \varphi(t)) \ge 0$. Suppose that $\varphi(t) > y$ for a level $y \ge \xi$ with $f(t, y) \le 0$. Then $\varphi(r) = y$ at some $r < t$, and $f(r, y) < f(t, y) \le 0$, a contradiction. So $\varphi$ stays within the bounds, and Step 2 below applies. ∎
 
 ## Idea of the proof
 
@@ -94,11 +104,11 @@ which contradicts (Z). If $y = \xi$, then $\tau < \zeta(\xi)$ and $\mathrm{ess\ 
 
 ## Prior work
 
-See [literature.md](literature.md).
+See [7-literature.md](7-literature.md).
 
 ## In Lean
 
-In [Uniqueness.lean](../lean/TimeMonotoneODEs/Uniqueness.lean): `uniqueness` and `monotoneOn_solution` (Theorem 1), `positiveBelowStart_of_arrives` (Proposition 1), `PositiveBelowStart.blockedBelowAbove` (so, under (Z), (P) holds at a start where a solution arrives from below), `uniqueness_of_pos` (so, under (Z), solutions are unique from every start where $f > 0$), and `uniqueness_of_arrives` (so, under (Z), solutions are unique from every start where a solution arrives from below). In [MaximalSolution.lean](../lean/TimeMonotoneODEs/Further/MaximalSolution.lean): `exists_isMaximalSolution` (a maximal solution exists), `IsMaximalSolution.eqOn` (under (P) and (Z), it is the only one), and `exists_isSolution_forall` (if the barrier is finite, a global solution exists). In [Existence.lean](../lean/TimeMonotoneODEs/Further/Existence.lean): `exists_isSolution` (Peano's theorem: from any start, a solution exists for a short time). In [Sharpness.lean](../lean/TimeMonotoneODEs/Further/Sharpness.lean): `sharpness` (Theorem 1′, part 1), whose start has $f > 0$, so that (P) holds there, and `sharpness_start` (part 2). The definitions are listed in [setting.md](setting.md#in-lean) and [hypotheses.md](hypotheses.md#in-lean).
+In [Uniqueness.lean](../lean/TimeMonotoneODEs/Uniqueness.lean): `uniqueness` and `monotoneOn_solution` (Theorem 1), `positiveBelowStart_of_arrives` (Proposition 1), `PositiveBelowStart.blockedBelowAbove` (so, under (Z), (P) holds at a start where a solution arrives from below), `uniqueness_of_pos` (so, under (Z), solutions are unique from every start where $f > 0$), and `uniqueness_of_arrives` (so, under (Z), solutions are unique from every start where a solution arrives from below). In [MaximalSolution.lean](../lean/TimeMonotoneODEs/Further/MaximalSolution.lean): `exists_isMaximalSolution` (a maximal solution exists), `IsMaximalSolution.eqOn` (under (P) and (Z), it is the only one), and `exists_isSolution_forall` (if the barrier is finite, a global solution exists). In [MonotoneSolutions.lean](../lean/TimeMonotoneODEs/Further/MonotoneSolutions.lean): `IsSolution.ae_exists_pos` (a solution that rises passes almost every level at a point where $f > 0$) and `eqOn_of_monotoneOn` (there is at most one non-decreasing solution if $f$ is strictly increasing in time). In [Existence.lean](../lean/TimeMonotoneODEs/Further/Existence.lean): `exists_isSolution` (Peano's theorem: from any start, a solution exists for a short time). In [Sharpness.lean](../lean/TimeMonotoneODEs/Further/Sharpness.lean): `sharpness` (Theorem 1′, part 1), whose start has $f > 0$, so that (P) holds there, and `sharpness_start` (part 2). The definitions are listed in [1-setting.md](1-setting.md#in-lean) and [2-hypotheses.md](2-hypotheses.md#in-lean).
 
 ## References
 

@@ -22,7 +22,7 @@ start, or if the field does not move.
 
 ## References
 
-* `maths/singular-limit.md`
+* `maths/4-singular-limit.md`
 -/
 
 @[expose] public section

@@ -35,7 +35,7 @@ every level near it is open; one solution waits at the level, and another crosse
 
 ## References
 
-* `maths/uniqueness.md`, Theorem 1′; `maths/ess-lim-sup.md`, Proposition 2
+* `maths/3-uniqueness.md`, Theorem 1′; `maths/b-ess-lim-sup.md`, Proposition 2
 -/
 
 @[expose] public section
@@ -46,9 +46,9 @@ namespace TimeMonotoneODEs
 
 variable {f : ℝ → ℝ → ℝ} {τ ξ : ℝ}
 
-/-- Sharpness of (Z) (`maths/uniqueness.md`): if (Z) fails at a level `x`, some time-monotone field
-with the same zero path has two different solutions from a start below `x` at which it is positive,
-so that the start is past the zero path and (P) holds; one of them leaves the bounds. -/
+/-- Sharpness of (Z) (`maths/3-uniqueness.md`): if (Z) fails at a level `x`, some time-monotone
+field with the same zero path has two different solutions from a start below `x` at which it is
+positive, so that the start is past the zero path and (P) holds; one of them leaves the bounds. -/
 theorem sharpness (hf : TimeMonotone f) {x : ℝ} (hx : zeroPath f x ≠ essLimsup (zeroPath f) x) :
     ∃ (g : ℝ → ℝ → ℝ) (τ ξ : ℝ), ξ < x ∧ TimeMonotone g ∧ 0 < g τ ξ ∧
       zeroPath g = zeroPath f ∧ ∃ (T : ℝ) (φ₁ φ₂ : ℝ → ℝ), IsSolution g τ ξ T φ₁ ∧
@@ -92,8 +92,8 @@ theorem sharpness (hf : TimeMonotone f) {x : ℝ} (hx : zeroPath f x ≠ essLims
     rw [← le_zeroPath_iff hg, hgf, le_zeroPath_iff hf]
     exact (hf.mono x ht.2.le).trans hxT
 
-/-- Sharpness of (P) (`maths/uniqueness.md`): if (P) fails at a start, some time-monotone field with
-the same zero path has two different solutions from that start. -/
+/-- Sharpness of (P) (`maths/3-uniqueness.md`): if (P) fails at a start, some time-monotone field
+with the same zero path has two different solutions from that start. -/
 theorem sharpness_start (hf : TimeMonotone f) (hP : ¬ BlockedBelowAbove f τ ξ) :
     ∃ g : ℝ → ℝ → ℝ, TimeMonotone g ∧ zeroPath g = zeroPath f ∧ ∃ (T : ℝ) (φ₁ φ₂ : ℝ → ℝ),
       IsSolution g τ ξ T φ₁ ∧ IsSolution g τ ξ T φ₂ ∧ ¬ EqOn φ₁ φ₂ (Ico τ T) := by
