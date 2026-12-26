@@ -20,9 +20,9 @@ with the same zero path has two different solutions from one start.
 ## Main statements
 
 * `sharpness`: if (Z) fails at a level `x`, there are two solutions from a start below `x` at which
-  the field is positive, so that (P) holds there. One of the solutions leaves the bounds.
+  the field is positive.
 * `sharpness_start`: if (P) fails at a start, there are two solutions from that start.
-* `zeroPath_eq_essLimsup_tfae`: (Z) at every level is equivalent to uniqueness, for every
+* `zeroPathEqEssLimsup_tfae`: (Z) at every level is equivalent to uniqueness, for every
   time-monotone field with the given zero path, from each start where the field is positive; and
   from each start where a solution arrives from below.
 
@@ -48,11 +48,10 @@ variable {f : ℝ → ℝ → ℝ} {τ ξ : ℝ}
 
 /-- Sharpness of (Z) (`maths/2-uniqueness.md`): if (Z) fails at a level `x`, some time-monotone
 field with the same zero path has two different solutions from a start below `x` at which it is
-positive, so that the start is past the zero path and (P) holds; one of them leaves the bounds. -/
+positive. -/
 theorem sharpness (hf : TimeMonotone f) {x : ℝ} (hx : zeroPath f x ≠ essLimsup (zeroPath f) x) :
     ∃ (g : ℝ → ℝ → ℝ) (τ ξ : ℝ), ξ < x ∧ TimeMonotone g ∧ 0 < g τ ξ ∧
-      zeroPath g = zeroPath f ∧ ∃ (T : ℝ) (φ₁ φ₂ : ℝ → ℝ), IsSolution g τ ξ T φ₁ ∧
-        IsSolution g τ ξ T φ₂ ∧ ¬ WithinBounds g τ ξ T φ₁ ∧ ¬ EqOn φ₁ φ₂ (Ico τ T) := by
+      zeroPath g = zeroPath f ∧ ¬ UniqueFrom g τ ξ := by
   have hlt : essLimsup (zeroPath f) x < zeroPath f x :=
     (essLimsup_le_of_upperSemicontinuous (upperSemicontinuous_zeroPath hf) x).lt_of_ne hx.symm
   -- times `σ < τ < T < ζ x`, with `σ` above the essential upper limit
@@ -83,21 +82,17 @@ theorem sharpness (hf : TimeMonotone f) {x : ℝ} (hx : zeroPath f x ≠ essLims
     exact hle.not_gt (max_lt (by linarith) (by linarith))
   obtain ⟨φ₁, φ₂, h₁, h₂, t, ht, hle, hlt'⟩ := hsol ξ
     ⟨(le_max_left _ _).trans hξ.1.le, hξ.2.le⟩ ((le_max_right _ _).trans_lt hξ.1)
-  refine ⟨g, τ, ξ, hξ.2, hg, ?_, hgf, T, φ₁, φ₂, h₁, h₂, fun hw ↦ ?_,
-    fun heq ↦ (hle.trans_lt hlt').ne (heq ht).symm⟩
-  · rw [← zeroPath_lt_iff hg, hgf, zeroPath_lt_iff hf]
-    exact hξσ.trans_le (hf.mono ξ hστ.le)
-  · -- `φ₁` is above the zero level `x` at the time `t`
-    refine (coe_le_barrier_iff.mp (hw t ht).2 x ⟨hξ.2.le, ?_⟩).not_gt hlt'
-    rw [← le_zeroPath_iff hg, hgf, le_zeroPath_iff hf]
-    exact (hf.mono x ht.2.le).trans hxT
+  refine ⟨g, τ, ξ, hξ.2, hg, ?_, hgf,
+    fun hu ↦ (hle.trans_lt hlt').ne (hu h₁ h₂ (by simpa using ht)).symm⟩
+  rw [← zeroPath_lt_iff hg, hgf, zeroPath_lt_iff hf]
+  exact hξσ.trans_le (hf.mono ξ hστ.le)
 
 /-- Sharpness of (P) (`maths/c-other-starts.md`): if (P) fails at a start, some time-monotone field
 with the same zero path has two different solutions from that start. -/
 theorem sharpness_start (hf : TimeMonotone f) (hP : ¬ BlockedBelowAbove f τ ξ) :
-    ∃ g : ℝ → ℝ → ℝ, TimeMonotone g ∧ zeroPath g = zeroPath f ∧ ∃ (T : ℝ) (φ₁ φ₂ : ℝ → ℝ),
-      IsSolution g τ ξ T φ₁ ∧ IsSolution g τ ξ T φ₂ ∧ ¬ EqOn φ₁ φ₂ (Ico τ T) := by
-  by_cases hbelow : ∃ c ≥ 0, ∃ᶠ s in 𝓝[>] (0 : ℝ), 0 < f (τ + c * s) (ξ - s)
+    ∃ g : ℝ → ℝ → ℝ, TimeMonotone g ∧ zeroPath g = zeroPath f ∧
+      ¬ UniqueFrom g τ ξ := by
+  by_cases hbelow : BlockedBelow f τ ξ
   · -- not blocked above: almost every level just above `ξ` is open at a time `s < ζ ξ`
     obtain ⟨hτ, s, hs, ε, hε, hnull⟩ : (τ : EReal) < zeroPath f ξ ∧ ∃ s : ℝ,
         (s : EReal) < zeroPath f ξ ∧ ∃ ε > 0,
@@ -113,31 +108,32 @@ theorem sharpness_start (hf : TimeMonotone f) (hP : ¬ BlockedBelowAbove f τ ξ
       (measure_mono_null (fun y hy ↦ (eq_or_lt_of_le hy.1.1).imp Eq.symm fun h ↦
         ⟨⟨h, by linarith [hy.1.2]⟩, hy.2⟩) (measure_union_null (measure_singleton ξ) hnull))
     obtain ⟨φ₁, φ₂, h₁, h₂, t, ht, hle, hlt⟩ := hsol ξ ⟨le_rfl, le_rfl⟩ (by linarith)
-    exact ⟨g, hg, hgf, T, φ₁, φ₂, h₁, h₂, fun heq ↦ (hle.trans_lt hlt).ne (heq ht).symm⟩
+    exact ⟨g, hg, hgf, fun hu ↦ (hle.trans_lt hlt).ne (hu h₁ h₂ (by simpa using ht)).symm⟩
   · obtain ⟨g, hg, hgf, T, hT, φ₁, φ₂, h₁, h₂, hlt⟩ :=
       exists_two_solutions_of_not_blocked_below hf hbelow
     obtain ⟨t, ht⟩ := exists_between hT
-    exact ⟨g, hg, hgf, T, φ₁, φ₂, h₁, h₂, fun heq ↦
-      ((hlt t ht).1.trans_le (hlt t ht).2).ne (heq (Ioo_subset_Ico_self ht))⟩
+    exact ⟨g, hg, hgf, fun hu ↦ ((hlt t ht).1.trans_le (hlt t ht).2).ne
+      (hu h₁ h₂ (by simpa using Ioo_subset_Ico_self ht))⟩
 
 /-- **(Z) is the condition for uniqueness.** For the zero path of a time-monotone field, (Z) at
 every level is equivalent to uniqueness, for every time-monotone field with this zero path, from
 each start where the field is positive; and from each start where a solution arrives from below. -/
-theorem zeroPath_eq_essLimsup_tfae (hf : TimeMonotone f) : List.TFAE
-    [∀ x, zeroPath f x = essLimsup (zeroPath f) x,
+theorem zeroPathEqEssLimsup_tfae (hf : TimeMonotone f) : List.TFAE
+    [ZeroPathEqEssLimsup f,
       ∀ g, TimeMonotone g → zeroPath g = zeroPath f → ∀ τ ξ, 0 < g τ ξ → UniqueFrom g τ ξ,
       ∀ g, TimeMonotone g → zeroPath g = zeroPath f →
         ∀ τ ξ, ArrivesFromBelow g τ ξ → UniqueFrom g τ ξ] := by
   tfae_have 1 → 3 := by
-    rintro hZ g hg hgf τ _ ⟨t₀, x₀, T, φ, hφ, hτ, hx₀, rfl⟩ T₁ T₂ φ₁ φ₂ h₁ h₂
-    exact (uniqueness_of_arrives hg (hgf ▸ hZ) hφ hτ hx₀ h₁ h₂).1
+    intro hZ g hg hgf τ ξ h
+    have hZg : ZeroPathEqEssLimsup g := by rwa [ZeroPathEqEssLimsup, hgf]
+    exact (uniqueness_of_arrives hg hZg h).1
   tfae_have 3 → 2 := fun h g hg hgf τ ξ hpos ↦
     h g hg hgf τ ξ (ArrivesFromBelow.of_pos hg.continuous hpos)
   tfae_have 2 → 1 := by
     intro h x
     by_contra hx
-    obtain ⟨g, τ, ξ, -, hg, hpos, hgf, T, φ₁, φ₂, h₁, h₂, -, hne⟩ := sharpness hf hx
-    exact hne (by simpa using h g hg hgf τ ξ hpos h₁ h₂)
+    obtain ⟨g, τ, ξ, -, hg, hpos, hgf, hne⟩ := sharpness hf hx
+    exact hne (h g hg hgf τ ξ hpos)
   tfae_finish
 
 end TimeMonotoneODEs

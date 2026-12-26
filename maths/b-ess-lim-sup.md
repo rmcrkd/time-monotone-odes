@@ -24,7 +24,7 @@ There is a second way to say it. Among the upper semicontinuous functions that e
 
 Each panel shades the set $\lbrace f \le 0 \rbrace$, the points with $t \le \zeta(x)$; time runs across, and levels up. (Z) fails at a level exactly where this set has a *hair*: a part that sticks out to the right and that no set of levels of positive measure follows. In the top row (Z) holds: where $\zeta$ is continuous, at a jump (the level of the jump takes the larger of the two one-sided limits), and where teeth of positive width accumulate at a level. In the bottom row it fails: at one raised level, and at hairs that accumulate at a level, where it fails too. The last panel of the top row and the middle panel of the bottom row differ only in the widths of the teeth.
 
-Measure matters, not shape. Let $\zeta := 1$ on a Cantor set and $-\infty$ elsewhere. If the Cantor set has positive measure near each of its points, as a fat Cantor set does, (Z) holds; for the middle-thirds Cantor set, which is null, (Z) fails at each of its points. The two sets look alike. *Status:* proved in Lean: `add_eq_essLimsup_iff`, with `exists_fatCantor`, and `ne_essLimsup_of_null`, with `volume_cantorSet`, in [ZeroPathExamples.lean](../lean/TimeMonotoneODEs/Further/ZeroPathExamples.lean).
+Measure matters, not shape. Let $\zeta := 1$ on a Cantor set and $-\infty$ elsewhere. If the Cantor set has positive measure near each of its points, as a fat Cantor set does, (Z) holds; for the middle-thirds Cantor set, which is null, (Z) fails at each of its points. The two sets look alike. *Status:* proved in Lean: `zeroPathEqEssLimsup_add_iff`, with `exists_fatCantor`, and `ne_essLimsup_of_null`, with `volume_cantorSet`, in [ZeroPathExamples.lean](../lean/TimeMonotoneODEs/Further/ZeroPathExamples.lean).
 
 ## Why null sets of levels do not block
 
@@ -36,11 +36,11 @@ At a hair, this leaves a choice. Between the essential upper limit and $\zeta(x)
 
 **Proposition 2.** Let $\zeta$ be the zero path of a time-monotone field. These are equivalent:
 
-1. (Z) holds at every level;
+1. (Z) holds;
 2. every time-monotone field with zero path $\zeta$ has unique solutions from each start where it is positive;
 3. every time-monotone field with zero path $\zeta$ has unique solutions from each start where one of its solutions arrives from below.
 
-*Status:* proved in Lean: `zeroPath_eq_essLimsup_tfae` in [Sharpness.lean](../lean/TimeMonotoneODEs/Further/Sharpness.lean) ([axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)).
+*Status:* proved in Lean: `zeroPathEqEssLimsup_tfae` in [Sharpness.lean](../lean/TimeMonotoneODEs/Further/Sharpness.lean) ([axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)).
 
 *Proof.* 1 ⇒ 3 is Theorem 1. 3 ⇒ 2: at a start where $f > 0$, a solution arrives from below: one through it, continued back in time by Peano's theorem, is below $\xi$ just before $\tau$. 2 ⇒ 1: if (Z) fails, [Theorem 1′](2-uniqueness.md#z-is-sharp) gives a field with zero path $\zeta$ and two solutions from a start where it is positive. ∎
 
@@ -52,7 +52,7 @@ Where solutions arrive: [e-arrival-test.md](e-arrival-test.md). The other starts
 
 **Filippov solutions.** For an equation whose right-hand side is discontinuous in the state, Filippov replaces the value at a point by the closed convex hull of the values nearby, with null sets ignored ([Filippov 1988](#filippov1988differential)). For a scalar function, this is the interval between its essential lower and upper limits. (Z) asks that $\zeta$ equal the upper end of its own interval.
 
-**Normal semicontinuous functions.** An upper semicontinuous function is *normal* if it equals the upper envelope of its lower envelope ([Dilworth 1950](#dilworth1950normal)). This is the topological form of (Z), with open sets in place of sets of positive measure, and it is stronger. If $\zeta$ is normal and $\zeta(x) > s$, then $\zeta > s$ on open intervals arbitrarily close to $x$, so (Z) holds. The function equal to $1$ on a fat Cantor set and $0$ elsewhere satisfies (Z), but it is not normal: its lower envelope is $0$. *Status:* proved in Lean: `eq_essLimsup_of_normal` in [EssLimsup.lean](../lean/TimeMonotoneODEs/Further/EssLimsup.lean) and `fatCantor_not_normal` in [ZeroPathExamples.lean](../lean/TimeMonotoneODEs/Further/ZeroPathExamples.lean).
+**Normal semicontinuous functions.** An upper semicontinuous function is *normal* if it equals the upper envelope of its lower envelope ([Dilworth 1950](#dilworth1950normal)). This is the topological form of (Z), with open sets in place of sets of positive measure, and it is stronger. If $\zeta$ is normal and $\zeta(x) > s$, then $\zeta > s$ on open intervals arbitrarily close to $x$, so (Z) holds. The function equal to $1$ on a fat Cantor set and $0$ elsewhere satisfies (Z), but it is not normal: its lower envelope is $0$. *Status:* proved in Lean: `IsNormal` and `eq_essLimsup_of_normal` in [EssLimsup.lean](../lean/TimeMonotoneODEs/Further/EssLimsup.lean) and `fatCantor_not_normal` in [ZeroPathExamples.lean](../lean/TimeMonotoneODEs/Further/ZeroPathExamples.lean).
 
 **Uniqueness for ordinary differential equations.** We have not found (Z), or the zero path, in work on uniqueness for ordinary differential equations. The nearest conditions are a continuous zero path ([McCrickerd 2021](#mccrickerd2021spatially)) and the sharp criterion for autonomous fields, which reads how fast $f$ vanishes, not only where ([Fjordholm 2018](#fjordholm2018sharp)). Other prior work is in [6-literature.md](6-literature.md). This search is not complete, and pointers are welcome.
 

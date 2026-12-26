@@ -24,13 +24,13 @@ the start is `(τ, ξ)`.
 * `barrier f ξ t`: the first level at or above `ξ` at which `f t ·` is not positive, in `EReal`.
 * `strictBarrier f ξ t`: the first level at or above `ξ` at which `f t ·` is negative, in `EReal`.
 * `WithinBounds f τ ξ T φ`: `ξ ≤ φ ≤ barrier` on `[τ, T)`.
-* `essLimsup ζ x`: the essential upper limit of `ζ` at `x`. The hypothesis (Z) is
-  `∀ x, zeroPath f x = essLimsup (zeroPath f) x`.
+* `essLimsup ζ x`: the essential upper limit of `ζ` at `x`.
+* `ZeroPathEqEssLimsup f`: the hypothesis (Z).
 * `StrictBarrierEqRightLim f τ ξ`: the hypothesis (C).
 * `SingularFamily f τ ξ g φ`: the setting of the singular limit, `ε x' = g ε (t, x)` with `g ε → f`.
 -/
 
-@[expose] public section
+@[expose] public noncomputable section
 
 open Set Filter Topology MeasureTheory
 
@@ -70,18 +70,15 @@ def ArrivesFromBelow : Prop :=
 
 /-- The zero path: the last time at which `f · x` is not positive, in the extended reals;
 `-∞` if `f · x` is positive throughout and `+∞` if it is never positive. -/
-noncomputable def zeroPath (x : ℝ) : EReal :=
-  sSup ((fun t : ℝ ↦ (t : EReal)) '' {t | f t x ≤ 0})
+def zeroPath (x : ℝ) : EReal := sSup ((↑) '' {t : ℝ | f t x ≤ 0})
 
-/-- The zero levels at time `t`: the levels at or above `ξ` at which `f t ·` is not positive. -/
-def zeroLevels (t : ℝ) : Set ℝ := {x | ξ ≤ x ∧ f t x ≤ 0}
-
-/-- The barrier: the first zero level at time `t`, in the extended reals; `+∞` if there is none. -/
-noncomputable def barrier (t : ℝ) : EReal := sInf ((↑) '' zeroLevels f ξ t)
+/-- The barrier: the first *zero level* at time `t`, that is, the first level at or above `ξ` at
+which `f t ·` is not positive, in the extended reals; `+∞` if there is none. -/
+def barrier (t : ℝ) : EReal := sInf ((↑) '' {x : ℝ | ξ ≤ x ∧ f t x ≤ 0})
 
 /-- The strict barrier: the first level at or above `ξ` at which `f t ·` is negative, in the
 extended reals; `+∞` if there is none. -/
-noncomputable def strictBarrier (t : ℝ) : EReal := sInf ((↑) '' {x : ℝ | ξ ≤ x ∧ f t x < 0})
+def strictBarrier (t : ℝ) : EReal := sInf ((↑) '' {x : ℝ | ξ ≤ x ∧ f t x < 0})
 
 /-- A solution is within the bounds if `ξ ≤ φ ≤ barrier` at every time of its domain. -/
 def WithinBounds (T : ℝ) (φ : ℝ → ℝ) : Prop :=
@@ -89,8 +86,10 @@ def WithinBounds (T : ℝ) (φ : ℝ → ℝ) : Prop :=
 
 /-- The essential upper limit of `ζ` at `x`: the upper limit of `ζ y` as `y → x`, `y ≠ x`, in
 which null sets of levels are ignored. -/
-noncomputable def essLimsup (ζ : ℝ → EReal) (x : ℝ) : EReal :=
-  limsup ζ (𝓝[≠] x ⊓ ae volume)
+def essLimsup (ζ : ℝ → EReal) (x : ℝ) : EReal := limsup ζ (𝓝[≠] x ⊓ ae volume)
+
+/-- (Z): at every level, the zero path equals its essential upper limit. -/
+def ZeroPathEqEssLimsup : Prop := ∀ x, zeroPath f x = essLimsup (zeroPath f) x
 
 /-- (C): from the start on, the strict barrier is the right-continuous version of the barrier. -/
 def StrictBarrierEqRightLim : Prop :=

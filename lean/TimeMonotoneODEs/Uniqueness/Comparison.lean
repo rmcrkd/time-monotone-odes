@@ -132,7 +132,7 @@ theorem le_of_withinBounds (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ) {T₁ T�
       have hprod := mul_pos hηpos (not_le.mp h)
       nlinarith
     -- so the level `φ r` is a zero level at every time up to `c r`, and `φ` stays below it
-    have hbar : ∀ s, s ≤ c r → φ r ∈ zeroLevels f ξ s := by
+    have hbar : ∀ s, s ≤ c r → ξ ≤ φ r ∧ f s (φ r) ≤ 0 := by
       intro s hs
       have h : f s (φ r) ≤ f (c r) (φ r) := hf.mono (φ r) hs
       exact ⟨hx, by linarith⟩

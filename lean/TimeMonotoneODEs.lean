@@ -51,7 +51,8 @@ public import TimeMonotoneODEs.Uniqueness.WithinBounds
 
 Two results on `x' = f (t, x)`, `x (τ) = ξ`, for a field `f` that is continuous and non-decreasing
 in time (`TimeMonotone`), with no regularity in the level `x`. The definitions are in
-`TimeMonotoneODEs/Defs.lean`. The mathematics, with proofs on paper, is in `maths/` of the
+`TimeMonotoneODEs/Defs.lean`, with the hypotheses (Z), `ZeroPathEqEssLimsup`, and (C),
+`StrictBarrierEqRightLim`. The mathematics, with proofs on paper, is in `maths/` of the
 repository.
 
 ## Main results
@@ -75,7 +76,7 @@ Nothing in the main results depends on these. They are in `Further/`.
 * `Further/Starts.lean`: uniqueness from all other starts, under a condition (P) at the start
   (`TimeMonotoneODEs.uniqueness_of_blocked`).
 * `Further/Sharpness.lean`: (Z) and (P) are sharp (`TimeMonotoneODEs.sharpness`,
-  `TimeMonotoneODEs.sharpness_start`, `TimeMonotoneODEs.zeroPath_eq_essLimsup_tfae`).
+  `TimeMonotoneODEs.sharpness_start`, `TimeMonotoneODEs.zeroPathEqEssLimsup_tfae`).
 * `Further/MaximalSolution.lean`: a maximal solution exists
   (`TimeMonotoneODEs.exists_isMaximalSolution`), and under (P) and (Z) it is the only one
   (`TimeMonotoneODEs.IsMaximalSolution.eqOn`).

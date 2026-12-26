@@ -38,7 +38,7 @@ open Set Filter Topology MeasureTheory
 
 namespace TimeMonotoneODEs
 
-variable {f : ℝ → ℝ → ℝ} {τ ξ T T₁ T₂ : ℝ} {φ φ₁ φ₂ : ℝ → ℝ}
+variable {f : ℝ → ℝ → ℝ} {τ ξ T₁ T₂ : ℝ} {φ₁ φ₂ : ℝ → ℝ}
 
 /-- **Solutions that stay at or above the start.** Let (Z) hold above `ξ`, and let the field be
 positive on the level `ξ` after `τ`. Then two solutions that stay at or above `ξ` agree wherever
@@ -55,20 +55,20 @@ theorem uniqueness_of_ge (hf : TimeMonotone f)
 
 /-- **Result 1 where `f > 0`.** Under (Z), from every start where the field is positive, two
 solutions agree wherever both are defined, and a solution is non-decreasing. -/
-theorem uniqueness_of_pos (hf : TimeMonotone f) (hZ : ∀ x, zeroPath f x = essLimsup (zeroPath f) x)
-    (h : 0 < f τ ξ) (h₁ : IsSolution f τ ξ T₁ φ₁) (h₂ : IsSolution f τ ξ T₂ φ₂) :
-    EqOn φ₁ φ₂ (Ico τ (min T₁ T₂)) ∧ MonotoneOn φ₁ (Ico τ T₁) :=
-  uniqueness_of_ge hf (fun x _ ↦ hZ x) (fun _ ht ↦ h.trans_le (hf.mono ξ ht.le))
-    h₁ (fun _ ht ↦ h₁.ge_start_of_pos hf h ht) h₂ (fun _ ht ↦ h₂.ge_start_of_pos hf h ht)
+theorem uniqueness_of_pos (hf : TimeMonotone f) (hZ : ZeroPathEqEssLimsup f) (h : 0 < f τ ξ) :
+    UniqueFrom f τ ξ ∧ ∀ ⦃T φ⦄, IsSolution f τ ξ T φ → MonotoneOn φ (Ico τ T) := by
+  have key ⦃T₁ T₂ φ₁ φ₂⦄ (h₁ : IsSolution f τ ξ T₁ φ₁) (h₂ : IsSolution f τ ξ T₂ φ₂) :=
+    uniqueness_of_ge hf (fun x _ ↦ hZ x) (fun _ ht ↦ h.trans_le (hf.mono ξ ht.le))
+      h₁ (fun _ ht ↦ h₁.ge_start_of_pos hf h ht) h₂ (fun _ ht ↦ h₂.ge_start_of_pos hf h ht)
+  exact ⟨fun _ _ _ _ h₁ h₂ ↦ (key h₁ h₂).1, fun _ _ hφ ↦ (key hφ hφ).2⟩
 
 /-- **Result 1 where a solution arrives.** Under (Z), the same holds from every start where a
-solution `φ` arrives from below: from an earlier time `t₀` and a lower level `x₀`. It passes a point
-where the field is positive, and every solution from the start continues it from there. -/
-theorem uniqueness_of_arrives (hf : TimeMonotone f)
-    (hZ : ∀ x, zeroPath f x = essLimsup (zeroPath f) x) {t₀ x₀ : ℝ} (hφ : IsSolution f t₀ x₀ T φ)
-    (hτ : τ ∈ Ioo t₀ T) (hx₀ : x₀ < φ τ) (h₁ : IsSolution f τ (φ τ) T₁ φ₁)
-    (h₂ : IsSolution f τ (φ τ) T₂ φ₂) :
-    EqOn φ₁ φ₂ (Ico τ (min T₁ T₂)) ∧ MonotoneOn φ₁ (Ico τ T₁) := by
+solution arrives from below. That solution passes a point where the field is positive, and every
+solution from the start continues it from there. -/
+theorem uniqueness_of_arrives (hf : TimeMonotone f) (hZ : ZeroPathEqEssLimsup f)
+    (h : ArrivesFromBelow f τ ξ) :
+    UniqueFrom f τ ξ ∧ ∀ ⦃T φ⦄, IsSolution f τ ξ T φ → MonotoneOn φ (Ico τ T) := by
+  obtain ⟨t₀, x₀, T, φ, hφ, hτ, hx₀, rfl⟩ := h
   -- a time `s < τ` at which the field is positive along `φ`
   have hne : volume (Ioo x₀ (φ τ)) ≠ 0 := by simpa using hx₀
   obtain ⟨z, hz, s, hs, rfl, hpos⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae hne
@@ -76,11 +76,14 @@ theorem uniqueness_of_arrives (hf : TimeMonotone f)
   have hsτ : s < τ := hs.2.lt_of_ne fun h ↦ hz.2.ne (h ▸ rfl)
   have hφs : IsSolution f s (φ s) T φ := ⟨rfl, fun t ht ↦
     (hφ.deriv t ⟨hs.1.le.trans ht.1, ht.2⟩).mono (Ico_subset_Ico_left hs.1.le)⟩
-  obtain ⟨χ₁, hχ₁, e₁⟩ := hφs.join ⟨hsτ.le, hτ.2⟩ h₁
-  obtain ⟨χ₂, hχ₂, e₂⟩ := hφs.join ⟨hsτ.le, hτ.2⟩ h₂
-  obtain ⟨heq, hmono⟩ := uniqueness_of_pos hf hZ hpos hχ₁ hχ₂
-  refine ⟨fun t ht ↦ ?_, (hmono.mono (Ico_subset_Ico_left hsτ.le)).congr e₁⟩
-  rw [← e₁ ⟨ht.1, ht.2.trans_le (min_le_left _ _)⟩, ← e₂ ⟨ht.1, ht.2.trans_le (min_le_right _ _)⟩]
-  exact heq ⟨hsτ.le.trans ht.1, ht.2⟩
+  obtain ⟨huniq, hmono⟩ := uniqueness_of_pos hf hZ hpos
+  refine ⟨fun T₁ T₂ φ₁ φ₂ h₁ h₂ t ht ↦ ?_, fun T₁ φ₁ h₁ ↦ ?_⟩
+  · obtain ⟨χ₁, hχ₁, e₁⟩ := hφs.join ⟨hsτ.le, hτ.2⟩ h₁
+    obtain ⟨χ₂, hχ₂, e₂⟩ := hφs.join ⟨hsτ.le, hτ.2⟩ h₂
+    rw [← e₁ ⟨ht.1, ht.2.trans_le (min_le_left _ _)⟩,
+      ← e₂ ⟨ht.1, ht.2.trans_le (min_le_right _ _)⟩]
+    exact huniq hχ₁ hχ₂ ⟨hsτ.le.trans ht.1, ht.2⟩
+  · obtain ⟨χ₁, hχ₁, e₁⟩ := hφs.join ⟨hsτ.le, hτ.2⟩ h₁
+    exact ((hmono hχ₁).mono (Ico_subset_Ico_left hsτ.le)).congr e₁
 
 end TimeMonotoneODEs

@@ -80,7 +80,7 @@ theorem TimeMonotone.add_const (hf : TimeMonotone f) (c : ℝ) :
 theorem barrier_div_const {ε : ℝ} (hε : 0 < ε) :
     barrier (fun t x ↦ f t x / ε) ξ = barrier f ξ := by
   ext t
-  simp [barrier, zeroLevels, div_le_iff₀ hε]
+  simp [barrier, div_le_iff₀ hε]
 
 /-- Where `f t ·` is positive on `[ξ, x]`, it is bounded away from zero there at some earlier
 time. -/

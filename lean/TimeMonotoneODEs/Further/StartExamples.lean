@@ -42,10 +42,12 @@ namespace TimeMonotoneODEs
 
 variable {f : ℝ → ℝ → ℝ} {τ ξ : ℝ}
 
-/-- A start with (P) is viable: the field is positive there, or the start is on the boundary of
-`{f ≤ 0}`. -/
-theorem BlockedBelowAbove.viable (hP : BlockedBelowAbove f τ ξ) :
-    0 < f τ ξ ∨ (τ, ξ) ∈ frontier {p : ℝ × ℝ | f p.1 p.2 ≤ 0} := by
+/-- A start is viable if the field is positive there, or if it is on the boundary of `{f ≤ 0}`. -/
+def Viable (f : ℝ → ℝ → ℝ) (τ ξ : ℝ) : Prop :=
+  0 < f τ ξ ∨ (τ, ξ) ∈ frontier {p : ℝ × ℝ | f p.1 p.2 ≤ 0}
+
+/-- A start with (P) is viable. -/
+theorem BlockedBelowAbove.viable (hP : BlockedBelowAbove f τ ξ) : Viable f τ ξ := by
   refine or_iff_not_imp_left.mpr fun h ↦ ?_
   rw [frontier_eq_closure_inter_closure]
   refine ⟨subset_closure (not_lt.mp h), ?_⟩
@@ -149,15 +151,15 @@ theorem exists_blockedBelowAbove_not_positiveBelowStart : ∃ f : ℝ → ℝ �
 /-- In the motivating example with zero initial variance, the start is on the zero path, so it is
 viable, but for some path `w` (P) fails there. -/
 theorem exists_viable_not_blockedBelowAbove : ∃ f : ℝ → ℝ → ℝ, TimeMonotone f ∧ StrictInTime f ∧
-    (0, 0) ∈ frontier {p : ℝ × ℝ | f p.1 p.2 ≤ 0} ∧ ¬ BlockedBelowAbove f 0 0 := by
+    Viable f 0 0 ∧ ¬ BlockedBelowAbove f 0 0 := by
   obtain ⟨w, hw, hw0, hnot⟩ := not_uniqueFrom_pathField one_pos one_pos one_pos
   obtain ⟨f, hf⟩ : ∃ f : ℝ → ℝ → ℝ, f = fun t x ↦ 1 * (1 * t - x) + 1 * w x := ⟨_, rfl⟩
   have hfm : TimeMonotone f := hf ▸ ⟨by unfold uncurry; fun_prop, fun s t hst x ↦ by
     simpa using hst⟩
   have hfs : StrictInTime f := fun x s t hst ↦ by simpa [hf] using hst
   rw [← hf] at hnot
-  refine ⟨f, hfm, hfs, ?_, fun hP ↦ hnot fun T₁ T₂ φ₁ φ₂ h₁ h₂ ↦
-    (uniqueness_of_blocked hfm hP (fun x _ _ ↦ hfs.eq_essLimsup hfm x) h₁ h₂).1⟩
+  refine ⟨f, hfm, hfs, Or.inr ?_, fun hP ↦
+    hnot (uniqueness_of_blocked hfm hP (hfs.zeroPathEqEssLimsup hfm)).1⟩
   rw [frontier_eq_closure_inter_closure]
   refine ⟨subset_closure (by simp [hf, hw0]), mem_closure_iff_frequently.mpr ?_⟩
   have hlim : Tendsto (fun t : ℝ ↦ ((t, 0) : ℝ × ℝ)) (𝓝[>] 0) (𝓝 (0, 0)) :=
@@ -170,8 +172,8 @@ theorem exists_viable_not_blockedBelowAbove : ∃ f : ℝ → ℝ → ℝ, TimeM
 `q = 4⁻¹, 4⁻², …`. The field `√(dist x V) + (t - 1)⁺` satisfies (Z), and the start `(0, 0)` is
 blocked below, through the gaps of `V`. But both `0` and `t² / 4` are solutions. -/
 theorem exists_not_uniqueFrom_of_not_blocked_above : ∃ f : ℝ → ℝ → ℝ, TimeMonotone f ∧
-    (∀ x, zeroPath f x = essLimsup (zeroPath f) x) ∧
-      (∃ c ≥ 0, ∃ᶠ s in 𝓝[>] (0 : ℝ), 0 < f (0 + c * s) (0 - s)) ∧ ¬ UniqueFrom f 0 0 := by
+    ZeroPathEqEssLimsup f ∧
+      BlockedBelow f 0 0 ∧ ¬ UniqueFrom f 0 0 := by
   obtain ⟨q, hq⟩ : ∃ q : ℕ → ℝ, ∀ n, q n = (1 / 4) ^ (n + 1) := ⟨_, fun _ ↦ rfl⟩
   have hq₀ (n : ℕ) : 0 < q n := by rw [hq]; positivity
   have hqs (n : ℕ) : q (n + 1) = q n / 4 := by rw [hq, hq]; ring
@@ -202,8 +204,8 @@ theorem exists_not_uniqueFrom_of_not_blocked_above : ∃ f : ℝ → ℝ → ℝ
   have hm : Monotone fun t : ℝ ↦ max (t - 1) 0 := fun s t hst ↦
     max_le_max_right 0 (by linarith)
   refine ⟨fun t x ↦ √(Metric.infDist x V) + max (t - 1) 0, timeMonotone_add hg hh hm, ?_, ?_, ?_⟩
-  · refine (add_eq_essLimsup_iff hg hh hm (fun _ ↦ Real.sqrt_nonneg _) (fun _ ↦ le_max_right _ _)
-      (c := 1) (by simp)).mpr fun x hx U hU h₀ ↦ ?_
+  · refine (zeroPathEqEssLimsup_add_iff hg hh hm (fun _ ↦ Real.sqrt_nonneg _)
+      (fun _ ↦ le_max_right _ _) (c := 1) (by simp)).mpr fun x hx U hU h₀ ↦ ?_
     have hz {y : ℝ} : √(Metric.infDist y V) = 0 ↔ y ∈ closure V := by
       rw [Real.sqrt_eq_zero Metric.infDist_nonneg, Metric.mem_closure_iff_infDist_zero hne]
     obtain ⟨y, hyU, hyV⟩ := mem_closure_iff.mp (hz.mp hx) _ isOpen_interior

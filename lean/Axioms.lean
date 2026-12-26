@@ -25,7 +25,7 @@ in the summary of each run. -/
 #print axioms TimeMonotoneODEs.continuousWithinAt_strictBarrier
 #print axioms TimeMonotoneODEs.sharpness
 #print axioms TimeMonotoneODEs.sharpness_start
-#print axioms TimeMonotoneODEs.zeroPath_eq_essLimsup_tfae
+#print axioms TimeMonotoneODEs.zeroPathEqEssLimsup_tfae
 #print axioms TimeMonotoneODEs.exists_isMaximalSolution
 #print axioms TimeMonotoneODEs.IsMaximalSolution.mem_Icc_barrier
 #print axioms TimeMonotoneODEs.IsMaximalSolution.eqOn
@@ -83,7 +83,7 @@ in the summary of each run. -/
 #print axioms TimeMonotoneODEs.eq_essLimsup_of_normal
 #print axioms TimeMonotoneODEs.eq_zero_of_barrier_eq
 #print axioms TimeMonotoneODEs.blockedBelowAbove_iff
-#print axioms TimeMonotoneODEs.add_eq_essLimsup_iff
+#print axioms TimeMonotoneODEs.zeroPathEqEssLimsup_add_iff
 #print axioms TimeMonotoneODEs.exists_fatCantor
 #print axioms TimeMonotoneODEs.fatCantor_uniqueFrom
 #print axioms TimeMonotoneODEs.fatCantor_not_normal

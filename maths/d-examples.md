@@ -1,6 +1,6 @@
 # Examples and counterexamples
 
-Notation, and (Z), are in [1-setting.md](1-setting.md); (P), with its two parts, blocked below and blocked above, is in [c-other-starts.md](c-other-starts.md). All of them are proved in Lean ([statements](#in-lean)). The motivating example has its own file: [4-motivating-example.md](4-motivating-example.md).
+Notation, and (Z), are in [1-setting.md](1-setting.md); (P), with its two parts, blocked below and blocked above, is in [c-other-starts.md](c-other-starts.md). The examples are all proved in Lean ([statements](#in-lean)). The motivating example has its own file: [4-motivating-example.md](4-motivating-example.md).
 
 ## How (Z) holds and fails
 

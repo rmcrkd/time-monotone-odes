@@ -11,7 +11,7 @@ Two results on the scalar initial value problem
 
 $$x' = f(t, x), \qquad x(\tau) = \xi,$$
 
-for a continuous field $f$ that is non-decreasing in time and has no regularity in $x$. Both are proved in Lean 4 with Mathlib, and explained in [maths/](maths/) with proofs on paper and figures.
+for a continuous field $f$ that is non-decreasing in time and has no regularity in $x$. Both are proved in Lean 4 with Mathlib, and explained in [maths/](maths/) with proofs on paper and figures. Each section on the mathematics ends with the same in Lean; the text can be read without it.
 
 To the best of my knowledge, both results are new in this generality; known special cases are in [maths/6-literature.md](maths/6-literature.md). Corrections are welcome.
 
@@ -21,14 +21,15 @@ To the best of my knowledge, both results are new in this generality; known spec
 - The **barrier** $\overline{\varphi}(t) := \inf\lbrace x \ge \xi : f(t, x) \le 0 \rbrace$ is the first level at or above the start where the field is not positive (dashed in the figures). The **strict barrier** $\overline\varphi^\ast$ is the same with $f < 0$ in place of $f \le 0$. Both may be infinite.
 
 ```lean
-noncomputable def zeroPath (x : ℝ) : EReal :=
-  sSup ((fun t : ℝ ↦ (t : EReal)) '' {t | f t x ≤ 0})
+-- the field, written `f t x`, and the start
+variable (f : ℝ → ℝ → ℝ) (τ ξ : ℝ)
 
-def zeroLevels (t : ℝ) : Set ℝ := {x | ξ ≤ x ∧ f t x ≤ 0}
+-- `EReal` is [-∞, ∞], and `(↑) '' S` is the set `S` of real numbers as a subset of it
+def zeroPath (x : ℝ) : EReal := sSup ((↑) '' {t : ℝ | f t x ≤ 0})
 
-noncomputable def barrier (t : ℝ) : EReal := sInf ((↑) '' zeroLevels f ξ t)
+def barrier (t : ℝ) : EReal := sInf ((↑) '' {x : ℝ | ξ ≤ x ∧ f t x ≤ 0})
 
-noncomputable def strictBarrier (t : ℝ) : EReal := sInf ((↑) '' {x : ℝ | ξ ≤ x ∧ f t x < 0})
+def strictBarrier (t : ℝ) : EReal := sInf ((↑) '' {x : ℝ | ξ ≤ x ∧ f t x < 0})
 ```
 
 ## The conditions
@@ -36,12 +37,13 @@ noncomputable def strictBarrier (t : ℝ) : EReal := sInf ((↑) '' {x : ℝ | �
 - **(Z)** $\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y)$ at every level $x$: the essential upper limit ignores null sets of levels. It holds if $f$ is strictly increasing in time, as $\zeta$ is then continuous. What it means, in pictures: [maths/b-ess-lim-sup.md](maths/b-ess-lim-sup.md).
 - **(C)** $\overline\varphi^\ast(t) = \overline{\varphi}(t+)$ for every $t \ge \tau$: the strict barrier is the right-continuous version of the barrier. It also holds if $f$ is strictly increasing in time.
 
-In Lean, (Z) is `∀ x, zeroPath f x = essLimsup (zeroPath f) x`, and (C) is `StrictBarrierEqRightLim f τ ξ`:
-
 ```lean
-noncomputable def essLimsup (ζ : ℝ → EReal) (x : ℝ) : EReal :=
-  limsup ζ (𝓝[≠] x ⊓ ae volume)
+def essLimsup (ζ : ℝ → EReal) (x : ℝ) : EReal := limsup ζ (𝓝[≠] x ⊓ ae volume)
 
+-- (Z)
+def ZeroPathEqEssLimsup : Prop := ∀ x, zeroPath f x = essLimsup (zeroPath f) x
+
+-- (C)
 def StrictBarrierEqRightLim : Prop :=
   ∀ t ≥ τ, strictBarrier f ξ t = Function.rightLim (barrier f ξ) t
 ```
@@ -59,15 +61,19 @@ A solution *arrives from below* at a start if it comes from an earlier time and 
 (Z) is sharp: where it fails, some field with the same zero path has two solutions from a start where $f > 0$. (Z) reads only the zero path, and the field may vanish along the solution. Other starts: [maths/c-other-starts.md](maths/c-other-starts.md). [Proof](maths/2-uniqueness.md); [examples and counterexamples](maths/d-examples.md).
 
 ```lean
-theorem uniqueness_of_pos (hf : TimeMonotone f) (hZ : ∀ x, zeroPath f x = essLimsup (zeroPath f) x)
-    (h : 0 < f τ ξ) (h₁ : IsSolution f τ ξ T₁ φ₁) (h₂ : IsSolution f τ ξ T₂ φ₂) :
-    EqOn φ₁ φ₂ (Ico τ (min T₁ T₂)) ∧ MonotoneOn φ₁ (Ico τ T₁)
+def UniqueFrom : Prop :=
+  ∀ ⦃T₁ T₂ : ℝ⦄ ⦃φ₁ φ₂ : ℝ → ℝ⦄, IsSolution f τ ξ T₁ φ₁ → IsSolution f τ ξ T₂ φ₂ →
+    EqOn φ₁ φ₂ (Ico τ (min T₁ T₂))
 
-theorem uniqueness_of_arrives (hf : TimeMonotone f)
-    (hZ : ∀ x, zeroPath f x = essLimsup (zeroPath f) x) {t₀ x₀ : ℝ} (hφ : IsSolution f t₀ x₀ T φ)
-    (hτ : τ ∈ Ioo t₀ T) (hx₀ : x₀ < φ τ) (h₁ : IsSolution f τ (φ τ) T₁ φ₁)
-    (h₂ : IsSolution f τ (φ τ) T₂ φ₂) :
-    EqOn φ₁ φ₂ (Ico τ (min T₁ T₂)) ∧ MonotoneOn φ₁ (Ico τ T₁)
+def ArrivesFromBelow : Prop :=
+  ∃ (t₀ x₀ T : ℝ) (φ : ℝ → ℝ), IsSolution f t₀ x₀ T φ ∧ τ ∈ Ioo t₀ T ∧ x₀ < ξ ∧ φ τ = ξ
+
+theorem uniqueness_of_pos (hf : TimeMonotone f) (hZ : ZeroPathEqEssLimsup f) (h : 0 < f τ ξ) :
+    UniqueFrom f τ ξ ∧ ∀ ⦃T φ⦄, IsSolution f τ ξ T φ → MonotoneOn φ (Ico τ T)
+
+theorem uniqueness_of_arrives (hf : TimeMonotone f) (hZ : ZeroPathEqEssLimsup f)
+    (h : ArrivesFromBelow f τ ξ) :
+    UniqueFrom f τ ξ ∧ ∀ ⦃T φ⦄, IsSolution f τ ξ T φ → MonotoneOn φ (Ico τ T)
 ```
 
 ## Result 2: the singular limit
@@ -103,11 +109,9 @@ theorem singularLimit_graph (h : SingularFamily f τ ξ g φ) (hC : StrictBarrie
 
 ## What Lean checks
 
-Both results are proved on paper and in Lean, and so are the sharpness of (Z) and (C) and the existence of solutions. Every result, with its status: [maths/](maths/README.md).
+Both results are proved on paper and in Lean, and so are the sharpness of (Z) and (C) and the existence of solutions. Every result, with its status and its Lean form: [maths/](maths/README.md).
 
-On every push, CI builds the proofs with warnings as errors, so no step is left unproved (`sorry`), and Lean's kernel checks each proof. CI also checks that the proofs use only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), and that the Lean shown in the text is copied exactly from [lean/](lean/). The "Lean proofs" badge shows the result of the latest run. The summary of [each run](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml?query=branch%3Amain) lists the axioms of each main result.
-
-So a reader need not check the proofs, only that the Lean definitions and statements say what the text says. The main ones are shown above, each at the end of its section; [maths/](maths/README.md) links every result and definition to its Lean form.
+On every push, CI builds the proofs with warnings as errors, so no step is left unproved (`sorry`). It also checks that they use only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), which [each run](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml?query=branch%3Amain) lists, and that the Lean shown here is copied exactly from [lean/](lean/). So a reader need not check the proofs, only that the Lean definitions and statements say what the text says. The definitions not shown here are in [Defs.lean](lean/TimeMonotoneODEs/Defs.lean) and [Graph.lean](lean/TimeMonotoneODEs/SingularLimit/Graph.lean).
 
 ## Layout
 

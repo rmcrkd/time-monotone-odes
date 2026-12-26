@@ -15,8 +15,8 @@ How (Z) holds and fails, and what follows for the solutions.
 
 ## Main statements
 
-* `add_eq_essLimsup_iff`: for a field `g x + h t`, with `g` and `h` not negative, (Z) says that the
-  set `{g = 0}` has positive measure near each of its points.
+* `zeroPathEqEssLimsup_add_iff`: for a field `g x + h t`, with `g` and `h` not negative, (Z) says
+  that the set `{g = 0}` has positive measure near each of its points.
 * `exists_fatCantor`, `fatCantor_uniqueFrom`: a fat Cantor set is such a set, and gives (Z), and
   uniqueness, with a zero path that is continuous from neither side.
 * `volume_cantorSet`, `ne_essLimsup_of_null`: the middle-thirds Cantor set is null, and on a null
@@ -50,16 +50,16 @@ theorem timeMonotone_add (hg : Continuous g) (hh : Continuous h) (hm : Monotone 
 
 /-- For a field `g x + h t` with `g ≥ 0`, and `h ≥ 0` zero up to some time, (Z) holds at every level
 exactly when the set `{g = 0}` has positive measure near each of its points. -/
-theorem add_eq_essLimsup_iff (hg : Continuous g) (hh : Continuous h) (hm : Monotone h)
+theorem zeroPathEqEssLimsup_add_iff (hg : Continuous g) (hh : Continuous h) (hm : Monotone h)
     (hg₀ : ∀ x, 0 ≤ g x) (hh₀ : ∀ t, 0 ≤ h t) {c : ℝ} (hc : h c = 0) :
-    (∀ x, zeroPath (fun t x ↦ g x + h t) x = essLimsup (zeroPath fun t x ↦ g x + h t) x) ↔
+    ZeroPathEqEssLimsup (fun t x ↦ g x + h t) ↔
       ∀ x, g x = 0 → ∀ U ∈ 𝓝 x, volume (U ∩ {y | g y = 0}) ≠ 0 := by
   have hf := timeMonotone_add hg hh hm
   have hz (t x : ℝ) : g x + h t ≤ 0 ↔ g x = 0 ∧ h t = 0 := by
     have := hg₀ x
     have := hh₀ t
     exact ⟨fun _ ↦ ⟨by linarith, by linarith⟩, fun _ ↦ by linarith⟩
-  simp only [zeroPath_eq_essLimsup_iff hf, hz]
+  simp only [ZeroPathEqEssLimsup, zeroPath_eq_essLimsup_iff hf, hz]
   constructor
   · intro H x hx U hU h₀
     have hlt : ((c - 1 : ℝ) : EReal) < zeroPath (fun t x ↦ g x + h t) x :=
@@ -72,10 +72,10 @@ theorem add_eq_essLimsup_iff (hg : Continuous g) (hh : Continuous h) (hm : Monot
     exact fun y hy ↦ ⟨hy.1, hy.2, hs₀⟩
 
 /-- The case `h = 0`, an autonomous field. -/
-theorem autonomous_eq_essLimsup_iff (hg : Continuous g) (hg₀ : ∀ x, 0 ≤ g x) :
-    (∀ x, zeroPath (fun _ ↦ g) x = essLimsup (zeroPath fun _ ↦ g) x) ↔
+theorem zeroPathEqEssLimsup_autonomous_iff (hg : Continuous g) (hg₀ : ∀ x, 0 ≤ g x) :
+    ZeroPathEqEssLimsup (fun _ ↦ g) ↔
       ∀ x, g x = 0 → ∀ U ∈ 𝓝 x, volume (U ∩ {y | g y = 0}) ≠ 0 := by
-  simpa using add_eq_essLimsup_iff hg continuous_const monotone_const hg₀ (fun _ ↦ le_rfl)
+  simpa using zeroPathEqEssLimsup_add_iff hg continuous_const monotone_const hg₀ (fun _ ↦ le_rfl)
     (h := fun _ ↦ 0) (c := 0) rfl
 
 end addField
@@ -119,7 +119,7 @@ of `C`. -/
 theorem fatCantor_uniqueFrom {C : Set ℝ} (hC : IsClosed C) (hne : C.Nonempty) (hd : Dense Cᶜ)
     (hpos : ∀ x ∈ C, ∀ U ∈ 𝓝 x, volume (U ∩ C) ≠ 0) {f : ℝ → ℝ → ℝ}
     (hf : f = fun _ x ↦ √(infDist x C)) :
-    TimeMonotone f ∧ (∀ x, zeroPath f x = essLimsup (zeroPath f) x) ∧
+    TimeMonotone f ∧ ZeroPathEqEssLimsup f ∧
       (∀ τ, ∀ ξ ∉ C, UniqueFrom f τ ξ) ∧
         ∀ x ∈ C, ¬ Tendsto (zeroPath f) (𝓝[<] x) (𝓝 (zeroPath f x)) ∧
           ¬ Tendsto (zeroPath f) (𝓝[>] x) (𝓝 (zeroPath f x)) := by
@@ -127,17 +127,17 @@ theorem fatCantor_uniqueFrom {C : Set ℝ} (hC : IsClosed C) (hne : C.Nonempty) 
   have hz (x : ℝ) : √(infDist x C) = 0 ↔ x ∈ C := by
     rw [Real.sqrt_eq_zero infDist_nonneg, hC.mem_iff_infDist_zero hne]
   have hfm : TimeMonotone f := hf ▸ ⟨by unfold uncurry; fun_prop, fun _ _ _ _ ↦ le_rfl⟩
-  have hZ : ∀ x, zeroPath f x = essLimsup (zeroPath f) x := by
+  have hZ : ZeroPathEqEssLimsup f := by
     rw [hf]
-    refine (autonomous_eq_essLimsup_iff hc fun x ↦ Real.sqrt_nonneg _).mpr ?_
+    refine (zeroPathEqEssLimsup_autonomous_iff hc fun x ↦ Real.sqrt_nonneg _).mpr ?_
     simp only [hz]
     exact hpos
   have hbot {y : ℝ} (hy : y ∉ C) : zeroPath f y = ⊥ := by
     have h₁ : ∀ t : ℝ, zeroPath f y < t := fun t ↦ (zeroPath_lt_iff hfm).mpr
       (hf ▸ (Real.sqrt_nonneg _).lt_of_ne fun h ↦ hy ((hz y).mp h.symm))
     exact EReal.eq_bot_iff_forall_lt _ |>.mpr h₁
-  refine ⟨hfm, hZ, fun τ ξ hξ T₁ T₂ φ₁ φ₂ h₁ h₂ ↦ (uniqueness_of_pos hfm hZ
-    ((zeroPath_lt_iff hfm).mp (hbot hξ ▸ EReal.bot_lt_coe τ)) h₁ h₂).1, fun x hx ↦ ?_⟩
+  refine ⟨hfm, hZ, fun τ ξ hξ ↦ (uniqueness_of_pos hfm hZ
+    ((zeroPath_lt_iff hfm).mp (hbot hξ ▸ EReal.bot_lt_coe τ))).1, fun x hx ↦ ?_⟩
   have hx₀ : ⊥ < zeroPath f x := (EReal.bot_lt_coe 0).trans_le
     (le_zeroPath (by rw [hf]; exact ((hz x).mpr hx).le))
   constructor <;> intro h
@@ -152,12 +152,12 @@ theorem fatCantor_uniqueFrom {C : Set ℝ} (hC : IsClosed C) (hne : C.Nonempty) 
 limit at every level, but it is not normal: its lower envelope is `0`. -/
 theorem fatCantor_not_normal {C : Set ℝ} (hC : IsClosed C) (hne : C.Nonempty) (hd : Dense Cᶜ)
     (hpos : ∀ x ∈ C, ∀ U ∈ 𝓝 x, volume (U ∩ C) ≠ 0) {ζ : ℝ → EReal} (hζ : ζ = C.indicator 1) :
-    (∀ x, ζ x = essLimsup ζ x) ∧ ∃ x, ζ x ≠ limsup (fun y ↦ liminf ζ (𝓝 y)) (𝓝 x) := by
+    (∀ x, ζ x = essLimsup ζ x) ∧ ¬ IsNormal ζ := by
   have h₁ {x : ℝ} (hx : x ∈ C) : ζ x = 1 := by simp [hζ, hx]
   have h₀ {x : ℝ} (hx : x ∉ C) : ζ x = 0 := by simp [hζ, hx]
   have hζ₀ (x : ℝ) : 0 ≤ ζ x := by by_cases hx : x ∈ C <;> simp [hζ, hx]
   have husc : UpperSemicontinuous ζ := hζ ▸ hC.upperSemicontinuous_indicator zero_le_one
-  refine ⟨fun x ↦ le_antisymm ?_ (essLimsup_le_of_upperSemicontinuous husc x), ?_⟩
+  refine ⟨fun x ↦ le_antisymm ?_ (essLimsup_le_of_upperSemicontinuous husc x), fun h ↦ ?_⟩
   · by_cases hx : x ∈ C
     · exact le_limsup_of_frequently_le ((frequently_nhdsNE_inf_ae.mpr (hpos x hx)).mono
         fun y hy ↦ by rw [h₁ hx, h₁ hy])
@@ -165,11 +165,10 @@ theorem fatCantor_not_normal {C : Set ℝ} (hC : IsClosed C) (hne : C.Nonempty) 
       refine le_limsup_of_frequently_le (frequently_nhdsNE_inf_ae.mpr fun U hU ↦ ?_)
       simpa [hζ₀] using (volume.measure_pos_of_mem_nhds hU).ne'
   · obtain ⟨x, hx⟩ := hne
-    refine ⟨x, fun h ↦ ?_⟩
     have hle : limsup (fun y ↦ liminf ζ (𝓝 y)) (𝓝 x) ≤ 0 := by
       refine limsup_le_of_le (h := .of_forall fun y ↦ liminf_le_of_frequently_le ?_)
       exact (mem_closure_iff_frequently.mp (hd y)).mono fun z hz ↦ (h₀ hz).le
-    rw [← h, h₁ hx] at hle
+    rw [← h x, h₁ hx] at hle
     exact hle.not_gt zero_lt_one
 
 /-- The middle-thirds Cantor set is null: it is the union of two copies of itself, each scaled by

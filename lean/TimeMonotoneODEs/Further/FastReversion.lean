@@ -102,12 +102,12 @@ theorem heston_mem_Icc_barrier {φ : ℝ → EReal}
     (hge : v = 0 → ∀ t ≥ 0, 0 ≤ φ t) {t : ℝ} (ht : 0 ≤ t) :
     φ t ∈ Icc ((0 : ℝ) : EReal) (barrier (fun t x ↦ v + a * reversionField γ w t x) 0 t) := by
   have hf := timeMonotone_heston (γ := γ) (v := v) hw ha
-  have hZ x := (strictInTime_heston (γ := γ) (w := w) (v := v) ha).eq_essLimsup hf x
+  have hZ := (strictInTime_heston (γ := γ) (w := w) (v := v) ha).zeroPathEqEssLimsup hf
   rcases hv.eq_or_lt with h | h
   · exact hφ.mem_Icc_barrier_of_ge hf (fun x _ ↦ hZ x) (fun t ht ↦ heston_pos hw0 hv ha ht)
       (hge h.symm) ht
   · exact hφ.mem_Icc_barrier hf (.of_pos hf (by simp [reversionField, hw0, h]))
-      (fun x _ _ ↦ hZ x) ht
+      hZ ht
 
 /-- There is exactly one maximal solution; if `v = 0`, exactly one that stays at or above `0`. -/
 theorem fastReversion_existsUnique :
@@ -116,7 +116,7 @@ theorem fastReversion_existsUnique :
         (v = 0 → ∀ t ≥ 0, 0 ≤ ψ t) → EqOn ψ φ (Ici 0) := by
   have hf := timeMonotone_heston (γ := γ) (v := v) hw ha
   obtain ⟨φ, hφ, hge, huniq⟩ := existsUnique_isMaximalSolution_of_ge hf
-    (fun x _ ↦ (strictInTime_heston ha).eq_essLimsup hf x)
+    (fun x _ ↦ (strictInTime_heston ha).zeroPathEqEssLimsup hf x)
     fun t ht ↦ heston_pos (γ := γ) hw0 hv ha ht
   exact ⟨φ, hφ, hge, fun ψ hψ h ↦ huniq ψ hψ fun t ht ↦
     (heston_mem_Icc_barrier hw hw0 hv ha hψ h ht).1⟩

@@ -74,7 +74,7 @@ theorem coe_firstTime_barrier {f : ℝ → ℝ → ℝ} {ξ : ℝ} (hf : TimeMon
     (firstTime (barrier f ξ) τ x : EReal) = max (τ : EReal) (⨆ y ∈ Ico ξ x, zeroPath f y) := by
   -- the barrier is at or above `x` exactly when every level of `[ξ, x)` is open
   have hiff (t : ℝ) : (x : EReal) ≤ barrier f ξ t ↔ ∀ y ∈ Ico ξ x, zeroPath f y < t := by
-    simp only [coe_le_barrier_iff, zeroPath_lt_iff hf, zeroLevels, mem_ofPred_eq, mem_Ico]
+    simp only [coe_le_barrier_iff, zeroPath_lt_iff hf, mem_Ico]
     exact ⟨fun h y hy ↦ not_le.mp fun hle ↦ hy.2.not_ge (h y ⟨hy.1, hle⟩),
       fun h y hy ↦ not_lt.mp fun hlt ↦ (h y ⟨hy.1, hlt⟩).not_ge hy.2⟩
   refine le_antisymm (le_of_forall_gt fun c hc ↦ ?_) (max_le

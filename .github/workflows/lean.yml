@@ -31,5 +31,6 @@ jobs:
             echo
             echo "| Theorem | Axioms |"
             echo "| --- | --- |"
-            sed -E 's/^.TimeMonotoneODEs\.([A-Za-z_]+). depends on axioms: \[(.*)\]$/| `\1` | \2 |/' axioms.txt
+            # a long name wraps its axioms over several lines: join them first
+            sed -e ':a' -e '/,$/{N;s/\n */ /;ba' -e '}' axioms.txt | sed -E 's/^.TimeMonotoneODEs\.([A-Za-z_.]+). depends on axioms: \[(.*)\]$/| `\1` | \2 |/'
           } >> "$GITHUB_STEP_SUMMARY"

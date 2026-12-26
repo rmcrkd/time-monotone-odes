@@ -32,7 +32,7 @@ namespace TimeMonotoneODEs
 /-- Without (N): the field `1 + √|x - t|` is continuous and positive, so (Z) holds, but
 `t` and `t + t ^ 2 / 4` both solve the equation from `(0, 0)`. -/
 theorem not_uniqueFrom_of_not_monotone : ∃ f : ℝ → ℝ → ℝ, Continuous (uncurry f) ∧
-    (∀ t x, 0 < f t x) ∧ (∀ x, zeroPath f x = essLimsup (zeroPath f) x) ∧
+    (∀ t x, 0 < f t x) ∧ ZeroPathEqEssLimsup f ∧
       ¬ UniqueFrom f 0 0 := by
   have hpos : ∀ t x : ℝ, 0 < 1 + √|x - t| := fun t x ↦ by positivity
   refine ⟨fun t x ↦ 1 + √|x - t|, by unfold uncurry; fun_prop, hpos, fun x ↦ ?_, fun h ↦ ?_⟩

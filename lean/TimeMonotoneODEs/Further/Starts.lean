@@ -43,14 +43,21 @@ section definitions
 
 variable (f : ℝ → ℝ → ℝ) (τ ξ : ℝ)
 
+/-- The start is blocked below: some line going down from it has points arbitrarily close to it at
+which `f > 0`. -/
+def BlockedBelow : Prop :=
+  ∃ c ≥ 0, ∃ᶠ s in 𝓝[>] (0 : ℝ), 0 < f (τ + c * s) (ξ - s)
+
+/-- The level `ξ` is blocked above: at every time `s < ζ ξ`, `f s ·` is not positive on a set of
+positive measure in every interval `(ξ, ξ + ε)`. -/
+def BlockedAbove : Prop :=
+  ∀ s : ℝ, (s : EReal) < zeroPath f ξ → ∀ ε > 0, 0 < volume {y | y ∈ Ioo ξ (ξ + ε) ∧ f s y ≤ 0}
+
 /-- (P): the start is blocked below, and blocked above if `τ < ζ ξ`. On paper both parts are limits
-of `ζ`; here they are stated in terms of `f`. Blocked below: some line going down from the start has
-points arbitrarily close to it at which `f > 0`. Blocked above: at every time `s < ζ ξ`, `f s ·` is
-not positive on a set of positive measure in every interval `(ξ, ξ + ε)`. -/
+of `ζ`; here they are stated in terms of `f`. -/
 structure BlockedBelowAbove : Prop where
-  blocked_below : ∃ c ≥ 0, ∃ᶠ s in 𝓝[>] (0 : ℝ), 0 < f (τ + c * s) (ξ - s)
-  blocked_above : (τ : EReal) < zeroPath f ξ → ∀ s : ℝ, (s : EReal) < zeroPath f ξ →
-    ∀ ε > 0, 0 < volume {y | y ∈ Ioo ξ (ξ + ε) ∧ f s y ≤ 0}
+  blocked_below : BlockedBelow f τ ξ
+  blocked_above : (τ : EReal) < zeroPath f ξ → BlockedAbove f ξ
 
 /-- (P) as on paper, in terms of the zero path. Blocked below: at enough levels just below `ξ`, the
 zero path is at most linearly later than `τ`. Blocked above: the essential upper limit of `ζ` at `ξ`
@@ -65,11 +72,6 @@ structure BlockedZeroPath : Prop where
 at a start where a solution arrives from below. Under (Z) at `ξ`, it gives (P)
 (`PositiveBelowStart.blockedBelowAbove`). -/
 def PositiveBelowStart : Prop := ∀ᶠ x in 𝓝[<] ξ ⊓ ae volume, 0 < f τ x
-
-/-- (Z), at the levels that `uniqueness_of_blocked` uses: at every level `x > ξ`
-whose zero path is past `τ`, the zero path equals its essential upper limit. -/
-def ZeroPathEqEssLimsup : Prop :=
-  ∀ x, ξ < x → (τ : EReal) < zeroPath f x → zeroPath f x = essLimsup (zeroPath f) x
 
 end definitions
 
@@ -92,7 +94,7 @@ theorem blockedBelowAbove_iff (hf : TimeMonotone f) :
     tendsto_nhdsWithin_iff.mpr ⟨by simpa using
       ((by fun_prop : Continuous fun y : ℝ ↦ ξ - y).tendsto ξ).mono_left nhdsWithin_le_nhds,
       eventually_mem_nhdsWithin.mono fun y hy ↦ sub_pos.mpr hy⟩
-  have hbelow : (∃ c ≥ 0, ∃ᶠ s in 𝓝[>] (0 : ℝ), 0 < f (τ + c * s) (ξ - s)) ↔
+  have hbelow : BlockedBelow f τ ξ ↔
       liminf (fun y ↦ (zeroPath f y - (τ : EReal)) / ((ξ - y : ℝ) : EReal))
         (𝓝[<] ξ ⊓ ae volume) < ⊤ := by
     constructor
@@ -122,8 +124,7 @@ theorem blockedBelowAbove_iff (hf : TimeMonotone f) :
       gcongr
       · exact (sub_pos.mpr hyξ).le
       · exact le_max_left _ _
-  have habove : (∀ s : ℝ, (s : EReal) < zeroPath f ξ →
-      ∀ ε > 0, 0 < volume {y | y ∈ Ioo ξ (ξ + ε) ∧ f s y ≤ 0}) ↔
+  have habove : BlockedAbove f ξ ↔
         limsup (zeroPath f) (𝓝[>] ξ ⊓ ae volume) = zeroPath f ξ := by
     constructor
     · intro H
@@ -185,8 +186,8 @@ theorem PositiveBelowStart.nonneg (hP : PositiveBelowStart f τ ξ) (hf : TimeMo
 
 /-- Positivity at almost every level just below the start makes the start blocked below, with
 `c = 0`. -/
-theorem PositiveBelowStart.blocked_below (hP : PositiveBelowStart f τ ξ) :
-    ∃ c ≥ 0, ∃ᶠ s in 𝓝[>] (0 : ℝ), 0 < f (τ + c * s) (ξ - s) := by
+theorem PositiveBelowStart.blockedBelow (hP : PositiveBelowStart f τ ξ) :
+    BlockedBelow f τ ξ := by
   refine ⟨0, le_rfl, frequently_iff.mpr fun {U} hU ↦ ?_⟩
   obtain ⟨u, hu, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp hU
   obtain ⟨y, hy, hpos⟩ := hP.exists_pos (show ξ - u < ξ by linarith [mem_Ioi.mp hu])
@@ -208,7 +209,7 @@ theorem BlockedBelowAbove.nonneg (hP : BlockedBelowAbove f τ ξ) (hf : TimeMono
 theorem BlockedBelowAbove.of_pos (hf : TimeMonotone f) (h : 0 < f τ ξ) :
     BlockedBelowAbove f τ ξ :=
   ⟨(PositiveBelowStart.of_forall (nhdsWithin_le_nhds
-    ((hf.continuous_level τ).continuousAt.eventually (lt_mem_nhds h)))).blocked_below,
+    ((hf.continuous_level τ).continuousAt.eventually (lt_mem_nhds h)))).blockedBelow,
     fun hτ ↦ absurd hτ (not_lt.mpr ((zeroPath_lt_iff hf).mpr h).le)⟩
 
 /-- A solution which is at the level `z` at a time `u`, and not below it on `[a, u]`, has
@@ -269,7 +270,7 @@ theorem IsSolution.ge_start (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ �
 `y = ξ`, the field would be positive at almost every level just above `ξ` at an earlier time,
 against (P), blocked above. -/
 theorem IsSolution.le_barrier (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ ξ)
-    (hZ : ZeroPathEqEssLimsup f τ ξ) (hφ : IsSolution f τ ξ T φ) {t₁ : ℝ} (ht₁ : t₁ ∈ Ico τ T) :
+    (hZ : ZeroPathEqEssLimsup f) (hφ : IsSolution f τ ξ T φ) {t₁ : ℝ} (ht₁ : t₁ ∈ Ico τ T) :
     (φ t₁ : EReal) ≤ barrier f ξ t₁ := by
   refine coe_le_barrier_iff.mpr fun y hy ↦ ?_
   rcases ht₁.1.eq_or_lt with rfl | hτt
@@ -277,7 +278,7 @@ theorem IsSolution.le_barrier (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ
   have hζ : (t₁ : EReal) ≤ zeroPath f y := (le_zeroPath_iff hf).mpr hy.2
   have hτ : (τ : EReal) < t₁ := EReal.coe_lt_coe_iff.mpr hτt
   rcases hy.1.lt_or_eq with hξy | rfl
-  · exact hφ.le_of_nonpos hf ht₁ hξy (hZ y hξy (hτ.trans_le hζ)) hy.2
+  · exact hφ.le_of_nonpos hf ht₁ hξy (hZ y) hy.2
   · by_contra hcon
     obtain ⟨m, hm, hφm, hnull⟩ := hφ.exists_volume_nonpos_levels hf ht₁ le_rfl (not_le.mp hcon)
     refine (hP.blocked_above (hτ.trans_le hζ) m
@@ -287,24 +288,23 @@ theorem IsSolution.le_barrier (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ
 
 /-- Under (P) and (Z) every solution is within the bounds. -/
 theorem IsSolution.withinBounds (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ ξ)
-    (hZ : ZeroPathEqEssLimsup f τ ξ) (hφ : IsSolution f τ ξ T φ) : WithinBounds f τ ξ T φ :=
+    (hZ : ZeroPathEqEssLimsup f) (hφ : IsSolution f τ ξ T φ) : WithinBounds f τ ξ T φ :=
   fun _ ht ↦ ⟨hφ.ge_start hf hP ht, hφ.le_barrier hf hP hZ ht⟩
 
 /-- **Uniqueness under (P).** Under (P) and (Z), two solutions agree wherever both are defined, and
 a solution is non-decreasing. -/
 theorem uniqueness_of_blocked (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ ξ)
-    (hZ : ZeroPathEqEssLimsup f τ ξ) (h₁ : IsSolution f τ ξ T₁ φ₁) (h₂ : IsSolution f τ ξ T₂ φ₂) :
-    EqOn φ₁ φ₂ (Ico τ (min T₁ T₂)) ∧ MonotoneOn φ₁ (Ico τ T₁) :=
-  ⟨eqOn_of_withinBounds hf (hP.nonneg hf) h₁ (h₁.withinBounds hf hP hZ) h₂
+    (hZ : ZeroPathEqEssLimsup f) :
+    UniqueFrom f τ ξ ∧ ∀ ⦃T φ⦄, IsSolution f τ ξ T φ → MonotoneOn φ (Ico τ T) :=
+  ⟨fun _ _ _ _ h₁ h₂ ↦ eqOn_of_withinBounds hf (hP.nonneg hf) h₁ (h₁.withinBounds hf hP hZ) h₂
     (h₂.withinBounds hf hP hZ),
-    monotoneOn_of_withinBounds hf (hP.nonneg hf) h₁ (h₁.withinBounds hf hP hZ)⟩
+    fun _ _ hφ ↦ monotoneOn_of_withinBounds hf (hP.nonneg hf) hφ (hφ.withinBounds hf hP hZ)⟩
 
-/-- Below a start where a solution arrives, the field is positive at almost every level: if a
-solution from `(t₀, x₀)` is above `x₀` at a later time `τ`, then `f τ ·` is positive at almost every
-level just below `φ τ`. -/
-theorem positiveBelowStart_of_arrives (hf : TimeMonotone f) {t₀ x₀ : ℝ}
-    (hφ : IsSolution f t₀ x₀ T φ) (hτ : τ ∈ Ioo t₀ T) (hx₀ : x₀ < φ τ) :
-    PositiveBelowStart f τ (φ τ) := by
+/-- At a start where a solution arrives from below, `f τ ·` is positive at almost every level just
+below `ξ`. -/
+theorem positiveBelowStart_of_arrives (hf : TimeMonotone f) (h : ArrivesFromBelow f τ ξ) :
+    PositiveBelowStart f τ ξ := by
+  obtain ⟨t₀, x₀, T, φ, hφ, hτ, hx₀, rfl⟩ := h
   have hsub : Icc t₀ τ ⊆ Ico t₀ T := fun t ht ↦ ⟨ht.1, ht.2.trans_lt hτ.2⟩
   have cφ : ContinuousOn φ (Icc t₀ τ) :=
     fun t ht ↦ (hφ.deriv t (hsub ht)).continuousWithinAt.mono hsub
@@ -341,7 +341,7 @@ that keep `ζ ξ` an essential upper limit lie above `ξ`. -/
 theorem PositiveBelowStart.blockedBelowAbove (hf : TimeMonotone f)
     (hP : PositiveBelowStart f τ ξ) (hZ : zeroPath f ξ = essLimsup (zeroPath f) ξ) :
     BlockedBelowAbove f τ ξ := by
-  refine ⟨hP.blocked_below, fun hτ s hs ε hε ↦ ?_⟩
+  refine ⟨hP.blockedBelow, fun hτ s hs ε hε ↦ ?_⟩
   obtain ⟨δ, hδ, hpos⟩ := positiveBelowStart_iff.mp hP
   -- a time `t` after `s` and `τ` at which `ξ` is a zero level
   obtain ⟨t, hst, hτt, htζ⟩ : ∃ t : ℝ, s < t ∧ τ < t ∧ (t : EReal) < zeroPath f ξ := by
@@ -373,7 +373,7 @@ theorem StrictInTime.uniqueness_of_ge (hs : StrictInTime f) (hf : TimeMonotone f
   rcases le_or_gt T₁ τ with hT | hT
   · rw [Ico_eq_empty (not_lt.mpr hT), Ico_eq_empty (not_lt.mpr ((min_le_left T₁ T₂).trans hT))]
     exact ⟨fun _ h ↦ h.elim, fun _ h ↦ h.elim⟩
-  exact TimeMonotoneODEs.uniqueness_of_ge hf (fun x _ ↦ hs.eq_essLimsup hf x)
+  exact TimeMonotoneODEs.uniqueness_of_ge hf (fun x _ ↦ hs.zeroPathEqEssLimsup hf x)
     (fun t ht ↦ (h₁.nonneg_start hT hge₁).trans_lt (hs ξ ht)) h₁ hge₁ h₂ hge₂
 
 end TimeMonotoneODEs

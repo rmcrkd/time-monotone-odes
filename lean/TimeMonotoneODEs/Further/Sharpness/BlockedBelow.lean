@@ -36,10 +36,11 @@ variable {f : ℝ → ℝ → ℝ} {τ ξ : ℝ}
 /-- If the start is not blocked below, some increasing `Y`, whose derivative `e` vanishes only at
 `0`, has `f ≤ 0` at depth `Y v` until the time `τ + 2 v`, at every small depth. -/
 theorem exists_descent (hf : TimeMonotone f)
-    (h : ¬ ∃ c ≥ 0, ∃ᶠ s in 𝓝[>] (0 : ℝ), 0 < f (τ + c * s) (ξ - s)) :
+    (h : ¬ BlockedBelow f τ ξ) :
     ∃ (e : ℝ → ℝ) (Y : ℝ ≃o ℝ) (d : ℝ), Continuous e ∧ e 0 = 0 ∧ (∀ u, 0 ≤ e u) ∧
       (∀ u, e u ≤ 2) ∧ MonotoneOn e (Ici 0) ∧ Y 0 = 0 ∧ (∀ u, HasDerivAt Y (e u) u) ∧
         (∀ u ≥ 0, Y u ≤ 2 * u) ∧ 0 < d ∧ ∀ v > 0, Y v < d → f (τ + 2 * v) (ξ - Y v) ≤ 0 := by
+  unfold BlockedBelow at h
   push Not at h
   -- below the line of slope `2ⁿ⁺²`, `f ≤ 0` to the depth `r n`
   have h' : ∀ n : ℕ, ∃ r > 0, ∀ y ∈ Ioo 0 r, f (τ + 2 ^ (n + 2) * y) (ξ - y) ≤ 0 := fun n ↦ by
@@ -140,7 +141,7 @@ theorem exists_descent (hf : TimeMonotone f)
 /-- If the start is not blocked below, some time-monotone field with the zero path of `f` has two
 solutions from it: one falls below `ξ` at once, and one stays at or above `ξ`. -/
 theorem exists_two_solutions_of_not_blocked_below (hf : TimeMonotone f)
-    (h : ¬ ∃ c ≥ 0, ∃ᶠ s in 𝓝[>] (0 : ℝ), 0 < f (τ + c * s) (ξ - s)) :
+    (h : ¬ BlockedBelow f τ ξ) :
     ∃ g : ℝ → ℝ → ℝ, TimeMonotone g ∧ zeroPath g = zeroPath f ∧
       ∃ T > τ, ∃ φ₁ φ₂ : ℝ → ℝ, IsSolution g τ ξ T φ₁ ∧ IsSolution g τ ξ T φ₂ ∧
         ∀ t ∈ Ioo τ T, φ₁ t < ξ ∧ ξ ≤ φ₂ t := by

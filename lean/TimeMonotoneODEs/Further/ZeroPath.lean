@@ -184,9 +184,8 @@ theorem StrictInTime.continuous_zeroPath (hf : TimeMonotone f) : Continuous (zer
     obtain ⟨s, hts, hsx⟩ := EReal.lt_iff_exists_real_btwn.mp ht
     exact (hs x (EReal.coe_lt_coe_iff.mp hts)).trans_le ((le_zeroPath_iff hf).mp hsx.le)
 
-/-- If each `f · x` is strictly increasing, (Z) holds at every level. -/
-theorem StrictInTime.eq_essLimsup (hf : TimeMonotone f) (x : ℝ) :
-    zeroPath f x = essLimsup (zeroPath f) x :=
+/-- If each `f · x` is strictly increasing, (Z) holds. -/
+theorem StrictInTime.zeroPathEqEssLimsup (hf : TimeMonotone f) : ZeroPathEqEssLimsup f := fun _ ↦
   eq_essLimsup_of_tendsto hf (Or.inr ((hs.continuous_zeroPath hf).continuousAt.mono_left
     nhdsWithin_le_nhds))
 

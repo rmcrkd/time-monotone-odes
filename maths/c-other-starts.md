@@ -75,6 +75,6 @@ These fields are strictly increasing in time, so they satisfy (Z).
 
 ## In Lean
 
-- [Starts.lean](../lean/TimeMonotoneODEs/Further/Starts.lean): `BlockedBelowAbove` is (P), with both parts stated in terms of $f$, as above; `∃ᶠ s in 𝓝[>] 0` reads: for arbitrarily small $s > 0$. `BlockedZeroPath` is (P) in terms of $\zeta$, and `blockedBelowAbove_iff` says that the two agree. `uniqueness_of_blocked` is part 1 of Theorem 4; its `ZeroPathEqEssLimsup` states (Z) only at the levels $x > \xi$ with $\zeta(x) > \tau$, which is all that the proof uses. `positiveBelowStart_of_arrives` is Proposition 1, and `PositiveBelowStart.blockedBelowAbove` gives (P) from its conclusion.
+- [Starts.lean](../lean/TimeMonotoneODEs/Further/Starts.lean): `BlockedBelowAbove` is (P), with its parts `BlockedBelow` and `BlockedAbove` stated in terms of $f$, as above; `∃ᶠ s in 𝓝[>] 0` reads: for arbitrarily small $s > 0$. `BlockedZeroPath` is (P) in terms of $\zeta$, and `blockedBelowAbove_iff` says that the two agree. `uniqueness_of_blocked` is part 1 of Theorem 4. `positiveBelowStart_of_arrives` is Proposition 1, and `PositiveBelowStart.blockedBelowAbove` gives (P) from its conclusion.
 - [Sharpness.lean](../lean/TimeMonotoneODEs/Further/Sharpness.lean): `sharpness_start` is part 2 of Theorem 4.
-- [StartExamples.lean](../lean/TimeMonotoneODEs/Further/StartExamples.lean): the examples of the classes, and `BlockedBelowAbove.viable`, the last inclusion.
+- [StartExamples.lean](../lean/TimeMonotoneODEs/Further/StartExamples.lean): the examples of the classes, `Viable`, and `BlockedBelowAbove.viable`, the last inclusion.

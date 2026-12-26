@@ -308,7 +308,7 @@ theorem mem_Icc_barrier_of_withinBounds (hφ : IsMaximalSolution f τ ξ φ) (hf
 
 /-- Under (P) and (Z), every maximal solution is between `ξ` and the barrier. -/
 theorem mem_Icc_barrier (hφ : IsMaximalSolution f τ ξ φ) (hf : TimeMonotone f)
-    (hP : BlockedBelowAbove f τ ξ) (hZ : ZeroPathEqEssLimsup f τ ξ) {t : ℝ} (ht : τ ≤ t) :
+    (hP : BlockedBelowAbove f τ ξ) (hZ : ZeroPathEqEssLimsup f) {t : ℝ} (ht : τ ≤ t) :
     φ t ∈ Icc (ξ : EReal) (barrier f ξ t) :=
   hφ.mem_Icc_barrier_of_withinBounds hf (fun _ h _ ↦ h.withinBounds hf hP hZ) ht
 
@@ -355,7 +355,7 @@ theorem eqOn_of_mem_Icc_barrier (hφ : IsMaximalSolution f τ ξ φ) (hψ : IsMa
 
 /-- **Uniqueness.** Under (P) and (Z), any two maximal solutions agree. -/
 theorem eqOn (hφ : IsMaximalSolution f τ ξ φ) (hψ : IsMaximalSolution f τ ξ ψ)
-    (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ ξ) (hZ : ZeroPathEqEssLimsup f τ ξ) :
+    (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ ξ) (hZ : ZeroPathEqEssLimsup f) :
     EqOn φ ψ (Ici τ) :=
   hφ.eqOn_of_mem_Icc_barrier hψ hf (hP.nonneg hf) (fun _ ↦ hφ.mem_Icc_barrier hf hP hZ)
     fun _ ↦ hψ.mem_Icc_barrier hf hP hZ

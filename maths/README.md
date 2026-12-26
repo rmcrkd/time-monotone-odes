@@ -30,7 +30,7 @@ The appendices, a to f, can be read in any order, except that f uses e.
 | --- | --- | --- |
 | [Theorem 1](2-uniqueness.md#statement): forward uniqueness, and the solution is non-decreasing | proved | [`uniqueness_of_pos`, `uniqueness_of_arrives`](../lean/TimeMonotoneODEs/Uniqueness.lean) |
 | [Theorem 1′](2-uniqueness.md#z-is-sharp): (Z) is sharp | proved | [`sharpness`](../lean/TimeMonotoneODEs/Further/Sharpness.lean) |
-| [Proposition 2](b-ess-lim-sup.md#what-z-gives): (Z) holds exactly when every field with this zero path has unique solutions from every start where one of its solutions arrives from below | proved | [`zeroPath_eq_essLimsup_tfae`](../lean/TimeMonotoneODEs/Further/Sharpness.lean) |
+| [Proposition 2](b-ess-lim-sup.md#what-z-gives): (Z) holds exactly when every field with this zero path has unique solutions from every start where one of its solutions arrives from below | proved | [`zeroPathEqEssLimsup_tfae`](../lean/TimeMonotoneODEs/Further/Sharpness.lean) |
 | [Remark](2-uniqueness.md#statement): a solution that rises passes almost every level at a point where $f > 0$ | proved | [`IsSolution.ae_exists_pos`](../lean/TimeMonotoneODEs/Uniqueness/WithinBounds.lean) |
 | [Remark](2-uniqueness.md#solutions-that-stay-at-or-above-the-start): solutions that stay at or above the start are unique if $f(\cdot, \xi) > 0$ after $\tau$ | proved | [`uniqueness_of_ge`](../lean/TimeMonotoneODEs/Uniqueness.lean) |
 | [Existence](2-uniqueness.md#statement) of a maximal solution within the bounds, and under (P) and (Z) there is only one | proved | [`exists_isMaximalSolution`, `IsMaximalSolution.eqOn`](../lean/TimeMonotoneODEs/Further/MaximalSolution.lean) |

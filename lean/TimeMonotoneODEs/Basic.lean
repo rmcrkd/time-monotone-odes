@@ -43,9 +43,10 @@ theorem TimeMonotone.nonneg_of_forall_gt (hf : TimeMonotone f) (hξ : ∀ t > τ
   ge_of_tendsto ((hf.continuous_time ξ).continuousWithinAt (s := Ioi τ) (x := τ)).tendsto
     (eventually_mem_nhdsWithin.mono fun t ht ↦ (hξ t ht).le)
 
-/-- A level is at or below the barrier exactly when it is at or below every zero level. -/
+/-- A level is at or below the barrier exactly when it is at or below every level from `ξ` on
+at which `f t ·` is not positive. -/
 theorem coe_le_barrier_iff {t x : ℝ} :
-    (x : EReal) ≤ barrier f ξ t ↔ ∀ y ∈ zeroLevels f ξ t, x ≤ y := by
+    (x : EReal) ≤ barrier f ξ t ↔ ∀ y, ξ ≤ y ∧ f t y ≤ 0 → x ≤ y := by
   simp [barrier, le_sInf_iff]
 
 theorem le_barrier (t : ℝ) : (ξ : EReal) ≤ barrier f ξ t :=
