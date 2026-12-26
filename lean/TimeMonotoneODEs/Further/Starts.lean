@@ -20,6 +20,7 @@ It holds at the starts of Result 1, and it is sharp (`sharpness_start`, in
 
 * `uniqueness_of_blocked`: under (P) and (Z), two solutions agree wherever both are defined, and a
   solution is non-decreasing.
+* `blockedBelowAbove_iff`: the two forms of (P), in terms of `f` and of the zero path, agree.
 * `BlockedBelowAbove.of_pos`: (P) holds where the field is positive.
 * `positiveBelowStart_of_arrives`: at every start where a solution arrives from below, `f τ ·` is
   positive at almost every level just below `ξ`; with (Z) at `ξ`, this gives (P)
@@ -51,6 +52,15 @@ structure BlockedBelowAbove : Prop where
   blocked_above : (τ : EReal) < zeroPath f ξ → ∀ s : ℝ, (s : EReal) < zeroPath f ξ →
     ∀ ε > 0, 0 < volume {y | y ∈ Ioo ξ (ξ + ε) ∧ f s y ≤ 0}
 
+/-- (P) as on paper, in terms of the zero path. Blocked below: at enough levels just below `ξ`, the
+zero path is at most linearly later than `τ`. Blocked above: the essential upper limit of `ζ` at `ξ`
+from above is `ζ ξ`. The two forms agree (`blockedBelowAbove_iff`). -/
+structure BlockedZeroPath : Prop where
+  blocked_below : liminf (fun y ↦ (zeroPath f y - (τ : EReal)) / ((ξ - y : ℝ) : EReal))
+    (𝓝[<] ξ ⊓ ae volume) < ⊤
+  blocked_above : (τ : EReal) < zeroPath f ξ →
+    limsup (zeroPath f) (𝓝[>] ξ ⊓ ae volume) = zeroPath f ξ
+
 /-- `f τ ·` is positive at almost every level just below the start: the conclusion of Proposition 1,
 at a start where a solution arrives from below. Under (Z) at `ξ`, it gives (P)
 (`PositiveBelowStart.blockedBelowAbove`). -/
@@ -64,6 +74,75 @@ def ZeroPathEqEssLimsup : Prop :=
 end definitions
 
 variable {f : ℝ → ℝ → ℝ} {τ ξ T T₁ T₂ : ℝ} {φ φ₁ φ₂ : ℝ → ℝ}
+
+/-- The two forms of (P), in terms of the field and of the zero path, agree. -/
+theorem blockedBelowAbove_iff (hf : TimeMonotone f) :
+    BlockedBelowAbove f τ ξ ↔ BlockedZeroPath f τ ξ := by
+  -- below a line of slope `-1 / c` through the start, the zero path is at most linearly late
+  have hslope (c : ℝ) {y : ℝ} (hy : y < ξ) :
+      (zeroPath f y - (τ : EReal)) / ((ξ - y : ℝ) : EReal) < c ↔ 0 < f (τ + c * (ξ - y)) y := by
+    rw [EReal.div_lt_iff (by exact_mod_cast sub_pos.mpr hy) (EReal.coe_ne_top _),
+      EReal.sub_lt_iff (.inl (EReal.coe_ne_bot τ)) (.inl (EReal.coe_ne_top τ)),
+      ← zeroPath_lt_iff hf, add_comm τ, EReal.coe_add, EReal.coe_mul]
+  have hflip : Tendsto (fun s : ℝ ↦ ξ - s) (𝓝[>] 0) (𝓝[<] ξ) :=
+    tendsto_nhdsWithin_iff.mpr ⟨by simpa using
+      ((by fun_prop : Continuous fun s : ℝ ↦ ξ - s).tendsto 0).mono_left nhdsWithin_le_nhds,
+      eventually_mem_nhdsWithin.mono fun s hs ↦ sub_lt_self ξ hs⟩
+  have hflip' : Tendsto (fun y : ℝ ↦ ξ - y) (𝓝[<] ξ) (𝓝[>] 0) :=
+    tendsto_nhdsWithin_iff.mpr ⟨by simpa using
+      ((by fun_prop : Continuous fun y : ℝ ↦ ξ - y).tendsto ξ).mono_left nhdsWithin_le_nhds,
+      eventually_mem_nhdsWithin.mono fun y hy ↦ sub_pos.mpr hy⟩
+  have hbelow : (∃ c ≥ 0, ∃ᶠ s in 𝓝[>] (0 : ℝ), 0 < f (τ + c * s) (ξ - s)) ↔
+      liminf (fun y ↦ (zeroPath f y - (τ : EReal)) / ((ξ - y : ℝ) : EReal))
+        (𝓝[<] ξ ⊓ ae volume) < ⊤ := by
+    constructor
+    · rintro ⟨c, -, h⟩
+      refine lt_of_le_of_lt (liminf_le_of_frequently_le (a := (c : EReal)) fun hev ↦ ?_)
+        (EReal.coe_lt_top c)
+      obtain ⟨s, hs, t, ht, hst⟩ := eventually_inf.mp hev
+      obtain ⟨l, hl, hsub⟩ := mem_nhdsLT_iff_exists_Ioo_subset.mp hs
+      -- the levels at which the field is positive on the line form an open set
+      have hopen : IsOpen {y | 0 < f (τ + c * (ξ - y)) y} :=
+        isOpen_lt continuous_const (hf.continuous.comp (by fun_prop : Continuous fun y : ℝ ↦
+          (τ + c * (ξ - y), y)))
+      obtain ⟨y, hy, hyI⟩ := ((hflip.frequently (p := fun y ↦ 0 < f (τ + c * (ξ - y)) y)
+        (h.mono fun s hs ↦ by simpa using hs)).and_eventually (Ioo_mem_nhdsLT hl)).exists
+      refine ((hopen.inter isOpen_Ioo).measure_pos volume ⟨y, hy, hyI⟩).ne'
+        (measure_mono_null ?_ (mem_ae_iff.mp ht))
+      exact fun z hz hzt ↦ hst z ⟨hsub hz.2, hzt⟩ ((hslope c hz.2.2).mpr hz.1).le
+    · intro h
+      obtain ⟨c, hc, -⟩ := EReal.lt_iff_exists_real_btwn.mp h
+      refine ⟨max c 0, le_max_right _ _, ?_⟩
+      have h₁ := ((frequently_lt_of_liminf_lt (h := hc)).filter_mono inf_le_left).and_eventually
+        eventually_mem_nhdsWithin
+      refine hflip'.frequently (p := fun s ↦ 0 < f (τ + max c 0 * s) (ξ - s))
+        (h₁.mono fun y ⟨hy, hyξ⟩ ↦ ?_)
+      rw [sub_sub_cancel]
+      refine ((hslope c hyξ).mp hy).trans_le (hf.mono y ?_)
+      gcongr
+      · exact (sub_pos.mpr hyξ).le
+      · exact le_max_left _ _
+  have habove : (∀ s : ℝ, (s : EReal) < zeroPath f ξ →
+      ∀ ε > 0, 0 < volume {y | y ∈ Ioo ξ (ξ + ε) ∧ f s y ≤ 0}) ↔
+        limsup (zeroPath f) (𝓝[>] ξ ⊓ ae volume) = zeroPath f ξ := by
+    constructor
+    · intro H
+      refine le_antisymm ((limsup_le_limsup_of_le (inf_le_left.trans nhdsWithin_le_nhds)).trans
+        ((upperSemicontinuous_zeroPath hf).limsup_le ξ)) (le_of_forall_lt fun a ha ↦ ?_)
+      obtain ⟨s, has, hs⟩ := EReal.lt_iff_exists_real_btwn.mp ha
+      refine has.trans_le (le_limsup_of_frequently_le fun hev ↦ ?_)
+      obtain ⟨u, hu, t, ht, hut⟩ := eventually_inf.mp hev
+      obtain ⟨r, hr, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp hu
+      refine (H s hs (r - ξ) (sub_pos.mpr hr)).ne' (measure_mono_null ?_ (mem_ae_iff.mp ht))
+      exact fun y hy hyt ↦ hut y ⟨hsub (by simpa using hy.1), hyt⟩ (le_zeroPath hy.2)
+    · intro H s hs ε hε
+      have h₁ : ∃ᶠ y in 𝓝[>] ξ ⊓ ae volume, (s : EReal) < zeroPath f y :=
+        frequently_lt_of_lt_limsup (h := H.symm ▸ hs)
+      refine pos_iff_ne_zero.mpr fun h₀ ↦ h₁ (eventually_inf.mpr ⟨Ioo ξ (ξ + ε),
+        Ioo_mem_nhdsGT (by linarith), _, compl_mem_ae_iff.mpr h₀, fun y hy hlt ↦ ?_⟩)
+      exact hy.2 ⟨hy.1, (le_zeroPath_iff hf).mp hlt.le⟩
+  exact ⟨fun h ↦ ⟨hbelow.mp h.blocked_below, fun hτ ↦ habove.mp (h.blocked_above hτ)⟩,
+    fun h ↦ ⟨hbelow.mpr h.blocked_below, fun hτ ↦ habove.mpr (h.blocked_above hτ)⟩⟩
 
 /-- The same as an interval: for some `δ > 0`, `f τ ·` is positive at almost every level of
 `(ξ - δ, ξ)`. -/
@@ -243,6 +322,19 @@ theorem positiveBelowStart_of_arrives (hf : TimeMonotone f) {t₀ x₀ : ℝ}
   rw [sub_sub_cancel]
   filter_upwards [measure_eq_zero_iff_ae_notMem.mp hnull] with y hy hyI
   exact not_le.mp fun hle ↦ hy ⟨hyI, hle⟩
+
+/-- Just below a start where a solution arrives from below, the field is non-negative at every
+level: where the solution first comes to the level `y`, `0 ≤ f u y ≤ f τ y`. -/
+theorem ArrivesFromBelow.eventually_nonneg (hf : TimeMonotone f) (h : ArrivesFromBelow f τ ξ) :
+    ∀ᶠ y in 𝓝[<] ξ, 0 ≤ f τ y := by
+  obtain ⟨t₀, x₀, T, φ, hφ, hτ, hx₀, hφτ⟩ := h
+  have hsub : Icc t₀ τ ⊆ Ico t₀ T := fun t ht ↦ ⟨ht.1, ht.2.trans_lt hτ.2⟩
+  filter_upwards [Ioo_mem_nhdsLT hx₀] with y hy
+  obtain ⟨u, hu, hφu, hbelow⟩ := exists_first_reach
+    (fun t ht ↦ (hφ.deriv t (hsub ht)).continuousWithinAt.mono hsub)
+    (by rw [hφ.init]; exact hy.1) (by rw [hφτ]; exact hy.2.le) hτ.1.le
+  exact (nonneg_of_arrives_from_below hφ (hsub ⟨hu.1.le, hu.2⟩) le_rfl hu.1 hφu hbelow).trans
+    (hf.mono y hu.2)
 
 /-- Under (Z) at `ξ`, positivity at almost every level just below the start gives (P): the levels
 that keep `ζ ξ` an essential upper limit lie above `ξ`. -/

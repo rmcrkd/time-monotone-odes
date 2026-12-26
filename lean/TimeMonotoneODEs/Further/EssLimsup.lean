@@ -17,6 +17,9 @@ upper limit of an upper semicontinuous function is.
 
 * `isLeast_essLimsup`: the essential upper limit of an upper semicontinuous `ζ` is the smallest
   upper semicontinuous function that equals `ζ` at almost every level.
+* `zeroPath_eq_essLimsup_iff`: (Z) at a level `x` says that at every time `s < ζ x`, the levels near
+  `x` at which the field is not positive have positive measure.
+* `eq_essLimsup_of_normal`: a normal upper semicontinuous function satisfies (Z).
 
 ## References
 
@@ -30,6 +33,54 @@ open Set Filter Topology MeasureTheory
 namespace TimeMonotoneODEs
 
 variable {ζ ζ' : ℝ → EReal}
+
+/-- A property holds for arbitrarily close `y ≠ x`, null sets ignored, exactly when it holds on a
+set of positive measure in every neighbourhood of `x`. -/
+theorem frequently_nhdsNE_inf_ae {p : ℝ → Prop} {x : ℝ} :
+    (∃ᶠ y in 𝓝[≠] x ⊓ ae volume, p y) ↔ ∀ U ∈ 𝓝 x, volume (U ∩ {y | p y}) ≠ 0 := by
+  constructor
+  · intro h U hU h₀
+    exact h (eventually_inf.mpr ⟨U, mem_nhdsWithin_of_mem_nhds hU, (U ∩ {y | p y})ᶜ,
+      compl_mem_ae_iff.mpr h₀, fun y hy hp ↦ hy.2 ⟨hy.1, hp⟩⟩)
+  · intro h hev
+    obtain ⟨s, hs, t, ht, hst⟩ := eventually_inf.mp hev
+    obtain ⟨U, hU, hxU, hUs⟩ := mem_nhdsWithin.mp hs
+    refine h U (hU.mem_nhds hxU) (measure_mono_null (t := tᶜ ∪ {x}) ?_
+      (measure_union_null (mem_ae_iff.mp ht) (measure_singleton x)))
+    rintro y ⟨hyU, hp⟩
+    by_cases hyx : y = x
+    · exact Or.inr hyx
+    · exact Or.inl fun hyt ↦ hst y ⟨hUs ⟨hyU, hyx⟩, hyt⟩ hp
+
+/-- **(Z) at a level, in terms of the field.** At every time `s` before `ζ x`, the levels near `x`
+at which the field is not positive have positive measure. -/
+theorem zeroPath_eq_essLimsup_iff {f : ℝ → ℝ → ℝ} (hf : TimeMonotone f) {x : ℝ} :
+    zeroPath f x = essLimsup (zeroPath f) x ↔
+      ∀ s : ℝ, (s : EReal) < zeroPath f x → ∀ U ∈ 𝓝 x, volume (U ∩ {y | f s y ≤ 0}) ≠ 0 := by
+  constructor
+  · intro h s hs
+    refine frequently_nhdsNE_inf_ae.mp
+      ((frequently_lt_of_lt_limsup (h := h ▸ hs)).mono fun y hy ↦ ?_)
+    exact (le_zeroPath_iff hf).mp hy.le
+  · intro h
+    refine le_antisymm (le_of_forall_lt fun a ha ↦ ?_)
+      (essLimsup_le_of_upperSemicontinuous (upperSemicontinuous_zeroPath hf) x)
+    obtain ⟨s, has, hs⟩ := EReal.lt_iff_exists_real_btwn.mp ha
+    exact has.trans_le (le_limsup_of_frequently_le
+      ((frequently_nhdsNE_inf_ae.mpr (h s hs)).mono fun y hy ↦ le_zeroPath hy))
+
+/-- A *normal* function equals the upper envelope of its lower envelope. If an upper semicontinuous
+function has this property at `x`, it equals its essential upper limit there: `ζ` is close to `ζ x`
+on open sets arbitrarily close to `x`. -/
+theorem eq_essLimsup_of_normal (hζ : UpperSemicontinuous ζ) {x : ℝ}
+    (h : ζ x = limsup (fun y ↦ liminf ζ (𝓝 y)) (𝓝 x)) : ζ x = essLimsup ζ x := by
+  refine le_antisymm (le_of_forall_lt fun a ha ↦ ?_) (essLimsup_le_of_upperSemicontinuous hζ x)
+  obtain ⟨s, has, hs⟩ := exists_between ha
+  refine has.trans_le (le_limsup_of_frequently_le (frequently_nhdsNE_inf_ae.mpr fun U hU h₀ ↦ ?_))
+  obtain ⟨y, hy, hyU⟩ := ((frequently_lt_of_lt_limsup (h := h ▸ hs)).and_eventually
+    (eventually_mem_nhds_iff.mpr hU)).exists
+  have hev : ∀ᶠ z in 𝓝 y, s ≤ ζ z := (eventually_lt_of_lt_liminf hy).mono fun z hz ↦ hz.le
+  exact (volume.measure_pos_of_mem_nhds (inter_mem hyU hev)).ne' h₀
 
 /-- The essential upper limit does not change if the function changes on a null set. -/
 theorem essLimsup_congr_ae (h : ζ =ᵐ[volume] ζ') : essLimsup ζ = essLimsup ζ' :=

@@ -6,6 +6,7 @@ Authors: Ryan McCrickerd
 module
 
 public import TimeMonotoneODEs.Further.ParabolaTest
+public import TimeMonotoneODEs.Further.Starts
 
 /-!
 # Arrivals on a rough zero path
@@ -25,6 +26,7 @@ is cited, not proved here.
   finitely many scales, then at some new minimum `ξ`, `w (ξ - u) - w ξ ≥ (u / 2) ^ γ` for small `u`.
 * `ae_ae_eventually_notMem_badDepths`: for a path with the estimates, this holds almost surely.
 * `ae_exists_arrivesFromBelow_of_rough`: solutions arrive in every interval of levels.
+* `ae_not_arrivesFromBelow_of_rough`: but at a given level, almost surely none does.
 
 ## References
 
@@ -161,16 +163,18 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {W : ℝ≥0 �
 /-- Two estimates for a random path `W` with exponent `H`, for a path on the levels `x ≥ 0`. They
 hold for a fractional Brownian path with Hurst parameter `H`.
 
-`stays_before` and `stays_after` are Molchan's theorem: with probability at most of order `δ ^ p`,
-for every `p < (1 - H) / H`, the path stays above `W x - δ` over a length `L` before `x`, or after
-it. `modulus`: except with probability of order `u`, the path varies by at most `u ^ q` over a
-length `u`, for every `q < H`. -/
+`stays_before` and `stays_after` are Molchan's theorem, scaled to a length `L`: with probability at
+most of order `(δ / L ^ H) ^ p`, for every positive `p < (1 - H) / H`, the path stays above
+`W x - δ` over the length `L` before `x`, or after it. `modulus`: except with probability of order
+`u`, the path varies by at most `u ^ q` over a length `u`, for every `q < H`. -/
 structure RoughEstimates (W : ℝ≥0 → Ω → ℝ) (H : ℝ) (P : Measure Ω) : Prop where
   continuous : ∀ᵐ ω ∂P, Continuous (W · ω)
-  stays_before : ∀ L > (0 : ℝ), ∀ p < (1 - H) / H, ∃ K : ℝ, ∀ x ≥ L, ∀ δ ∈ Ioc (0 : ℝ) 1,
-    P {ω | ∀ s ∈ Icc 0 L, W x.toNNReal ω - δ ≤ W (x - s).toNNReal ω} ≤ ENNReal.ofReal (K * δ ^ p)
-  stays_after : ∀ L > (0 : ℝ), ∀ p < (1 - H) / H, ∃ K : ℝ, ∀ x ≥ (0 : ℝ), ∀ δ ∈ Ioc (0 : ℝ) 1,
-    P {ω | ∀ s ∈ Icc 0 L, W x.toNNReal ω - δ ≤ W (x + s).toNNReal ω} ≤ ENNReal.ofReal (K * δ ^ p)
+  stays_before : ∀ p ∈ Ioo 0 ((1 - H) / H), ∃ K : ℝ, ∀ L > 0, ∀ x ≥ L, ∀ δ > 0,
+    P {ω | ∀ s ∈ Icc 0 L, W x.toNNReal ω - δ ≤ W (x - s).toNNReal ω} ≤
+      ENNReal.ofReal (K * (δ / L ^ H) ^ p)
+  stays_after : ∀ p ∈ Ioo 0 ((1 - H) / H), ∃ K : ℝ, ∀ L > (0 : ℝ), ∀ x ≥ (0 : ℝ), ∀ δ > 0,
+    P {ω | ∀ s ∈ Icc 0 L, W x.toNNReal ω - δ ≤ W (x + s).toNNReal ω} ≤
+      ENNReal.ofReal (K * (δ / L ^ H) ^ p)
   modulus : ∀ q < H, ∃ K : ℝ, ∀ x ≥ (0 : ℝ), ∀ u ∈ Ioc (0 : ℝ) 1,
     P {ω | ∃ y ∈ Icc x (x + u), u ^ q < |W y.toNNReal ω - W x.toNNReal ω|} ≤
       ENNReal.ofReal (K * u)
@@ -188,11 +192,11 @@ theorem RoughEstimates.exists_newMinimum_le (hW : RoughEstimates W H P) (hH : 0 
     rw [div_lt_iff₀ hp₀]; rwa [div_lt_iff₀ hH, mul_comm] at hp)
   have hq₀ : 0 < q := (div_pos (by linarith) hp₀).trans hq
   refine ⟨min (q * p) 1, lt_min ((div_lt_iff₀ hp₀).mp hq) (by linarith), fun h hh ↦ ?_⟩
-  obtain ⟨K₁, hK₁⟩ := hW.stays_before h hh p hpH
+  obtain ⟨K₀, hK₀⟩ := hW.stays_before p ⟨hp₀, hpH⟩
   obtain ⟨K₂, hK₂⟩ := hW.modulus q hqH
+  obtain ⟨K₁, hK₁⟩ : ∃ K₁, K₁ = K₀ / (h ^ H) ^ p := ⟨_, rfl⟩
   refine ⟨|K₁| + |K₂|, by positivity, fun x₀ hx₀ a ha u hu ↦ ?_⟩
-  have huq : u ^ q ∈ Ioc (0 : ℝ) 1 :=
-    ⟨Real.rpow_pos_of_pos hu.1 _, Real.rpow_le_one hu.1.le hu.2 hq₀.le⟩
+  have huq : 0 < u ^ q := Real.rpow_pos_of_pos hu.1 _
   have hle : ∀ e ≥ min (q * p) 1, u ^ e ≤ u ^ min (q * p) 1 := fun e he ↦
     Real.rpow_le_rpow_of_exponent_ge hu.1 hu.2 he
   calc _ ≤ P ({ω | ∀ s ∈ Icc 0 h, W a.toNNReal ω - u ^ q ≤ W (a - s).toNNReal ω} ∪
@@ -202,8 +206,8 @@ theorem RoughEstimates.exists_newMinimum_le (hW : RoughEstimates W H P) (hH : 0 
           not_lt.mp fun hlt ↦ hmod ⟨ξ, ⟨hξ.1.le, hξ.2⟩, hlt⟩
         linarith [(abs_le.mp h₁).1, hmin (a - s) ⟨by linarith [hs.2], by linarith [hs.1, hξ.1]⟩]
     _ ≤ ENNReal.ofReal (K₁ * (u ^ q) ^ p) + ENNReal.ofReal (K₂ * u) :=
-        (measure_union_le _ _).trans (add_le_add (hK₁ a (by linarith) _ huq)
-          (hK₂ a (by linarith) u hu))
+        (measure_union_le _ _).trans (add_le_add ((hK₀ h hh a (by linarith) _ huq).trans_eq (by
+          rw [hK₁, Real.div_rpow huq.le (by positivity)]; ring_nf)) (hK₂ a (by linarith) u hu))
     _ ≤ ENNReal.ofReal (|K₁| * u ^ min (q * p) 1) + ENNReal.ofReal (|K₂| * u ^ min (q * p) 1) := by
         refine add_le_add (ENNReal.ofReal_le_ofReal ?_) (ENNReal.ofReal_le_ofReal ?_)
         · rw [← Real.rpow_mul hu.1.le]
@@ -291,16 +295,18 @@ theorem RoughEstimates.ae_exists_lt (hW : RoughEstimates W H P) (hH : 0 < H) (hH
     {x L : ℝ} (hx : 0 ≤ x) (hL : 0 < L) :
     ∀ᵐ ω ∂P, ∃ s ∈ Icc 0 L, W (x + s).toNNReal ω < W x.toNNReal ω := by
   obtain ⟨p, hp, hpH⟩ := exists_between (div_pos (by linarith : 0 < 1 - H) hH)
-  obtain ⟨K, hK⟩ := hW.stays_after L hL p hpH
+  obtain ⟨K, hK⟩ := hW.stays_after p ⟨hp, hpH⟩
   have hzero : P {ω | ∀ s ∈ Icc 0 L, W x.toNNReal ω ≤ W (x + s).toNNReal ω} = 0 := by
-    have hlim : Tendsto (fun δ : ℝ ↦ ENNReal.ofReal (K * δ ^ p)) (𝓝[>] 0) (𝓝 0) := by
-      have h₁ := ((Real.continuousAt_rpow_const 0 p (Or.inr hp.le)).tendsto).const_mul K
-      rw [Real.zero_rpow hp.ne', mul_zero] at h₁
-      simpa using (ENNReal.tendsto_ofReal h₁).mono_left nhdsWithin_le_nhds
+    have hlim : Tendsto (fun δ : ℝ ↦ ENNReal.ofReal (K * (δ / L ^ H) ^ p)) (𝓝[>] 0) (𝓝 0) := by
+      have h₁ : ContinuousAt (fun δ : ℝ ↦ K * (δ / L ^ H) ^ p) 0 :=
+        continuousAt_const.mul ((continuousAt_id.div_const _).rpow_const (Or.inr hp.le))
+      have h₂ := h₁.tendsto
+      rw [zero_div, Real.zero_rpow hp.ne', mul_zero] at h₂
+      simpa using (ENNReal.tendsto_ofReal h₂).mono_left nhdsWithin_le_nhds
     refine le_antisymm (ge_of_tendsto hlim ?_) zero_le
-    filter_upwards [Ioc_mem_nhdsGT one_pos] with δ hδ
-    refine (measure_mono fun ω hω ↦ ?_).trans (hK x hx δ hδ)
-    exact fun s hs ↦ (sub_le_self _ hδ.1.le).trans (hω s hs)
+    refine eventually_mem_nhdsWithin.mono fun δ (hδ : 0 < δ) ↦ ?_
+    refine (measure_mono fun ω hω ↦ ?_).trans (hK L hL x hx δ hδ)
+    exact fun s hs ↦ (sub_le_self _ hδ.le).trans (hω s hs)
   filter_upwards [measure_eq_zero_iff_ae_notMem.mp hzero] with ω hω
   by_contra! hcon
   exact hω hcon
@@ -360,6 +366,53 @@ theorem ae_exists_arrivesFromBelow_of_rough (hW : RoughEstimates W H P) (hH : 0 
   · simpa only [hg] using hτ
   · have := ArrivesFromBelow.of_rpow_le hgc hκ hθ hσ hγ hτ hδ hpow
     simpa only [hg] using this
+
+/-- At a given level `ξ > 0`, almost surely no solution arrives on the zero path. Otherwise, by
+`ArrivesFromBelow.eventually_nonneg`, `W` would stay above `W ξ - κ δ / σ` over every small length
+`δ` before `ξ`, which has a probability of order `δ ^ (p (1 - H))`. -/
+theorem ae_not_arrivesFromBelow_of_rough (hW : RoughEstimates W H P) (hH : 0 < H) (hH₁ : H < 1)
+    {v κ θ σ ξ : ℝ} (hκ : 0 < κ) (hθ : 0 < θ) (hσ : 0 < σ) (hξ : 0 < ξ) :
+    ∀ᵐ ω ∂P, ∀ τ, v + κ * (θ * τ - ξ) + σ * W ξ.toNNReal ω = 0 →
+      ¬ ArrivesFromBelow (fun t x ↦ v + κ * (θ * t - x) + σ * W x.toNNReal ω) τ ξ := by
+  obtain ⟨p, hp, hpH⟩ := exists_between (div_pos (by linarith : 0 < 1 - H) hH)
+  obtain ⟨K, hK⟩ := hW.stays_before p ⟨hp, hpH⟩
+  have hc : 0 < κ / σ := by positivity
+  have hzero (d : ℚ) (hd : 0 < d) : P {ω | ∀ δ ∈ Ioo (0 : ℝ) d, ∀ s ∈ Icc 0 δ,
+      W ξ.toNNReal ω - κ / σ * δ ≤ W (ξ - s).toNNReal ω} = 0 := by
+    have hlim : Tendsto (fun δ : ℝ ↦ ENNReal.ofReal (K * (κ / σ * δ ^ (1 - H)) ^ p)) (𝓝[>] 0)
+        (𝓝 0) := by
+      have h₁ : ContinuousAt (fun δ : ℝ ↦ K * (κ / σ * δ ^ (1 - H)) ^ p) 0 :=
+        continuousAt_const.mul ((continuousAt_const.mul (continuousAt_id.rpow_const
+          (Or.inr (by linarith)))).rpow_const (Or.inr hp.le))
+      have h₂ := h₁.tendsto
+      rw [Real.zero_rpow (by linarith), mul_zero, Real.zero_rpow hp.ne', mul_zero] at h₂
+      simpa using (ENNReal.tendsto_ofReal h₂).mono_left nhdsWithin_le_nhds
+    refine le_antisymm (ge_of_tendsto hlim ?_) zero_le
+    filter_upwards [Ioo_mem_nhdsGT (lt_min hξ (by exact_mod_cast hd : (0 : ℝ) < d))] with δ hδ
+    refine (measure_mono fun ω hω ↦ ?_).trans ((hK δ hδ.1 ξ (hδ.2.le.trans (min_le_left _ _))
+      (κ / σ * δ) (mul_pos hc hδ.1)).trans_eq ?_)
+    · exact hω δ ⟨hδ.1, hδ.2.trans_le (min_le_right _ _)⟩
+    · rw [mul_div_assoc, Real.rpow_sub hδ.1, Real.rpow_one]
+  have hall : ∀ᵐ ω ∂P, ∀ d : ℚ, 0 < d → ¬ ∀ δ ∈ Ioo (0 : ℝ) d, ∀ s ∈ Icc 0 δ,
+      W ξ.toNNReal ω - κ / σ * δ ≤ W (ξ - s).toNNReal ω := by
+    simp only [ae_all_iff]
+    exact fun d hd ↦ measure_eq_zero_iff_ae_notMem.mp (hzero d hd)
+  filter_upwards [hW.continuous, hall] with ω hω hall τ hτ harr
+  have hf := timeMonotone_pathField (v := v) (σ := σ) (κ := κ) (θ := θ)
+    (hω.comp continuous_real_toNNReal) (mul_pos hκ hθ)
+  obtain ⟨l, hl, hsub⟩ := mem_nhdsLT_iff_exists_Ioo_subset.mp (harr.eventually_nonneg hf)
+  obtain ⟨d, hd₀, hd⟩ := exists_rat_btwn (sub_pos.mpr (mem_Iio.mp hl))
+  refine hall d (by exact_mod_cast hd₀) fun δ hδ s hs ↦ ?_
+  rcases hs.1.eq_or_lt with rfl | hs₀
+  · rw [sub_zero]
+    linarith [mul_pos hc hδ.1]
+  have h₁ : 0 ≤ v + κ * (θ * τ - (ξ - s)) + σ * W (ξ - s).toNNReal ω :=
+    hsub ⟨by linarith [hδ.2, hs.2], by linarith⟩
+  have h₂ : κ / σ * s ≤ κ / σ * δ := mul_le_mul_of_nonneg_left hs.2 hc.le
+  have h₃ : 0 ≤ σ * (κ / σ * s + W (ξ - s).toNNReal ω - W ξ.toNNReal ω) := by
+    have : σ * (κ / σ * s) = κ * s := by field_simp
+    linarith
+  linarith [nonneg_of_mul_nonneg_right h₃ hσ]
 
 end random
 

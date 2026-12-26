@@ -15,6 +15,8 @@ public import TimeMonotoneODEs.Further.LimitZeroPath
 
 * `exists_two_limits`: without (C), the limit depends on how the fields move.
 * `exists_two_limits_at_jump`: so it does at a time at which the barrier jumps, also with (C).
+* `exists_hausdorffEDist_eq_top`: the graphs of the solutions can be at infinite Hausdorff distance
+  from the completed graph of the barrier, although they converge in Attouch–Wets distance.
 * `exists_not_strictBarrierEqRightLim`, `exists_not_tendsto_zeroPath`: two conditions for the
   singular limit, (C) and the convergence of the zero paths, are independent. A fixed field, whose
   zero path does not move, can fail (C); and under (C), the zero paths need not converge.
@@ -202,5 +204,90 @@ theorem exists_not_tendsto_zeroPath : ∃ (f : ℝ → ℝ → ℝ) (g : ℝ →
       eventually_mem_nhdsWithin.mono fun ε (hε : 0 < ε) ↦ by simp [zeroPath, hg, hε.not_ge]
     exact bot_ne_top ((tendsto_nhds_unique (tendsto_const_nhds.congr'
       (h₂.mono fun _ h ↦ h.symm)) h).trans h₁)
+
+/-- For the fields `(1 + ε) t - x` from `(0, 0)`, the barrier of the limit is `t`, and the solutions
+are `(1 + ε) (t - ε + ε exp (-t / ε))`. The difference is unbounded in time, so the Hausdorff
+distance between the graphs is infinite for every `ε > 0`. -/
+theorem exists_hausdorffEDist_eq_top : ∃ (f : ℝ → ℝ → ℝ) (g : ℝ → ℝ → ℝ → ℝ) (φ : ℝ → ℝ → EReal),
+    StrictInTime f ∧ SingularFamily f 0 0 g φ ∧
+      ∀ ε > 0, Metric.hausdorffEDist (graph (φ ε) 0) (completedGraph (barrier f 0) 0 0) = ⊤ := by
+  obtain ⟨ψ, hψ⟩ : ∃ ψ : ℝ → ℝ → ℝ, ∀ ε t, ψ ε t = (1 + ε) * (t - ε + ε * Real.exp (-t / ε)) :=
+    ⟨_, fun _ _ ↦ rfl⟩
+  have hd {ε : ℝ} (hε : 0 < ε) (t : ℝ) : HasDerivAt (ψ ε) (((1 + ε) * t - ψ ε t) / ε) t := by
+    have h₁ : HasDerivAt (fun t : ℝ ↦ Real.exp (-t / ε)) (Real.exp (-t / ε) * (-1 / ε)) t :=
+      ((hasDerivAt_id t).neg.div_const ε).exp
+    have h₂ := (((hasDerivAt_id t).sub_const ε).add (h₁.const_mul ε)).const_mul (1 + ε)
+    rw [funext (hψ ε)]
+    convert! h₂ using 1
+    field_simp
+    ring
+  refine ⟨fun t x ↦ t - x, fun ε t x ↦ (1 + ε) * t - x, fun ε t ↦ (ψ ε t : EReal),
+    fun x s t hst ↦ by simpa using hst,
+    ⟨fun ε hε ↦ ⟨by unfold uncurry; fun_prop, fun s t hst x ↦ ?_⟩,
+      ?_, fun ε hε ↦ ⟨by simp [hψ], ?_, fun t _ x hx ↦ ?_, fun s _ h ↦ by simp at h⟩,
+      fun ε hε t ht ↦ ⟨?_, ?_⟩⟩, fun ε hε ↦ ?_⟩
+  · have : 0 < 1 + ε := by linarith
+    simpa using mul_le_mul_of_nonneg_left hst this.le
+  · refine tendstoLocallyUniformly_iff_forall_tendsto.mpr fun p ↦
+      tendsto_uniformity_iff_dist_tendsto_zero.mpr ?_
+    have h₁ : Tendsto (fun y : ℝ × ℝ × ℝ ↦ |y.1 * y.2.1|) (𝓝 0 ×ˢ 𝓝 p) (𝓝 0) := by
+      rw [← nhds_prod_eq]
+      simpa using (by fun_prop : Continuous fun y : ℝ × ℝ × ℝ ↦ |y.1 * y.2.1|).tendsto (0, p)
+    refine (h₁.mono_left (prod_mono_left _ nhdsWithin_le_nhds)).congr fun y ↦ ?_
+    rw [Real.dist_eq, abs_sub_comm]
+    simp only [uncurry]
+    ring_nf
+  · exact (continuous_coe_real_ereal.comp
+      (continuous_iff_continuousAt.mpr fun t ↦ (hd hε t).continuousAt)).continuousOn
+  · rw [← EReal.coe_eq_coe_iff.mp hx]
+    simpa using (hd hε t).hasDerivWithinAt
+  · have h₁ := Real.add_one_le_exp (-t / ε)
+    have h₂ : ε * (-t / ε + 1) ≤ ε * Real.exp (-t / ε) := mul_le_mul_of_nonneg_left h₁ hε.le
+    have h₃ : ε * (-t / ε + 1) = -t + ε := by field_simp
+    refine EReal.coe_le_coe_iff.mpr ?_
+    rw [hψ]
+    exact mul_nonneg (by linarith) (by linarith)
+  · refine coe_le_barrier_iff.mpr fun y hy ↦ ?_
+    have h₁ : Real.exp (-t / ε) ≤ 1 :=
+      Real.exp_le_one_iff.mpr (div_nonpos_of_nonpos_of_nonneg (by linarith) hε.le)
+    have h₂ : ε * Real.exp (-t / ε) ≤ ε := mul_le_of_le_one_right hε.le h₁
+    have h₃ : (1 + ε) * (t - ε + ε * Real.exp (-t / ε)) ≤ (1 + ε) * t :=
+      mul_le_mul_of_nonneg_left (by linarith) (by linarith)
+    rw [hψ]
+    linarith [hy.2]
+  · -- the completed graph of the barrier is the half-line `x = t`
+    have hb {s : ℝ} (hs : 0 ≤ s) : barrier (fun t x ↦ t - x) 0 s = s :=
+      le_antisymm (barrier_le hs (by simp)) (coe_le_barrier_iff.mpr fun y hy ↦ by linarith [hy.2])
+    have hline {a b : ℝ} (h : (a, b) ∈ completedGraph (barrier (fun t x ↦ t - x) 0) 0 0) :
+        a = b := by
+      obtain ⟨ha, hb₀, h₁, h₂⟩ := h
+      simp only at ha hb₀ h₁ h₂
+      refine le_antisymm (le_of_forall_lt fun s hs ↦ ?_) (le_of_forall_gt fun s hs ↦ ?_)
+      · obtain ⟨r, hsr, hra⟩ := exists_between (max_lt_iff.mpr ⟨hs, sub_one_lt a⟩)
+        rcases lt_or_ge r 0 with hr | hr
+        · linarith [(le_max_left _ _).trans_lt hsr]
+        · have := EReal.coe_le_coe_iff.mp (hb hr ▸ h₁ r ⟨hr, hra⟩)
+          linarith [(le_max_left _ _).trans_lt hsr]
+      · obtain ⟨r, har, hrs⟩ := exists_between hs
+        have := EReal.coe_le_coe_iff.mp (hb (ha.trans har.le) ▸ h₂ r har)
+        linarith
+    refine ENNReal.eq_top_of_forall_nnreal_le fun r ↦ ?_
+    obtain ⟨t, ht⟩ : ∃ t : ℝ, t = 2 * r / ε + 1 + ε := ⟨_, rfl⟩
+    have ht₀ : 0 ≤ t := by rw [ht]; positivity
+    have hgap : 2 * (r : ℝ) ≤ ψ ε t - t := by
+      have h₁ : ε * t = 2 * r + ε * (1 + ε) := by rw [ht]; field_simp; ring
+      have h₂ : 0 ≤ (1 + ε) * (ε * Real.exp (-t / ε)) := by positivity
+      rw [hψ]
+      linarith
+    refine le_trans ?_ (Metric.infEDist_le_hausdorffEDist_of_mem
+      (show (t, ψ ε t) ∈ graph (fun t ↦ (ψ ε t : EReal)) 0 from ⟨ht₀, rfl⟩))
+    refine Metric.le_infEDist.mpr fun ⟨a, b⟩ hab ↦ ?_
+    obtain rfl := hline hab
+    rw [edist_dist, ← ENNReal.ofReal_coe_nnreal]
+    refine ENNReal.ofReal_le_ofReal ?_
+    rw [Prod.dist_eq, Real.dist_eq, Real.dist_eq]
+    have h₁ := (le_abs_self (ψ ε t - a)).trans (le_max_right |t - a| |ψ ε t - a|)
+    have h₂ := (neg_le_abs (t - a)).trans (le_max_left |t - a| |ψ ε t - a|)
+    linarith
 
 end TimeMonotoneODEs

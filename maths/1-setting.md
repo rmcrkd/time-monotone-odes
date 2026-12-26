@@ -34,6 +34,8 @@ By (N), the barrier is non-decreasing. Two facts are used throughout, for $t \ge
 
 $$f(t, x) > 0 \ \text{ for } \xi \le x < \overline{\varphi}(t), \qquad f(t, \overline{\varphi}(t)) = 0 \ \text{ when } \overline{\varphi}(t) < \infty.$$
 
+In Lean, these are `pos_of_lt_barrier` in [Basic.lean](../lean/TimeMonotoneODEs/Basic.lean) and `eq_zero_of_barrier_eq` in [ZeroPath.lean](../lean/TimeMonotoneODEs/Further/ZeroPath.lean).
+
 A solution *stays within the bounds* if $\xi \le \varphi \le \overline{\varphi}$ on its domain.
 
 ## The hypothesis (Z)
@@ -42,7 +44,7 @@ A solution *stays within the bounds* if $\xi \le \varphi \le \overline{\varphi}$
 
 $$\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y).$$
 
-The essential upper limit ignores null sets of levels. As $\zeta$ is upper semicontinuous, the inequality $\ge$ always holds. So (Z) says: for every time $s < \zeta(x)$, the levels $y$ near $x$ with $f(s, y) \le 0$ have positive measure. It holds at every level where $\zeta$ is continuous from one side, and so everywhere if each $f(\cdot, x)$ is strictly increasing ([a-zero-path.md](a-zero-path.md)). What (Z) means, with pictures: [b-ess-lim-sup.md](b-ess-lim-sup.md).
+The essential upper limit ignores null sets of levels. As $\zeta$ is upper semicontinuous, the inequality $\ge$ always holds. So (Z) says: for every time $s < \zeta(x)$, the levels $y$ near $x$ with $f(s, y) \le 0$ have positive measure (`zeroPath_eq_essLimsup_iff` in [EssLimsup.lean](../lean/TimeMonotoneODEs/Further/EssLimsup.lean)). It holds at every level where $\zeta$ is continuous from one side, and so everywhere if each $f(\cdot, x)$ is strictly increasing ([a-zero-path.md](a-zero-path.md)). What (Z) means, with pictures: [b-ess-lim-sup.md](b-ess-lim-sup.md).
 
 Result 2 uses one more hypothesis, (C), on the barrier. It is stated [there](3-singular-limit.md#statement).
 

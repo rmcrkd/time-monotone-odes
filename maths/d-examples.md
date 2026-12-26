@@ -1,6 +1,6 @@
 # Examples and counterexamples
 
-Notation, and (Z), are in [1-setting.md](1-setting.md); (P), with its two parts, blocked below and blocked above, is in [c-other-starts.md](c-other-starts.md). The examples without blocked below and without (N) are proved in [Lean](../lean/TimeMonotoneODEs/Further/Examples.lean) (`not_uniqueFrom_pathField`, `not_uniqueFrom_of_not_monotone`). The others are checked on paper; that (Z) and both parts of (P) are needed also follows from their [sharpness](#needed-and-sharp), which is proved in Lean. The motivating example has its own file: [4-motivating-example.md](4-motivating-example.md).
+Notation, and (Z), are in [1-setting.md](1-setting.md); (P), with its two parts, blocked below and blocked above, is in [c-other-starts.md](c-other-starts.md). All of them are proved in Lean ([statements](#in-lean)). The motivating example has its own file: [4-motivating-example.md](4-motivating-example.md).
 
 ## How (Z) holds and fails
 
@@ -30,6 +30,12 @@ Each field below has two different solutions from $(0, 0)$.
 The list above shows that no hypothesis can be removed: without it, some field has two solutions. Sharpness ([Theorem 1′](2-uniqueness.md#z-is-sharp), [Theorem 4](c-other-starts.md#uniqueness-and-sharpness)) is stronger: let (Z) fail at one level, or (P) at a start, in any way; then some field with the same zero path has two solutions. It is proved in Lean for both. For (C), see [3-singular-limit.md](3-singular-limit.md#c-is-sharp).
 
 Neither is necessary for a given field. For example, $f(t, x) = |x - 1|$ fails (Z) at the level $1$, but it is Lipschitz, so its solutions are unique; $f(t, x) = x$ fails (P) at $(0, 0)$, and is Lipschitz too.
+
+## In Lean
+
+- [ZeroPathExamples.lean](../lean/TimeMonotoneODEs/Further/ZeroPathExamples.lean): `pause_eq_essLimsup_iff` says how $m$ decides (Z); `pause_step`, `pause_oscillation` and `pause_cusp` are the rows of the table, the last with its two solutions. `exists_fatCantor` and `fatCantor_uniqueFrom` are the example on the Cantor set, `not_uniqueFrom_sqrt_abs` the one without (Z), and `uniqueFrom_abs_sub_one` is $|x - 1|$.
+- [Examples.lean](../lean/TimeMonotoneODEs/Further/Examples.lean): `not_uniqueFrom_pathField` (without blocked below) and `not_uniqueFrom_of_not_monotone` (without (N)).
+- [StartExamples.lean](../lean/TimeMonotoneODEs/Further/StartExamples.lean): `exists_not_uniqueFrom_of_not_blocked_above`, and `uniqueFrom_id`, the field $x$.
 
 ## References
 

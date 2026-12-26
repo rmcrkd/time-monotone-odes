@@ -14,6 +14,7 @@ public import TimeMonotoneODEs.ForMathlib.Polya
 public import TimeMonotoneODEs.ForMathlib.TaylorBounds
 public import TimeMonotoneODEs.Further.ArrivalTest
 public import TimeMonotoneODEs.Further.BrownianArrivals
+public import TimeMonotoneODEs.Further.BrownianLevels
 public import TimeMonotoneODEs.Further.EssLimsup
 public import TimeMonotoneODEs.Further.Examples
 public import TimeMonotoneODEs.Further.Existence
@@ -37,6 +38,7 @@ public import TimeMonotoneODEs.Further.StartExamples
 public import TimeMonotoneODEs.Further.Starts
 public import TimeMonotoneODEs.Further.UniformLimit
 public import TimeMonotoneODEs.Further.ZeroPath
+public import TimeMonotoneODEs.Further.ZeroPathExamples
 public import TimeMonotoneODEs.SingularLimit
 public import TimeMonotoneODEs.SingularLimit.Bounds
 public import TimeMonotoneODEs.SingularLimit.Graph
@@ -95,11 +97,16 @@ Nothing in the main results depends on these. They are in `Further/`.
 * `Further/RoughArrivals.lean`: the same on rougher random paths, for all parameters, from two
   estimates that Mathlib does not have for fractional Brownian motion
   (`TimeMonotoneODEs.ae_exists_arrivesFromBelow_of_rough`).
+* `Further/BrownianLevels.lean`: near a given level, a Brownian path falls below every line at once.
+  So a start with zero variance has unique solutions, and at a given level no solution arrives
+  (`TimeMonotoneODEs.ae_uniqueFrom_of_brownian_below`,
+  `TimeMonotoneODEs.ae_not_arrivesFromBelow_of_brownian_level`).
 * `Further/EssLimsup.lean`: the essential upper limit of an upper semicontinuous function is the
   smallest upper semicontinuous function that equals it at almost every level
   (`TimeMonotoneODEs.isLeast_essLimsup`).
-* `Further/Examples.lean`, `Further/LimitExamples.lean`, `Further/StartExamples.lean`: examples for
-  Result 1, for Result 2, and for the kinds of starts.
+* `Further/Examples.lean`, `Further/ZeroPathExamples.lean`, `Further/LimitExamples.lean`,
+  `Further/StartExamples.lean`: examples for Result 1, for (Z), for Result 2, and for the kinds of
+  starts.
 
 ## Layout
 

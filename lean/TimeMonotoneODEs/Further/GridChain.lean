@@ -122,8 +122,8 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} [IsProbability
 
 /-- **Below Feller's threshold.** If `2 A < σ²`, then from a small value `r₀` the chain falls below
 each `δ > 0` within the levels `X`, except with a probability of order `r₀ ^ p`. -/
-theorem measure_lt_gridValue_le (hA : 0 < A) (hκ : 0 < κ) (hσ : 0 < σ) (hX : 0 < X)
-    (hF : 2 * A < σ ^ 2) : ∃ p : ℝ, 0 < p ∧ ∃ K > 0, ∀ r₀ > 0, ∀ δ > 0, ∀ᶠ m : ℕ in atTop,
+theorem measure_lt_gridValue_le (hA : 0 < A) (hσ : 0 < σ) (hX : 0 < X) (hF : 2 * A < σ ^ 2)
+    {c : ℝ} (hc : 0 ≤ c) : ∃ p : ℝ, 0 < p ∧ ∃ K > 0, ∀ κ ≥ -c, ∀ r₀ > 0, ∀ δ > 0, ∀ᶠ m : ℕ in atTop,
       ∀ Z : ℕ → Ω → ℝ, iIndepFun Z P →
         (∀ n, HasLaw (Z n) (gaussianReal 0 ((σ * √(X / m)).toNNReal ^ 2)) P) →
         P {ω | ∀ n ≤ m, δ < gridValue A κ (X / m) r₀ (Z · ω) n} ≤ ENNReal.ofReal (K * r₀ ^ p) := by
@@ -139,20 +139,29 @@ theorem measure_lt_gridValue_le (hA : 0 < A) (hκ : 0 < κ) (hσ : 0 < σ) (hX :
     rw [hpdef]
     field_simp
     ring
-  obtain ⟨a, ha⟩ : ∃ a, a = p ^ 2 * σ ^ 2 / 4 := ⟨_, rfl⟩
+  obtain ⟨a, ha⟩ : ∃ a, a = p ^ 2 * σ ^ 2 / 8 := ⟨_, rfl⟩
   have ha₀ : 0 < a := by rw [ha]; positivity
-  refine ⟨p, hp, 1 + 1 / (X * a), by positivity, fun r₀ hr₀ δ hδ ↦ ?_⟩
-  obtain ⟨K, hK⟩ : ∃ K, K = 20 * (1 / δ + 1 / δ ^ 2 + 1 / δ ^ 3) + A / δ + κ := ⟨_, rfl⟩
+  -- below the height `ρ`, the drift `c` does not matter
+  obtain ⟨ρ, hρ₀, hρ₁, hρc⟩ : ∃ ρ > 0, ρ ≤ 1 ∧ p * c * ρ ≤ 2 * a := by
+    refine ⟨min 1 (2 * a / (p * c + 1)), by positivity, min_le_left _ _, ?_⟩
+    calc p * c * min 1 (2 * a / (p * c + 1)) ≤ (p * c + 1) * (2 * a / (p * c + 1)) := by
+          gcongr
+          · linarith
+          · exact min_le_right _ _
+      _ = 2 * a := mul_div_cancel₀ _ (by positivity)
+  refine ⟨p, hp, 1 / ρ ^ p + 1 / (X * a), by positivity, fun κ hκ r₀ hr₀ δ hδ ↦ ?_⟩
+  obtain ⟨K, hK⟩ : ∃ K, K = 20 * (1 / δ + 1 / δ ^ 2 + 1 / δ ^ 3) + A / δ + |κ| := ⟨_, rfl⟩
   have hd₁ : 0 < 1 / δ := by positivity
   have hd₂ : 0 < 1 / δ ^ 2 := by positivity
   have hd₃ : 0 < 1 / δ ^ 3 := by positivity
   have hAδ : 0 < A / δ := by positivity
-  have hrp : ∀ r ∈ Ioo δ 1, 0 < r ^ p ∧ r ^ p ≤ 1 := fun r hr ↦
+  have hκ₀ : 0 ≤ |κ| := abs_nonneg κ
+  have hrp : ∀ r ∈ Ioo δ ρ, 0 < r ^ p ∧ r ^ p ≤ 1 := fun r hr ↦
     ⟨Real.rpow_pos_of_pos (hδ.trans hr.1) p,
-      Real.rpow_le_one (hδ.trans hr.1).le hr.2.le hp.le⟩
-  have hdiv : ∀ r ∈ Ioo δ 1, ∀ j : ℕ, r ^ p / r ^ j ≤ 1 / δ ^ j := fun r hr j ↦
+      Real.rpow_le_one (hδ.trans hr.1).le (hr.2.le.trans hρ₁) hp.le⟩
+  have hdiv : ∀ r ∈ Ioo δ ρ, ∀ j : ℕ, r ^ p / r ^ j ≤ 1 / δ ^ j := fun r hr j ↦
     div_le_div₀ zero_le_one (hrp r hr).2 (by positivity) (by gcongr; exact hr.1.le)
-  have hstep := eventually_step_le (A := A) (κ := κ) (D := Ioo δ 1) (V := fun x ↦ max x 0 ^ p)
+  have hstep := eventually_step_le (A := A) (κ := κ) (D := Ioo δ ρ) (V := fun x ↦ max x 0 ^ p)
     (α := fun r ↦ p * r ^ p / r) (β := fun r ↦ -(p * (1 - p) / 2 * r ^ p / r ^ 2)) (K := K)
     (l := -(2 * a)) hσ hX ha₀ (fun x ↦ by positivity)
     (fun r hr ↦ by
@@ -174,7 +183,8 @@ theorem measure_lt_gridValue_le (hA : 0 < A) (hκ : 0 < κ) (hσ : 0 < σ) (hX :
       have hr₀ : 0 < r := hδ.trans hr.1
       have h₁ : A / r ≤ A / δ := by gcongr; exact hr.1.le
       have h₂ : 0 < A / r := by positivity
-      exact abs_le.mpr ⟨by linarith, by linarith⟩)
+      exact abs_le.mpr ⟨by linarith [le_abs_self κ, neg_abs_le κ],
+        by linarith [le_abs_self κ, neg_abs_le κ]⟩)
     (fun r hr s ↦ by
       have hr₀ : 0 < r := hδ.trans hr.1
       have h₁ := hdiv r hr 3
@@ -187,15 +197,23 @@ theorem measure_lt_gridValue_le (hA : 0 < A) (hκ : 0 < κ) (hσ : 0 < σ) (hX :
       have hr₀ : 0 < r := hδ.trans hr.1
       have h₁ : 1 ≤ r ^ p / r ^ 2 := by
         rw [one_le_div (by positivity), ← Real.rpow_natCast r 2]
-        exact Real.rpow_le_rpow_of_exponent_ge hr₀ hr.2.le (by push_cast; linarith)
+        exact Real.rpow_le_rpow_of_exponent_ge hr₀ (hr.2.le.trans hρ₁) (by push_cast; linarith)
       have h₂ : p * r ^ p / r * (A / r - κ) + -(p * (1 - p) / 2 * r ^ p / r ^ 2) * σ ^ 2 =
-          -(2 * a) * (r ^ p / r ^ 2) - p * r ^ p / r * κ := by
+          -(4 * a) * (r ^ p / r ^ 2) - p * κ * r * (r ^ p / r ^ 2) := by
         rw [ha, hAp]
         field_simp
         ring
-      have h₃ : 0 ≤ p * r ^ p / r * κ := by positivity
+      have h₃ : -(p * κ * r) ≤ 2 * a := by
+        refine le_trans ?_ hρc
+        have h₄ : p * (-κ) * r ≤ p * c * r := by
+          gcongr
+          linarith
+        have h₅ : p * c * r ≤ p * c * ρ := by
+          gcongr
+          exact hr.2.le
+        linarith
       rw [h₂]
-      nlinarith)
+      nlinarith [mul_le_mul_of_nonneg_right h₃ (zero_le_one.trans h₁)])
   filter_upwards [hstep, eventually_gt_atTop 0] with m hm hm₀ Z hZ hlaw
   have hm₀' : (0 : ℝ) < m := by exact_mod_cast hm₀
   obtain ⟨U, hU⟩ : ∃ U : ℝ → ℝ≥0∞, U = fun x ↦ ENNReal.ofReal (max x 0 ^ p) := ⟨_, rfl⟩
@@ -204,7 +222,7 @@ theorem measure_lt_gridValue_le (hA : 0 < A) (hκ : 0 < κ) (hσ : 0 < σ) (hX :
     fun_prop
   have hh₀ : 0 < X / m := by positivity
   have hsum := lintegral_stoppedChain_le (r₀ := r₀) hZ hlaw (measurable_gridStep (X / m))
-    (measurableSet_Ioo (a := δ) (b := 1)) hUm (a := ENNReal.ofReal (X / m * a)) (b := 0)
+    (measurableSet_Ioo (a := δ) (b := ρ)) hUm (a := ENNReal.ofReal (X / m * a)) (b := 0)
     (fun r hr ↦ by
       obtain ⟨h₁, h₂⟩ := hm r hr
       rw [hU, add_zero]
@@ -212,16 +230,16 @@ theorem measure_lt_gridValue_le (hA : 0 < A) (hκ : 0 < κ) (hσ : 0 < σ) (hX :
       rw [← ENNReal.ofReal_add h₁ (by positivity)]
       exact ENNReal.ofReal_le_ofReal (by linarith)) m
   obtain ⟨S, hS⟩ : ∃ S : Ω → ℝ, S = fun ω ↦
-    stoppedChain (gridStep A κ (X / m)) (Ioo δ 1) r₀ (Z · ω) m := ⟨_, rfl⟩
+    stoppedChain (gridStep A κ (X / m)) (Ioo δ ρ) r₀ (Z · ω) m := ⟨_, rfl⟩
   have hSm : AEMeasurable S P := by
     obtain ⟨F, hF, hFz⟩ := exists_measurable_stoppedChain
-      (measurable_gridStep (A := A) (κ := κ) (X / m)) (measurableSet_Ioo (a := δ) (b := 1)) r₀ m
+      (measurable_gridStep (A := A) (κ := κ) (X / m)) (measurableSet_Ioo (a := δ) (b := ρ)) r₀ m
     simp only [hS, hFz]
     exact hF.comp_aemeasurable (.of_eval fun i ↦ (hlaw i).aemeasurable)
   have hUr : U r₀ = ENNReal.ofReal (r₀ ^ p) := by rw [hU]; simp only [max_eq_left hr₀.le]
   rw [mul_zero, add_zero, hUr] at hsum
-  have hin : P {ω | S ω ∈ Ioo δ 1} ≤ ENNReal.ofReal (1 / (X * a) * r₀ ^ p) := by
-    have h₁ : ENNReal.ofReal (X * a) * P {ω | S ω ∈ Ioo δ 1} ≤ ENNReal.ofReal (r₀ ^ p) := by
+  have hin : P {ω | S ω ∈ Ioo δ ρ} ≤ ENNReal.ofReal (1 / (X * a) * r₀ ^ p) := by
+    have h₁ : ENNReal.ofReal (X * a) * P {ω | S ω ∈ Ioo δ ρ} ≤ ENNReal.ofReal (r₀ ^ p) := by
       refine le_trans (le_of_eq ?_) (le_add_self.trans hsum)
       rw [hS, ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul hm₀'.le]
       congr 2
@@ -230,26 +248,31 @@ theorem measure_lt_gridValue_le (hA : 0 < A) (hκ : 0 < κ) (hσ : 0 < σ) (hX :
     rw [mul_comm, ← ENNReal.le_div_iff_mul_le (Or.inl (ENNReal.ofReal_pos.mpr (by positivity)).ne')
       (by simp)] at h₁
     rwa [mul_comm, ← div_eq_mul_inv]
-  have hout : P {ω | 1 ≤ S ω} ≤ ENNReal.ofReal (r₀ ^ p) := by
-    refine le_trans ?_ ((mul_meas_ge_le_lintegral₀ (hUm.comp_aemeasurable hSm) 1).trans
-      ((le_of_eq (by rw [hS]; rfl)).trans (le_self_add.trans hsum)))
-    rw [one_mul]
-    refine measure_mono fun ω hω ↦ ?_
-    simp only [mem_ofPred_eq, Function.comp, hU] at hω ⊢
-    rw [← ENNReal.ofReal_one]
-    refine ENNReal.ofReal_le_ofReal ?_
-    rw [max_eq_left (by linarith)]
-    exact Real.one_le_rpow hω hp.le
+  have hout : P {ω | ρ ≤ S ω} ≤ ENNReal.ofReal (1 / ρ ^ p * r₀ ^ p) := by
+    have h₁ : ENNReal.ofReal (ρ ^ p) * P {ω | ρ ≤ S ω} ≤ ENNReal.ofReal (r₀ ^ p) := by
+      refine le_trans ?_ ((mul_meas_ge_le_lintegral₀ (hUm.comp_aemeasurable hSm)
+        (ENNReal.ofReal (ρ ^ p))).trans ((le_of_eq (by rw [hS]; rfl)).trans
+          (le_self_add.trans hsum)))
+      gcongr
+      intro hω
+      simp only [Function.comp, hU]
+      refine ENNReal.ofReal_le_ofReal ?_
+      rw [max_eq_left (hρ₀.le.trans hω)]
+      exact Real.rpow_le_rpow hρ₀.le hω hp.le
+    rw [one_div, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_inv_of_pos (by positivity)]
+    rw [mul_comm, ← ENNReal.le_div_iff_mul_le (Or.inl (ENNReal.ofReal_pos.mpr (by positivity)).ne')
+      (by simp)] at h₁
+    rwa [mul_comm, ← div_eq_mul_inv]
   calc P {ω | ∀ n ≤ m, δ < gridValue A κ (X / m) r₀ (Z · ω) n}
-      ≤ P ({ω | 1 ≤ S ω} ∪ {ω | S ω ∈ Ioo δ 1}) := measure_mono fun ω hω ↦ by
+      ≤ P ({ω | ρ ≤ S ω} ∪ {ω | S ω ∈ Ioo δ ρ}) := measure_mono fun ω hω ↦ by
         have : δ < S ω := by
           simp only [hS]
-          rcases stoppedChain_eq (A := A) (κ := κ) (r₀ := r₀) (X / m) (Ioo δ 1) (Z · ω) m with
+          rcases stoppedChain_eq (A := A) (κ := κ) (r₀ := r₀) (X / m) (Ioo δ ρ) (Z · ω) m with
             ⟨h₁, -⟩ | ⟨i, hi, h₁, -⟩
           · rw [h₁]; exact hω m le_rfl
           · rw [h₁]; exact hω i hi
-        exact (le_or_gt 1 (S ω)).imp id fun h ↦ ⟨this, h⟩
-    _ ≤ ENNReal.ofReal (r₀ ^ p) + ENNReal.ofReal (1 / (X * a) * r₀ ^ p) :=
+        exact (le_or_gt ρ (S ω)).imp id fun h ↦ ⟨this, h⟩
+    _ ≤ ENNReal.ofReal (1 / ρ ^ p * r₀ ^ p) + ENNReal.ofReal (1 / (X * a) * r₀ ^ p) :=
         (measure_union_le _ _).trans (add_le_add hout hin)
     _ = _ := by
         rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
@@ -455,5 +478,46 @@ theorem measure_gridValue_le_le {a η : ℝ} (ha : 0 < a) (hκ : 0 < κ) (hσ : 
         rw [div_le_iff₀ hL₀]
         rw [div_le_iff₀ hη] at hLB
         linarith
+
+/-- The remark on the odds, first part: without the term `-κ`, the drift `α σ² / r` and the noise
+`σ` balance for the function `r ^ (1 - 2 α)`. -/
+theorem generator_rpow_eq_zero (α σ : ℝ) {r : ℝ} (hr : 0 < r) :
+    α * σ ^ 2 / r * deriv (fun r : ℝ ↦ r ^ (1 - 2 * α)) r +
+      σ ^ 2 / 2 * deriv (deriv fun r : ℝ ↦ r ^ (1 - 2 * α)) r = 0 := by
+  obtain ⟨s, hs⟩ : ∃ s, s = 1 - 2 * α := ⟨_, rfl⟩
+  have h₁ {x : ℝ} (hx : 0 < x) : deriv (fun r : ℝ ↦ r ^ s) x = s * x ^ (s - 1) :=
+    Real.deriv_rpow_const x s
+  have h₂ : deriv (deriv fun r : ℝ ↦ r ^ s) r = s * ((s - 1) * r ^ (s - 1 - 1)) := by
+    have h₃ : (deriv fun r : ℝ ↦ r ^ s) =ᶠ[𝓝 r] fun x ↦ s * x ^ (s - 1) :=
+      Filter.mem_of_superset (lt_mem_nhds hr) fun x hx ↦ h₁ hx
+    rw [h₃.deriv_eq, deriv_const_mul_field, Real.deriv_rpow_const]
+  rw [← hs, h₁ hr, h₂, Real.rpow_sub_one hr.ne' (s - 1), show s - 1 = -(2 * α) by rw [hs]; ring]
+  field_simp
+  ring
+
+/-- Second part: if the mean of `r ^ (1 - 2 α)` stays constant, then `r` doubles before it halves
+with odds `2 ^ (2 α - 1)`. -/
+theorem odds_eq {α p r : ℝ} (hr : 0 < r) (hα : 2 * α ≠ 1)
+    (h : p * (2 * r) ^ (1 - 2 * α) + (1 - p) * (r / 2) ^ (1 - 2 * α) = r ^ (1 - 2 * α)) :
+    p / (1 - p) = 2 ^ (2 * α - 1) := by
+  obtain ⟨y, hy⟩ : ∃ y : ℝ, y = 2 ^ (1 - 2 * α) := ⟨_, rfl⟩
+  have hy₀ : 0 < y := hy ▸ Real.rpow_pos_of_pos two_pos _
+  have hy₁ : y ≠ 1 := fun h₁ ↦ by
+    have h₂ := congrArg Real.log (hy.symm.trans h₁)
+    rw [Real.log_rpow two_pos, Real.log_one, mul_eq_zero] at h₂
+    exact h₂.elim (fun h₃ ↦ hα (by linarith)) (Real.log_pos one_lt_two).ne'
+  have hr₀ : 0 < r ^ (1 - 2 * α) := Real.rpow_pos_of_pos hr _
+  rw [Real.mul_rpow two_pos.le hr.le, Real.div_rpow hr.le two_pos.le, ← hy] at h
+  have h₁ : p * y + (1 - p) / y = 1 := by
+    refine mul_right_cancel₀ hr₀.ne' ?_
+    linear_combination h
+  have h₂ : p * (y + 1) = 1 := by
+    field_simp at h₁
+    refine mul_right_cancel₀ (sub_ne_zero.mpr hy₁) ?_
+    linarith
+  have h₃ : 1 - p = p * y := by linarith
+  have hp : p ≠ 0 := fun h₀ ↦ by simp [h₀] at h₂
+  rw [h₃, show 2 * α - 1 = -(1 - 2 * α) by ring, Real.rpow_neg two_pos.le, ← hy]
+  field_simp
 
 end TimeMonotoneODEs

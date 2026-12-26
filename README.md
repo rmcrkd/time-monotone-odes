@@ -98,7 +98,7 @@ So a reader need not check the proofs, only that the Lean definitions and statem
 | [`maths/`](maths/README.md) | statements and proofs, in Markdown, numbered in reading order |
 | [`lean/`](lean/) | the Lean 4 proofs, on Mathlib: one file per main result, with its lemmas in a folder of the same name; other results in `Further/` |
 | [`figures/`](figures/) | one Python script per figure, its output, and the shared style |
-| [`literature/references.bib`](literature/references.bib) | every cited work, with a DOI or other link |
+| [`literature/`](literature/) | every cited work, with a DOI or other link, in one BibTeX file |
 
 ## Build
 

@@ -92,6 +92,19 @@ theorem lt_barrier_iff (hf : TimeMonotone f) {t x : ℝ} (hx : ξ ≤ x) :
   · exact (h y ⟨hy.1, hyx⟩).not_ge hy.2
   · exact (show 0 < f t y from hsub ⟨hyx, not_le.mp hyu⟩).not_ge hy.2
 
+/-- Where the barrier is finite, the field vanishes on it, from a start with `f τ ξ ≥ 0`. -/
+theorem eq_zero_of_barrier_eq (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ) {t x : ℝ} (ht : τ ≤ t)
+    (hx : barrier f ξ t = x) : f t x = 0 := by
+  have hξx : ξ ≤ x := EReal.coe_le_coe_iff.mp (hx ▸ le_barrier t)
+  refine le_antisymm (not_lt.mp fun hpos ↦ ?_) (nonneg_of_le_barrier hf h₀ ht hξx hx.ge)
+  -- otherwise the field is positive up to a level above `x`
+  have h₁ : (x : EReal) < barrier f ξ t := (lt_barrier_iff hf hξx).mpr fun y hy ↦ by
+    rw [zeroPath_lt_iff hf]
+    rcases hy.2.eq_or_lt with rfl | hyx
+    · exact hpos
+    · exact pos_of_lt_barrier hy.1 (hx ▸ EReal.coe_lt_coe_iff.mpr hyx)
+  exact h₁.ne' hx
+
 /-- The zero path is continuous at a level where the field is negative at every time before it. -/
 theorem continuousAt_zeroPath (hf : TimeMonotone f) {x : ℝ}
     (hx : ∀ t : ℝ, (t : EReal) < zeroPath f x → f t x < 0) : ContinuousAt (zeroPath f) x := by

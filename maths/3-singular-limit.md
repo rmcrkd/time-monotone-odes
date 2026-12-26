@@ -52,6 +52,8 @@ where $d(p, \Gamma)$ is the distance from the point $p$ to the set ([Beer 1993](
 - *Far away.* For $f_\varepsilon(t, x) = (1 + \varepsilon) t - x$ from $(0, 0)$, the barrier of the limit is $t$, and $\varphi_\varepsilon(t) = (1 + \varepsilon)(t - \varepsilon + \varepsilon e^{-t/\varepsilon})$, so $\varphi_\varepsilon(t) - t \to \infty$ as $t \to \infty$. So the Hausdorff distance between the graphs is infinite for every $\varepsilon$.
 - *At a cut.* If the graphs are cut at a time $T$ at which the barrier jumps, the limit need not exist, as the second example [below](#c-is-sharp) shows.
 
+Both are in Lean ([statement](#in-lean)).
+
 It works up to a time $T$ at which the barrier is finite and continuous ([corollary](#uniform-convergence), part 3); for completed graphs this is Skorokhod's $M_2$ convergence ([Whitt 2002](#whitt2002stochastic)).
 
 ## Uniform convergence
@@ -121,7 +123,7 @@ In [SingularLimit.lean](../lean/TimeMonotoneODEs/SingularLimit.lean): `singularL
 - [LimitZeroPath.lean](../lean/TimeMonotoneODEs/Further/LimitZeroPath.lean): `singularLimit_tendsto_of_fixed` and `singularLimit_graph_of_fixed`, the last sentence of Theorem 2; `singularLimit_tendsto_of_zeroPath` and `singularLimit_graph_of_zeroPath`, the remark;
 - [UniformLimit.lean](../lean/TimeMonotoneODEs/Further/UniformLimit.lean): `singularLimit_uniform` and `singularLimit_firstTime`, parts 1 and 2 of the corollary, and the same for any graphs that converge; `firstTime` is the inverse;
 - [HausdorffLimit.lean](../lean/TimeMonotoneODEs/Further/HausdorffLimit.lean): `singularLimit_hausdorffDist`, part 3;
-- [LimitExamples.lean](../lean/TimeMonotoneODEs/Further/LimitExamples.lean): `exists_two_limits` and `exists_two_limits_at_jump`, the two examples; `exists_not_strictBarrierEqRightLim` and `exists_not_tendsto_zeroPath`, that neither condition in the remark implies the other;
+- [LimitExamples.lean](../lean/TimeMonotoneODEs/Further/LimitExamples.lean): `exists_two_limits` and `exists_two_limits_at_jump`, the two examples; `exists_hausdorffEDist_eq_top`, the infinite Hausdorff distance; `exists_not_strictBarrierEqRightLim` and `exists_not_tendsto_zeroPath`, that neither condition in the remark implies the other;
 - [LimitSharpness.lean](../lean/TimeMonotoneODEs/Further/LimitSharpness.lean): `strictBarrierEqRightLim_iff`, Theorem 2′.
 
 `SingularFamily` holds the setting: the fields `g ε`, their convergence, and the solutions `φ ε`, with values in $[-\infty, \infty]$ (`IsMaximalSolution`). (C) is `StrictBarrierEqRightLim`. `completedGraph` is the set of points above, and `TendstoAttouchWets` says that the distance functions converge locally uniformly. Lean's distance on $\mathbb{R}^2$ is the maximum of the two coordinate distances, not the Euclidean one; the two are within a factor $\sqrt{2}$, and give the same limits.

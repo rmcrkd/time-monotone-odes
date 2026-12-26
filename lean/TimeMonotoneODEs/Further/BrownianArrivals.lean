@@ -113,8 +113,8 @@ theorem ae_exists_arrivesFromBelow_of_brownian (hB : IsBrownianReal B P) (hκ : 
   intro x₀ X hx₀ hX
   have hx₀' : (0 : ℝ) ≤ x₀ := by exact_mod_cast hx₀
   have hX' : (0 : ℝ) < X := by exact_mod_cast hX
-  obtain ⟨p, hp, K, hK, hbound⟩ := measure_lt_gridValue_le (P := P) (mul_pos hκθ (by linarith)) hκ
-    hσ hX' hqF
+  obtain ⟨p, hp, K, hK, hbound⟩ := measure_lt_gridValue_le (P := P) (mul_pos hκθ (by linarith)) hσ
+    hX' hqF le_rfl
   -- the event that no solution arrives has a probability of order `r₀ ^ p`, for every `r₀ > 0`
   obtain ⟨N, hN⟩ : ∃ N : Set Ω, N = {ω | Continuous (B · ω) ∧ ∀ ξ ∈ Ioc (x₀ : ℝ) (x₀ + X), ∀ τ,
       v + κ * (θ * τ - ξ) + σ * B ξ.toNNReal ω = 0 →
@@ -138,7 +138,8 @@ theorem ae_exists_arrivesFromBelow_of_brownian (hB : IsBrownianReal B P) (hκ : 
       _ ≤ _ := iSup_le fun j ↦ by
           rw [hE]
           refine measure_eventually_mem_le ?_
-          filter_upwards [hbound r₀ hr₀ (1 / ((j : ℝ) + 1)) (by positivity)] with m hm
+          filter_upwards [hbound κ (by linarith) r₀ hr₀ (1 / ((j : ℝ) + 1)) (by positivity)]
+            with m hm
           obtain ⟨h₁, h₂⟩ := gridIncrement_brownian hB hσ hx₀' (h := X / m) (by positivity)
           exact hm _ h₁ h₂
   have hN₀ : P N = 0 := by
