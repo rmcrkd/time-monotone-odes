@@ -22,6 +22,8 @@ mean, one step changes `V r` by about `h (V' r (A / r - κ) + V'' r σ² / 2)`.
   value the chain comes close to `0` with a probability close to `1`.
 * `measure_gridValue_le_le`: if `σ² ≤ 2 a`, then `-log r`, with a correction for large `r`, hardly
   rises in the mean for `A = a / q` and `q` close to `1`, so the chain does not come close to `0`.
+* `eventually_measure_exists_gridValue_mem_le`: a bound on the probability that the chain leaves an
+  interval on one side, from any function that hardly rises in the mean.
 
 ## References
 
@@ -62,6 +64,18 @@ theorem stoppedChain_eq (h : ℝ) (D : Set ℝ) (z : ℕ → ℝ) (n : ℕ) :
           exacts [h₂ i hi, hD]
       · exact Or.inr ⟨n, n.le_succ, by rw [stoppedChain, h₁, ite_eq_right hD], hD⟩
     · exact Or.inr ⟨i, hi.trans n.le_succ, by rw [stoppedChain, h₁, ite_eq_right h₂], h₂⟩
+
+/-- From the step at which the chain leaves `D`, the stopped chain is the chain at that step. -/
+theorem stoppedChain_eq_of_notMem (h : ℝ) {D : Set ℝ} {z : ℕ → ℝ} {n m : ℕ}
+    (hlt : ∀ i < n, gridValue A κ h r₀ z i ∈ D) (hn : gridValue A κ h r₀ z n ∉ D) (hnm : n ≤ m) :
+    stoppedChain (gridStep A κ h) D r₀ z m = gridValue A κ h r₀ z n := by
+  induction m, hnm using Nat.le_induction with
+  | base =>
+    rcases stoppedChain_eq (A := A) (κ := κ) (r₀ := r₀) h D z n with ⟨h₁, -⟩ | ⟨i, hi, h₁, h₂⟩
+    · exact h₁
+    · rcases hi.lt_or_eq with hi | rfl
+      exacts [absurd (hlt i hi) h₂, h₁]
+  | succ m _ ih => rw [stoppedChain, ih, ite_eq_right hn]
 
 /-- The mean of `V` after one step, uniformly on `D`, on every fine grid. -/
 theorem eventually_step_le (hσ : 0 < σ) (hX : 0 < X) {D : Set ℝ} {V α β : ℝ → ℝ} {K l ε : ℝ}
@@ -479,45 +493,92 @@ theorem measure_gridValue_le_le {a η : ℝ} (ha : 0 < a) (hκ : 0 < κ) (hσ : 
         rw [div_le_iff₀ hη] at hLB
         linarith
 
-/-- The remark on the odds, first part: without the term `-κ`, the drift `α σ² / r` and the noise
-`σ` balance for the function `r ^ (1 - 2 α)`. -/
-theorem generator_rpow_eq_zero (α σ : ℝ) {r : ℝ} (hr : 0 < r) :
-    α * σ ^ 2 / r * deriv (fun r : ℝ ↦ r ^ (1 - 2 * α)) r +
-      σ ^ 2 / 2 * deriv (deriv fun r : ℝ ↦ r ^ (1 - 2 * α)) r = 0 := by
-  obtain ⟨s, hs⟩ : ∃ s, s = 1 - 2 * α := ⟨_, rfl⟩
-  have h₁ {x : ℝ} (hx : 0 < x) : deriv (fun r : ℝ ↦ r ^ s) x = s * x ^ (s - 1) :=
-    Real.deriv_rpow_const x s
-  have h₂ : deriv (deriv fun r : ℝ ↦ r ^ s) r = s * ((s - 1) * r ^ (s - 1 - 1)) := by
-    have h₃ : (deriv fun r : ℝ ↦ r ^ s) =ᶠ[𝓝 r] fun x ↦ s * x ^ (s - 1) :=
-      Filter.mem_of_superset (lt_mem_nhds hr) fun x hx ↦ h₁ hx
-    rw [h₃.deriv_eq, deriv_const_mul_field, Real.deriv_rpow_const]
-  rw [← hs, h₁ hr, h₂, Real.rpow_sub_one hr.ne' (s - 1), show s - 1 = -(2 * α) by rw [hs]; ring]
-  field_simp
-  ring
-
-/-- Second part: if the mean of `r ^ (1 - 2 α)` stays constant, then `r` doubles before it halves
-with odds `2 ^ (2 α - 1)`. -/
-theorem odds_eq {α p r : ℝ} (hr : 0 < r) (hα : 2 * α ≠ 1)
-    (h : p * (2 * r) ^ (1 - 2 * α) + (1 - p) * (r / 2) ^ (1 - 2 * α) = r ^ (1 - 2 * α)) :
-    p / (1 - p) = 2 ^ (2 * α - 1) := by
-  obtain ⟨y, hy⟩ : ∃ y : ℝ, y = 2 ^ (1 - 2 * α) := ⟨_, rfl⟩
-  have hy₀ : 0 < y := hy ▸ Real.rpow_pos_of_pos two_pos _
-  have hy₁ : y ≠ 1 := fun h₁ ↦ by
-    have h₂ := congrArg Real.log (hy.symm.trans h₁)
-    rw [Real.log_rpow two_pos, Real.log_one, mul_eq_zero] at h₂
-    exact h₂.elim (fun h₃ ↦ hα (by linarith)) (Real.log_pos one_lt_two).ne'
-  have hr₀ : 0 < r ^ (1 - 2 * α) := Real.rpow_pos_of_pos hr _
-  rw [Real.mul_rpow two_pos.le hr.le, Real.div_rpow hr.le two_pos.le, ← hy] at h
-  have h₁ : p * y + (1 - p) / y = 1 := by
-    refine mul_right_cancel₀ hr₀.ne' ?_
-    linear_combination h
-  have h₂ : p * (y + 1) = 1 := by
-    field_simp at h₁
-    refine mul_right_cancel₀ (sub_ne_zero.mpr hy₁) ?_
-    linarith
-  have h₃ : 1 - p = p * y := by linarith
-  have hp : p ≠ 0 := fun h₀ ↦ by simp [h₀] at h₂
-  rw [h₃, show 2 * α - 1 = -(1 - 2 * α) by ring, Real.rpow_neg two_pos.le, ← hy]
-  field_simp
-
+/-- If one step of the chain from `D` raises the mean of `V` by at most `l X / m`, then the chain
+leaves `D` for a set where `V ≥ L`, within `m` steps, with probability at most
+`(V r₀ + X l) / L`. -/
+theorem measure_exists_gridValue_mem_le (hX : 0 < X) {m : ℕ} (hm : 0 < m) {D S : Set ℝ}
+    (hD : MeasurableSet D) {V : ℝ → ℝ} (hVm : Measurable V) (hV₀ : ∀ x, 0 ≤ V x) {L l : ℝ}
+    (hL : 0 < L) (hl : 0 ≤ l) (hS : ∀ x ∈ S, x ∉ D ∧ L ≤ V x)
+    (hstep : ∀ r ∈ D, ∫⁻ z, ENNReal.ofReal (V (gridStep A κ (X / m) r z))
+      ∂gaussianReal 0 ((σ * √(X / m)).toNNReal ^ 2) ≤ ENNReal.ofReal (V r + X / m * l))
+    {Z : ℕ → Ω → ℝ} (hZ : iIndepFun Z P)
+    (hlaw : ∀ n, HasLaw (Z n) (gaussianReal 0 ((σ * √(X / m)).toNNReal ^ 2)) P) :
+    P {ω | ∃ n ≤ m, gridValue A κ (X / m) r₀ (Z · ω) n ∈ S ∧
+      ∀ i < n, gridValue A κ (X / m) r₀ (Z · ω) i ∈ D} ≤ ENNReal.ofReal ((V r₀ + X * l) / L) := by
+  have hm₀ : (0 : ℝ) < m := by exact_mod_cast hm
+  have hUm : Measurable fun x ↦ ENNReal.ofReal (V x) := hVm.ennreal_ofReal
+  have hsum := lintegral_stoppedChain_le (r₀ := r₀) hZ hlaw (measurable_gridStep (X / m)) hD hUm
+    (a := 0) (b := ENNReal.ofReal (X / m * l)) (fun r hr ↦ by
+      rw [add_zero, ← ENNReal.ofReal_add (hV₀ r) (by positivity)]
+      exact hstep r hr) m
+  obtain ⟨Y, hY⟩ : ∃ Y : Ω → ℝ, Y = fun ω ↦
+    stoppedChain (gridStep A κ (X / m)) D r₀ (Z · ω) m := ⟨_, rfl⟩
+  have hYm : AEMeasurable Y P := by
+    obtain ⟨F, hF, hFz⟩ := exists_measurable_stoppedChain
+      (measurable_gridStep (A := A) (κ := κ) (X / m)) hD r₀ m
+    simp only [hY, hFz]
+    exact hF.comp_aemeasurable (.of_eval fun i ↦ (hlaw i).aemeasurable)
+  have hmean : ∫⁻ ω, ENNReal.ofReal (V (Y ω)) ∂P ≤ ENNReal.ofReal (V r₀ + X * l) := by
+    rw [mul_zero, zero_mul, add_zero] at hsum
+    refine (le_of_eq (by rw [hY])).trans (hsum.trans (le_of_eq ?_))
+    rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul hm₀.le,
+      ← ENNReal.ofReal_add (hV₀ _) (by positivity)]
+    congr 2
+    field_simp
+  have hmark := (mul_meas_ge_le_lintegral₀ (hUm.comp_aemeasurable hYm)
+    (ENNReal.ofReal L)).trans hmean
+  rw [ENNReal.ofReal_div_of_pos hL, ENNReal.le_div_iff_mul_le (by simp [hL]) (by simp), mul_comm]
+  refine le_trans ?_ hmark
+  gcongr with ω
+  rintro ⟨n, hn, hnS, hlt⟩
+  -- the stopped chain is where the chain leaves `D`
+  have hYn : Y ω = gridValue A κ (X / m) r₀ (Z · ω) n :=
+    hY ▸ stoppedChain_eq_of_notMem (X / m) hlt (hS _ hnS).1 hn
+  simp only [Function.comp, hYn]
+  exact ENNReal.ofReal_le_ofReal (hS _ hnS).2
+/-- **Leaving an interval on one side.** Let the drift and the noise raise the mean of `G ≥ 0` at a
+rate of at most `l` in `(c, b)`. Then on every fine grid the chain leaves `(c, b)` for a set where
+`G ≥ L`, within the levels `X`, with probability at most `(G r₀ + X (l + ε)) / L`. Outside the
+larger interval `[c', b']`, the function `G` is held constant. -/
+theorem eventually_measure_exists_gridValue_mem_le (hσ : 0 < σ) (hX : 0 < X)
+    {G G₁ G₂ G₃ : ℝ → ℝ} {c' c b b' : ℝ} (hc' : 0 < c') (hc : c' < c) (hb : b < b')
+    (h₁ : ∀ x ∈ Icc c' b', HasDerivAt G (G₁ x) x) (h₂ : ∀ x ∈ Icc c' b', HasDerivAt G₁ (G₂ x) x)
+    (h₃ : ∀ x ∈ Icc c' b', HasDerivAt G₂ (G₃ x) x) (hG₃ : ContinuousOn G₃ (Icc c' b'))
+    (hG₀ : ∀ x ∈ Icc c' b', 0 ≤ G x) (hr₀ : r₀ ∈ Ioo c b) {L l ε : ℝ} (hL : 0 < L) (hl₀ : 0 ≤ l)
+    (hε : 0 < ε) (hl : ∀ r ∈ Ioo c b, G₁ r * (A / r - κ) + G₂ r / 2 * σ ^ 2 ≤ l) {S : Set ℝ}
+    (hS : ∀ x ∈ S, x ∉ Ioo c b ∧ L ≤ G (max c' (min x b'))) :
+    ∀ᶠ m : ℕ in atTop, ∀ Z : ℕ → Ω → ℝ, iIndepFun Z P →
+      (∀ n, HasLaw (Z n) (gaussianReal 0 ((σ * √(X / m)).toNNReal ^ 2)) P) →
+      P {ω | ∃ n ≤ m, gridValue A κ (X / m) r₀ (Z · ω) n ∈ S ∧
+        ∀ i < n, gridValue A κ (X / m) r₀ (Z · ω) i ∈ Ioo c b} ≤
+          ENNReal.ofReal ((G r₀ + X * (l + ε)) / L) := by
+  have hcb : c < b := hr₀.1.trans hr₀.2
+  have hcb' : c' ≤ b' := (hc.trans (hcb.trans hb)).le
+  have hclamp : ∀ x, max c' (min x b') ∈ Icc c' b' := fun x ↦
+    ⟨le_max_left _ _, max_le hcb' (min_le_right _ _)⟩
+  have hin : ∀ r ∈ Ioo c b, max c' (min r b') = r := fun r hr ↦ by
+    rw [min_eq_left (hr.2.trans hb).le, max_eq_right (hc.trans hr.1).le]
+  obtain ⟨K₁, hK₁⟩ := exists_clamp_add_le hc hb h₁ h₂ h₃ hG₃
+  obtain ⟨K₂, hK₂⟩ := (isCompact_Icc (a := c) (b := b)).exists_bound_of_continuousOn
+    (f := fun r ↦ A / r - κ)
+    ((continuousOn_const.div continuousOn_id fun r (hr : r ∈ Icc c b) ↦
+      ((hc'.trans hc).trans_le hr.1).ne').sub continuousOn_const)
+  have hstep := eventually_step_le (A := A) (κ := κ) (D := Ioo c b)
+    (V := fun x ↦ G (max c' (min x b'))) (α := G₁) (β := fun r ↦ G₂ r / 2) (K := max K₁ K₂)
+    (l := l) hσ hX hε (fun x ↦ hG₀ _ (hclamp x))
+    (fun r hr ↦ (hK₁ r (Ioo_subset_Icc_self hr)).1.trans (le_max_left _ _))
+    (fun r hr ↦ (hK₁ r (Ioo_subset_Icc_self hr)).2.1.trans (le_max_left _ _))
+    (fun r hr ↦ (hK₂ r (Ioo_subset_Icc_self hr)).trans (le_max_right _ _))
+    (fun r hr s ↦ by
+      rw [hin r hr]
+      refine ((hK₁ r (Ioo_subset_Icc_self hr)).2.2 s).trans ?_
+      gcongr
+      exact le_max_left _ _) hl
+  have hVc : Continuous fun x ↦ G (max c' (min x b')) :=
+    ContinuousOn.comp_continuous (fun x hx ↦ (h₁ x hx).continuousAt.continuousWithinAt)
+      (by fun_prop) hclamp
+  filter_upwards [hstep, eventually_gt_atTop 0] with m hm hm₀ Z hZ hlaw
+  have h := measure_exists_gridValue_mem_le (r₀ := r₀) hX hm₀ measurableSet_Ioo hVc.measurable
+    (fun x ↦ hG₀ _ (hclamp x)) hL (by linarith : 0 ≤ l + ε) hS (fun r hr ↦ (hm r hr).2) hZ hlaw
+  rwa [hin r₀ hr₀] at h
 end TimeMonotoneODEs

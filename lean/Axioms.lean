@@ -59,7 +59,14 @@ in the summary of each run. -/
 #print axioms TimeMonotoneODEs.exists_eq_of_fastLines
 #print axioms TimeMonotoneODEs.ae_exists_arrivesFromBelow_of_brownian
 #print axioms TimeMonotoneODEs.ae_not_arrivesFromBelow_of_brownian
-#print axioms TimeMonotoneODEs.ae_exists_arrivesFromBelow_of_rough
+#print axioms TimeMonotoneODEs.SelfSimilarGaussian.ae_exists_arrivesFromBelow
+#print axioms TimeMonotoneODEs.IsFractionalBrownian.ae_exists_arrivesFromBelow
+#print axioms TimeMonotoneODEs.IsFractionalBrownian.ae_forall_not_arrivesFromBelow
+#print axioms TimeMonotoneODEs.IsFractionalBrownian.ae_not_arrivesFromBelow
+#print axioms TimeMonotoneODEs.ae_hasDerivAt_fracIntegral
+#print axioms TimeMonotoneODEs.ae_exists_arrivesFromBelow_of_fracDeriv
+#print axioms TimeMonotoneODEs.ae_not_arrivesFromBelow_of_fracDeriv
+#print axioms TimeMonotoneODEs.ae_forall_not_arrivesFromBelow_of_fracIntegral
 #print axioms TimeMonotoneODEs.not_uniqueFrom_of_not_monotone
 #print axioms TimeMonotoneODEs.not_uniqueFrom_pathField
 #print axioms TimeMonotoneODEs.exists_not_strictBarrierEqRightLim
@@ -76,9 +83,8 @@ in the summary of each run. -/
 #print axioms TimeMonotoneODEs.ae_frequently_brownian_pos
 #print axioms TimeMonotoneODEs.ae_uniqueFrom_of_brownian_below
 #print axioms TimeMonotoneODEs.ae_not_arrivesFromBelow_of_brownian_level
-#print axioms TimeMonotoneODEs.ae_not_arrivesFromBelow_of_rough
-#print axioms TimeMonotoneODEs.generator_rpow_eq_zero
-#print axioms TimeMonotoneODEs.odds_eq
+#print axioms TimeMonotoneODEs.measure_comesToBefore
+#print axioms TimeMonotoneODEs.tendsto_odds
 #print axioms TimeMonotoneODEs.zeroPath_eq_essLimsup_iff
 #print axioms TimeMonotoneODEs.eq_essLimsup_of_normal
 #print axioms TimeMonotoneODEs.eq_zero_of_barrier_eq

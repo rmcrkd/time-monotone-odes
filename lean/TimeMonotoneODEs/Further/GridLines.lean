@@ -160,22 +160,16 @@ theorem eventually_isLine (hw : Continuous w) (hκ : 0 < κ) (hθ : 0 < θ) (hσ
       linarith
     · linarith
 
-/-- If no solution arrives on the zero path at a level in `(x₀, x₀ + X]`, then the solution from
-`(t₀, x₀)` climbs through all these levels, and `f` on the slow lines stays above some `δ > 0`, on
-every fine grid. -/
-theorem exists_lt_gridValue (hw : Continuous w) (hκ : 0 < κ) (hθ : 0 < θ) (hσ : 0 < σ)
-    (hq : 1 < q) (hX : 0 < X) (hr₀ : 0 < r₀)
-    (hno : ∀ ξ ∈ Ioc x₀ (x₀ + X), ∀ τ, v + κ * (θ * τ - ξ) + σ * w ξ = 0 →
-      ¬ ArrivesFromBelow (fun t x ↦ v + κ * (θ * t - x) + σ * w x) τ ξ) :
-    ∃ δ > 0, ∀ᶠ m : ℕ in atTop, ∀ n ≤ m,
-      δ < gridValue (κ * θ * q) κ (X / m) r₀ (gridIncrement w σ x₀ (X / m)) n := by
+/-- Hold the field constant outside the levels `[x₀, x₀ + X]`. Then some solution from `(t₀, x₀)`
+climbs to the level `x₀ + X`, as the field grows without bound in time. -/
+theorem exists_climb (hw : Continuous w) (hκ : 0 < κ) (hθ : 0 < θ) (hX : 0 < X) (t₀ : ℝ) :
+    ∃ T > t₀, ∃ φ : ℝ → ℝ, φ t₀ = x₀ ∧ φ T = x₀ + X ∧ (∀ t ∈ Icc t₀ T, φ t ≤ x₀ + X) ∧
+      ∀ T', ∀ t ∈ Icc t₀ T', HasDerivWithinAt φ ((fun t x ↦ v + κ * (θ * t - x) + σ * w x) t
+        (max x₀ (min (φ t) (x₀ + X)))) (Icc t₀ T') t := by
   have hκθ := mul_pos hκ hθ
   obtain ⟨f, hfdef⟩ : ∃ f : ℝ → ℝ → ℝ, f = fun t x ↦ v + κ * (θ * t - x) + σ * w x := ⟨_, rfl⟩
   have hf : TimeMonotone f := hfdef ▸ timeMonotone_pathField hw hκθ
-  obtain ⟨t₀, ht₀⟩ : ∃ t₀, v + κ * (θ * t₀ - x₀) + σ * w x₀ = r₀ :=
-    ⟨(r₀ - v + κ * x₀ - σ * w x₀) / (κ * θ), by field_simp; ring⟩
-  have hft₀ : f t₀ x₀ = r₀ := by rw [hfdef]; exact ht₀
-  -- a solution for the field held constant outside the levels `[x₀, x₀ + X]`
+  rw [← hfdef]
   have hX' : x₀ ≤ x₀ + X := by linarith
   obtain ⟨φ, hφ₀, hφ⟩ := exists_largest_solution
     (G := fun t y ↦ f t (max x₀ (min y (x₀ + X))))
@@ -186,7 +180,6 @@ theorem exists_lt_gridValue (hw : Continuous w) (hκ : 0 < κ) (hθ : 0 < θ) (h
         hf.continuous.continuousOn
     exact ⟨L, fun t ht y ↦ hL (t, max x₀ (min y (x₀ + X)))
       ⟨ht, le_max_left _ _, max_le hX' (min_le_right _ _)⟩⟩
-  -- it climbs to the level `x₀ + X`, as the field grows without bound in time
   obtain ⟨T, hT, hφT⟩ : ∃ T ≥ t₀, x₀ + X ≤ φ T := by
     obtain ⟨L, hL⟩ := (isCompact_Icc (a := x₀) (b := x₀ + X)).exists_bound_of_continuousOn
       (f := f t₀) (hf.continuous.comp (by fun_prop : Continuous fun y : ℝ ↦ (t₀, y))).continuousOn
@@ -215,6 +208,29 @@ theorem exists_lt_gridValue (hw : Continuous w) (hκ : 0 < κ) (hθ : 0 < θ) (h
   have hcont : ∀ T', ContinuousOn φ (Icc t₀ T') := fun T' t ht ↦ ((hφ T').1 t ht).continuousWithinAt
   obtain ⟨T₁, hT₁, hφT₁, hle⟩ := exists_first_reach (hcont T)
     (show φ t₀ < x₀ + X by linarith) hφT hT
+  exact ⟨T₁, hT₁.1, φ, hφ₀, hφT₁, hle, fun T' ↦ (hφ T').1⟩
+
+/-- If no solution arrives on the zero path at a level in `(x₀, x₀ + X]`, then the solution from
+`(t₀, x₀)` climbs through all these levels, and `f` on the slow lines stays above some `δ > 0`, on
+every fine grid. -/
+theorem exists_lt_gridValue (hw : Continuous w) (hκ : 0 < κ) (hθ : 0 < θ) (hσ : 0 < σ)
+    (hq : 1 < q) (hX : 0 < X) (hr₀ : 0 < r₀)
+    (hno : ∀ ξ ∈ Ioc x₀ (x₀ + X), ∀ τ, v + κ * (θ * τ - ξ) + σ * w ξ = 0 →
+      ¬ ArrivesFromBelow (fun t x ↦ v + κ * (θ * t - x) + σ * w x) τ ξ) :
+    ∃ δ > 0, ∀ᶠ m : ℕ in atTop, ∀ n ≤ m,
+      δ < gridValue (κ * θ * q) κ (X / m) r₀ (gridIncrement w σ x₀ (X / m)) n := by
+  have hκθ := mul_pos hκ hθ
+  obtain ⟨f, hfdef⟩ : ∃ f : ℝ → ℝ → ℝ, f = fun t x ↦ v + κ * (θ * t - x) + σ * w x := ⟨_, rfl⟩
+  have hf : TimeMonotone f := hfdef ▸ timeMonotone_pathField hw hκθ
+  obtain ⟨t₀, ht₀⟩ : ∃ t₀, v + κ * (θ * t₀ - x₀) + σ * w x₀ = r₀ :=
+    ⟨(r₀ - v + κ * x₀ - σ * w x₀) / (κ * θ), by field_simp; ring⟩
+  have hft₀ : f t₀ x₀ = r₀ := by rw [hfdef]; exact ht₀
+  have hX' : x₀ ≤ x₀ + X := by linarith
+  -- a solution for the field held constant outside the levels `[x₀, x₀ + X]`
+  obtain ⟨T₁, hT₁, φ, hφ₀, hφT₁, hle, hφ⟩ :=
+    exists_climb (v := v) (σ := σ) (x₀ := x₀) hw hκ hθ hX t₀
+  rw [← hfdef] at hφ
+  have hcont : ∀ T', ContinuousOn φ (Icc t₀ T') := fun T' t ht ↦ (hφ T' t ht).continuousWithinAt
   -- up to that time the field is positive on it: otherwise it arrives on the zero path
   have hpos : ∀ t ∈ Icc t₀ T₁, 0 < f t (max x₀ (min (φ t) (x₀ + X))) := by
     by_contra! hcon
@@ -228,7 +244,7 @@ theorem exists_lt_gridValue (hw : Continuous w) (hκ : 0 < κ) (hθ : 0 < θ) (h
     obtain ⟨u, hu, hu₀, hbefore⟩ := exists_first_reach (z := 0) hgc (by simpa [hstart] using hr₀)
       (by simpa using hneg) ht₁.1
     have hmono := monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc t₀ u) (hcont u)
-      (fun t ht ↦ ((hφ u).1 t (interior_subset ht)).mono interior_subset)
+      (fun t ht ↦ (hφ u t (interior_subset ht)).mono interior_subset)
       fun t ht ↦ by simpa using hbefore t (interior_subset ht)
     have hge : ∀ t ∈ Icc t₀ u, x₀ ≤ φ t := fun t ht ↦
       hφ₀.ge.trans (hmono (left_mem_Icc.mpr hu.1.le) ht ht.1)
@@ -245,16 +261,16 @@ theorem exists_lt_gridValue (hw : Continuous w) (hκ : 0 < κ) (hθ : 0 < θ) (h
       exact neg_eq_zero.mp hu₀
     · rw [← hfdef]
       exact (arrivesFromBelow_iff hf.continuous).mpr ⟨t₀, hu.1, φ, hφ₀.trans_lt hφu, rfl,
-        fun t ht ↦ by simpa only [hclamp t ht] using (hφ u).1 t ht⟩
+        fun t ht ↦ by simpa only [hclamp t ht] using hφ u t ht⟩
   have hsmono : StrictMonoOn φ (Icc t₀ T₁) := strictMonoOn_of_hasDerivWithinAt_pos
-    (convex_Icc _ _) (hcont T₁) (fun t ht ↦ ((hφ T₁).1 t (interior_subset ht)).mono interior_subset)
+    (convex_Icc _ _) (hcont T₁) (fun t ht ↦ (hφ T₁ t (interior_subset ht)).mono interior_subset)
     fun t ht ↦ hpos t (interior_subset ht)
   have hclamp : ∀ t ∈ Icc t₀ T₁, max x₀ (min (φ t) (x₀ + X)) = φ t := fun t ht ↦ by
     rw [min_eq_left (hle t ht), max_eq_right (hφ₀.ge.trans
-      (hsmono.monotoneOn (left_mem_Icc.mpr hT₁.1.le) ht ht.1))]
+      (hsmono.monotoneOn (left_mem_Icc.mpr hT₁.le) ht ht.1))]
   have hsol : ∀ t ∈ Icc t₀ T₁, HasDerivWithinAt φ (f t (φ t)) (Icc t₀ T₁) t := fun t ht ↦ by
-    simpa only [hclamp t ht] using (hφ T₁).1 t ht
-  obtain ⟨t', ht', hmin⟩ := isCompact_Icc.exists_isMinOn (nonempty_Icc.mpr hT₁.1.le)
+    simpa only [hclamp t ht] using hφ T₁ t ht
+  obtain ⟨t', ht', hmin⟩ := isCompact_Icc.exists_isMinOn (nonempty_Icc.mpr hT₁.le)
     (hf.continuous.comp_continuousOn (continuousOn_id.prodMk (hcont T₁)))
   obtain ⟨δ, hδ⟩ : ∃ δ, δ = f t' (φ t') := ⟨_, rfl⟩
   have hδ₀ : 0 < δ := by simpa only [hδ, hclamp t' ht'] using hpos t' ht'
@@ -282,7 +298,7 @@ theorem exists_lt_gridValue (hw : Continuous w) (hκ : 0 < κ) (hθ : 0 < θ) (h
       constructor
       · linarith [(by positivity : 0 ≤ (i : ℝ) * (X / m))]
       · linarith
-    obtain ⟨t, ht, hφt⟩ := intermediate_value_Icc hT₁.1.le (hcont T₁) hlev
+    obtain ⟨t, ht, hφt⟩ := intermediate_value_Icc hT₁.le (hcont T₁) hlev
     obtain ⟨p, hp⟩ : ∃ p, p = gridCorner q⁻¹ (X / m) t₀ x₀ R := ⟨_, rfl⟩
     have hline : ∀ j < i, IsLine f q q⁻¹ (p j) (p (j + 1)) := fun j hj ↦ by
       rw [hp, hfdef]

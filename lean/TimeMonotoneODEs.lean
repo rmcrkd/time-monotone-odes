@@ -8,17 +8,26 @@ module
 public import TimeMonotoneODEs.Basic
 public import TimeMonotoneODEs.Defs
 public import TimeMonotoneODEs.ForMathlib.Crossing
+public import TimeMonotoneODEs.ForMathlib.FractionalDerivative
+public import TimeMonotoneODEs.ForMathlib.FractionalIntegral
+public import TimeMonotoneODEs.ForMathlib.GaussianProcess
+public import TimeMonotoneODEs.ForMathlib.GaussianRecords
 public import TimeMonotoneODEs.ForMathlib.GaussianStep
+public import TimeMonotoneODEs.ForMathlib.HolderPath
+public import TimeMonotoneODEs.ForMathlib.IntegralL2
 public import TimeMonotoneODEs.ForMathlib.Peano
 public import TimeMonotoneODEs.ForMathlib.Polya
 public import TimeMonotoneODEs.ForMathlib.TaylorBounds
 public import TimeMonotoneODEs.Further.ArrivalTest
 public import TimeMonotoneODEs.Further.BrownianArrivals
 public import TimeMonotoneODEs.Further.BrownianLevels
+public import TimeMonotoneODEs.Further.ComesToBefore
 public import TimeMonotoneODEs.Further.EssLimsup
 public import TimeMonotoneODEs.Further.Examples
 public import TimeMonotoneODEs.Further.Existence
 public import TimeMonotoneODEs.Further.FastReversion
+public import TimeMonotoneODEs.Further.FractionalBrownian
+public import TimeMonotoneODEs.Further.FractionalPaths
 public import TimeMonotoneODEs.Further.GridChain
 public import TimeMonotoneODEs.Further.GridLines
 public import TimeMonotoneODEs.Further.HausdorffLimit
@@ -26,8 +35,11 @@ public import TimeMonotoneODEs.Further.LimitExamples
 public import TimeMonotoneODEs.Further.LimitSharpness
 public import TimeMonotoneODEs.Further.LimitZeroPath
 public import TimeMonotoneODEs.Further.MaximalSolution
+public import TimeMonotoneODEs.Further.Odds
 public import TimeMonotoneODEs.Further.ParabolaTest
 public import TimeMonotoneODEs.Further.RoughArrivals
+public import TimeMonotoneODEs.Further.ScaleDensity
+public import TimeMonotoneODEs.Further.SelfSimilarGaussian
 public import TimeMonotoneODEs.Further.Sharpness
 public import TimeMonotoneODEs.Further.Sharpness.BlockedBelow
 public import TimeMonotoneODEs.Further.Sharpness.BlockedLevel
@@ -95,9 +107,16 @@ Nothing in the main results depends on these. They are in `Further/`.
   (`TimeMonotoneODEs.ae_exists_arrivesFromBelow_of_brownian`,
   `TimeMonotoneODEs.ae_not_arrivesFromBelow_of_brownian`). `Further/GridLines.lean` and
   `Further/GridChain.lean` are its two halves, without and with probability.
-* `Further/RoughArrivals.lean`: the same on rougher random paths, for all parameters, from two
-  estimates that Mathlib does not have for fractional Brownian motion
-  (`TimeMonotoneODEs.ae_exists_arrivesFromBelow_of_rough`).
+* `Further/Odds.lean`: along a solution on a Brownian path, the probability that `f` comes to one
+  value before another, and its limit close to the zero path (`TimeMonotoneODEs.tendsto_odds`).
+  `Further/ComesToBefore.lean` is its part without probability, and `Further/ScaleDensity.lean` the
+  integrals.
+* `Further/FractionalBrownian.lean`, `Further/FractionalPaths.lean`: on fractional Brownian paths,
+  and on fractional derivatives and integrals of a Brownian path, solutions arrive in every interval
+  of levels if the path is rougher than a Brownian one, and nowhere if it is smoother, for all
+  parameters (`TimeMonotoneODEs.IsFractionalBrownian.ae_exists_arrivesFromBelow`,
+  `TimeMonotoneODEs.ae_exists_arrivesFromBelow_of_fracDeriv`). The proof is in
+  `Further/SelfSimilarGaussian.lean` and `Further/RoughArrivals.lean`.
 * `Further/BrownianLevels.lean`: near a given level, a Brownian path falls below every line at once.
   So a start with zero variance has unique solutions, and at a given level no solution arrives
   (`TimeMonotoneODEs.ae_uniqueFrom_of_brownian_below`,
