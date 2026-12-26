@@ -20,79 +20,39 @@ open Set Filter Topology
 
 namespace TimeMonotoneODEs
 
-/-- A continuous function on `[a, b]` which is non-negative at `a` and negative at `b` has a
-zero `r < b` after which it is negative at points arbitrarily close to `r`. -/
-theorem exists_first_crossing {g : ℝ → ℝ} {a b : ℝ} (hg : ContinuousOn g (Icc a b))
-    (ha : 0 ≤ g a) (hb : g b < 0) (hab : a ≤ b) :
-    ∃ r ∈ Ico a b, g r = 0 ∧ ∀ δ > 0, ∃ t ∈ Ioc r b, t < r + δ ∧ g t < 0 := by
-  obtain ⟨S, hS⟩ : ∃ S : Set ℝ, ∀ t, t ∈ S ↔ (t ∈ Icc a b ∧ g t < 0) :=
-    ⟨{t | t ∈ Icc a b ∧ g t < 0}, fun t ↦ Iff.rfl⟩
-  have hSne : S.Nonempty := ⟨b, (hS b).mpr ⟨⟨hab, le_rfl⟩, hb⟩⟩
-  have hSbdd : BddBelow S := ⟨a, fun t ht ↦ ((hS t).mp ht).1.1⟩
-  have hra : a ≤ sInf S := le_csInf hSne fun t ht ↦ ((hS t).mp ht).1.1
-  have hrb : sInf S ≤ b := csInf_le hSbdd ((hS b).mpr ⟨⟨hab, le_rfl⟩, hb⟩)
-  -- `g ≤ 0` at the infimum, a limit of points where `g < 0`
-  have h1 : g (sInf S) ≤ 0 := by
-    have hcl : IsClosed (Icc a b ∩ g ⁻¹' Iic 0) :=
-      hg.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Iic
-    have hsub : S ⊆ Icc a b ∩ g ⁻¹' Iic 0 := fun t ht ↦
-      ⟨((hS t).mp ht).1, le_of_lt ((hS t).mp ht).2⟩
-    exact (closure_minimal hsub hcl (csInf_mem_closure hSne hSbdd)).2
-  -- `0 ≤ g` at the infimum, since `0 ≤ g` before it
-  have h2 : 0 ≤ g (sInf S) := by
-    rcases eq_or_lt_of_le hra with h | h
-    · rw [← h]; exact ha
-    · have hcl : IsClosed (Icc a b ∩ g ⁻¹' Ici 0) :=
-        hg.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici
-      have hsub : Ico a (sInf S) ⊆ Icc a b ∩ g ⁻¹' Ici 0 := by
-        intro t ht
-        refine ⟨⟨ht.1, ht.2.le.trans hrb⟩, ?_⟩
-        by_contra hneg
-        have htS : t ∈ S := (hS t).mpr ⟨⟨ht.1, ht.2.le.trans hrb⟩, not_le.mp hneg⟩
-        exact absurd (csInf_le hSbdd htS) (not_le.mpr ht.2)
-      have hmem : sInf S ∈ closure (Ico a (sInf S)) := by
-        rw [closure_Ico h.ne]; exact ⟨hra, le_rfl⟩
-      exact (closure_minimal hsub hcl hmem).2
-  have h0 : g (sInf S) = 0 := le_antisymm h1 h2
-  have hrltb : sInf S < b := lt_of_le_of_ne hrb (fun h ↦ by rw [h] at h0; linarith)
-  refine ⟨sInf S, ⟨hra, hrltb⟩, h0, fun δ hδ ↦ ?_⟩
-  obtain ⟨t, ht, htδ⟩ := exists_lt_of_csInf_lt hSne (show sInf S < sInf S + δ by linarith)
-  have hgt : g t < 0 := ((hS t).mp ht).2
-  have hlt : sInf S < t :=
-    lt_of_le_of_ne (csInf_le hSbdd ht) (fun h ↦ by rw [h] at h0; linarith)
-  exact ⟨t, ⟨hlt, ((hS t).mp ht).1.2⟩, htδ, hgt⟩
-
+/-- A continuous function on `[a, b]` which is below `z` at `a` and not below it at `b` first
+reaches `z` at a time `u > a`, before which it stays below `z`. -/
+theorem exists_first_reach {g : ℝ → ℝ} {a b z : ℝ} (hg : ContinuousOn g (Icc a b))
+    (ha : g a < z) (hb : z ≤ g b) (hab : a ≤ b) :
+    ∃ u ∈ Ioc a b, g u = z ∧ ∀ t ∈ Icc a u, g t ≤ z := by
+  have hK : IsCompact (Icc a b ∩ g ⁻¹' Ici z) := isCompact_Icc.of_isClosed_subset
+    (hg.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici) inter_subset_left
+  obtain ⟨u, ⟨hu, hzu⟩, hmin⟩ := hK.exists_isLeast ⟨b, ⟨hab, le_rfl⟩, hb⟩
+  obtain ⟨t, ht, htz⟩ := intermediate_value_Icc hu.1 (hg.mono (Icc_subset_Icc_right hu.2))
+    ⟨ha.le, hzu⟩
+  obtain rfl : t = u := ht.2.antisymm (hmin ⟨⟨ht.1, ht.2.trans hu.2⟩, htz.ge⟩)
+  refine ⟨t, ⟨hu.1.lt_of_ne ?_, hu.2⟩, htz, fun s hs ↦ ?_⟩
+  · rintro rfl
+    exact ha.ne htz
+  · by_contra! h
+    exact h.ne' (hs.2.antisymm (hmin ⟨⟨hs.1, hs.2.trans hu.2⟩, h.le⟩) ▸ htz)
 
 /-- A continuous function on `[a, b]` which is non-negative at `a` and negative at `b` has a
 last zero `r < b`, after which it is negative. -/
 theorem exists_last_crossing {g : ℝ → ℝ} {a b : ℝ} (hg : ContinuousOn g (Icc a b))
     (ha : 0 ≤ g a) (hb : g b < 0) (hab : a ≤ b) :
     ∃ r ∈ Ico a b, g r = 0 ∧ ∀ t ∈ Ioc r b, g t < 0 := by
-  obtain ⟨S, hS⟩ : ∃ S : Set ℝ, ∀ t, t ∈ S ↔ (t ∈ Icc a b ∧ 0 ≤ g t) :=
-    ⟨{t | t ∈ Icc a b ∧ 0 ≤ g t}, fun t ↦ Iff.rfl⟩
-  have hSne : S.Nonempty := ⟨a, (hS a).mpr ⟨⟨le_rfl, hab⟩, ha⟩⟩
-  have hSbdd : BddAbove S := ⟨b, fun t ht ↦ ((hS t).mp ht).1.2⟩
-  have hScl : IsClosed S := by
-    have h : S = Icc a b ∩ g ⁻¹' Ici 0 := by ext t; exact hS t
-    rw [h]; exact hg.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici
-  have hrS : sSup S ∈ S := hScl.csSup_mem hSne hSbdd
-  have hrI : sSup S ∈ Icc a b := ((hS _).mp hrS).1
-  have h2 : 0 ≤ g (sSup S) := ((hS _).mp hrS).2
-  have hrb : sSup S < b := lt_of_le_of_ne hrI.2 (fun h ↦ by rw [h] at h2; linarith)
-  have hafter : ∀ t ∈ Ioc (sSup S) b, g t < 0 := by
-    intro t ht
-    by_contra hneg
-    have htS : t ∈ S := (hS t).mpr ⟨⟨hrI.1.trans ht.1.le, ht.2⟩, not_lt.mp hneg⟩
-    exact absurd (le_csSup hSbdd htS) (not_le.mpr ht.1)
-  have h1 : g (sSup S) ≤ 0 := by
-    have hcl : IsClosed (Icc a b ∩ g ⁻¹' Iic 0) :=
-      hg.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Iic
-    have hsub : Ioc (sSup S) b ⊆ Icc a b ∩ g ⁻¹' Iic 0 := fun t ht ↦
-      ⟨⟨hrI.1.trans ht.1.le, ht.2⟩, (hafter t ht).le⟩
-    have hmem : sSup S ∈ closure (Ioc (sSup S) b) := by
-      rw [closure_Ioc hrb.ne]; exact ⟨le_rfl, hrb.le⟩
-    exact (closure_minimal hsub hcl hmem).2
-  exact ⟨sSup S, ⟨hrI.1, hrb⟩, le_antisymm h1 h2, hafter⟩
+  have hK : IsCompact (Icc a b ∩ g ⁻¹' Ici 0) := isCompact_Icc.of_isClosed_subset
+    (hg.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici) inter_subset_left
+  obtain ⟨r, ⟨hr, hr₀⟩, hmax⟩ := hK.exists_isGreatest ⟨a, ⟨le_rfl, hab⟩, ha⟩
+  obtain ⟨t, ht, ht₀⟩ := intermediate_value_Icc' hr.2 (hg.mono (Icc_subset_Icc_left hr.1))
+    ⟨hb.le, hr₀⟩
+  obtain rfl : t = r := (hmax ⟨⟨hr.1.trans ht.1, ht.2⟩, ht₀.ge⟩).antisymm ht.1
+  refine ⟨t, ⟨hr.1, hr.2.lt_of_ne ?_⟩, ht₀, fun s hs ↦ ?_⟩
+  · rintro rfl
+    exact hb.ne ht₀
+  · by_contra! h
+    exact hs.1.not_ge (hmax ⟨⟨hr.1.trans hs.1.le, hs.2⟩, h⟩)
 
 /-- A function with a negative derivative from the left at `u` exceeds its value at `u` just
 before `u`. -/
@@ -115,50 +75,12 @@ theorem gt_left_of_deriv_neg {g : ℝ → ℝ} {d a u : ℝ} (hg : HasDerivWithi
 any smaller slope `k` through `(a, g a)`, just after `a`. -/
 theorem gt_right_of_deriv_gt {g : ℝ → ℝ} {d k a b : ℝ} (hg : HasDerivWithinAt g d (Ico a b) a)
     (hk : k < d) (hab : a < b) : ∃ η > 0, ∀ t ∈ Ioo a (a + η), g a + k * (t - a) < g t := by
-  have hslope := (hasDerivWithinAt_iff_tendsto_slope.mp hg).eventually (lt_mem_nhds hk)
-  obtain ⟨ε, hε, hball⟩ := Metric.mem_nhdsWithin_iff.mp hslope
-  refine ⟨min ε (b - a), lt_min hε (by linarith), fun t ht ↦ ?_⟩
-  have hmem : t ∈ Metric.ball a ε ∩ (Ico a b \ {a}) := by
-    refine ⟨?_, ⟨⟨ht.1.le, by linarith [ht.2, min_le_right ε (b - a)]⟩, ne_of_gt ht.1⟩⟩
-    rw [Metric.mem_ball, Real.dist_eq, abs_lt]
-    constructor <;> linarith [ht.1, ht.2, min_le_left ε (b - a)]
-  have hlt : k < slope g a t := hball hmem
-  rw [slope_def_field, lt_div_iff₀ (by linarith [ht.1])] at hlt
+  have hslope := ((hasDerivWithinAt_iff_tendsto_slope' self_notMem_Ioi).mp
+    (hg.mono_of_mem_nhdsWithin (Ico_mem_nhdsGT hab))).eventually (lt_mem_nhds hk)
+  obtain ⟨u, hu, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp hslope
+  refine ⟨u - a, sub_pos.mpr hu, fun t ht ↦ ?_⟩
+  have hlt : k < slope g a t := hsub ⟨ht.1, by linarith [ht.2]⟩
+  rw [slope_def_field, lt_div_iff₀ (sub_pos.mpr ht.1)] at hlt
   linarith
-
-/-- A continuous function on `[a, b]` which is below `z` at `a` and not below it at `b` first
-reaches `z` at a time `u > a`, before which it stays below `z`. -/
-theorem exists_first_reach {g : ℝ → ℝ} {a b z : ℝ} (hg : ContinuousOn g (Icc a b))
-    (ha : g a < z) (hb : z ≤ g b) (hab : a ≤ b) :
-    ∃ u ∈ Ioc a b, g u = z ∧ ∀ t ∈ Icc a u, g t ≤ z := by
-  obtain ⟨S, hS⟩ : ∃ S : Set ℝ, ∀ t, t ∈ S ↔ (t ∈ Icc a b ∧ z ≤ g t) :=
-    ⟨{t | t ∈ Icc a b ∧ z ≤ g t}, fun t ↦ Iff.rfl⟩
-  have hSne : S.Nonempty := ⟨b, (hS b).mpr ⟨⟨hab, le_rfl⟩, hb⟩⟩
-  have hSbdd : BddBelow S := ⟨a, fun t ht ↦ ((hS t).mp ht).1.1⟩
-  have hScl : IsClosed S := by
-    have h : S = Icc a b ∩ g ⁻¹' Ici z := by ext t; exact hS t
-    rw [h]; exact hg.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Ici
-  have huS : sInf S ∈ S := hScl.csInf_mem hSne hSbdd
-  have huI : sInf S ∈ Icc a b := ((hS _).mp huS).1
-  have hzu : z ≤ g (sInf S) := ((hS _).mp huS).2
-  have hau : a < sInf S := lt_of_le_of_ne huI.1 (fun h ↦ by rw [← h] at hzu; linarith)
-  have hbefore : ∀ t ∈ Ico a (sInf S), g t < z := by
-    intro t ht
-    by_contra hneg
-    have htS : t ∈ S := (hS t).mpr ⟨⟨ht.1, ht.2.le.trans huI.2⟩, not_lt.mp hneg⟩
-    exact absurd (csInf_le hSbdd htS) (not_le.mpr ht.2)
-  -- `g ≤ z` at the infimum, a limit of points where `g < z`
-  have hle : g (sInf S) ≤ z := by
-    have hcl : IsClosed (Icc a b ∩ g ⁻¹' Iic z) :=
-      hg.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Iic
-    have hsub : Ico a (sInf S) ⊆ Icc a b ∩ g ⁻¹' Iic z := fun t ht ↦
-      ⟨⟨ht.1, ht.2.le.trans huI.2⟩, (hbefore t ht).le⟩
-    have hmem : sInf S ∈ closure (Ico a (sInf S)) := by
-      rw [closure_Ico hau.ne]; exact ⟨hau.le, le_rfl⟩
-    exact (closure_minimal hsub hcl hmem).2
-  refine ⟨sInf S, ⟨hau, huI.2⟩, le_antisymm hle hzu, fun t ht ↦ ?_⟩
-  rcases eq_or_lt_of_le ht.2 with h | h
-  · rw [h]; exact hle
-  · exact (hbefore t ⟨ht.1, h⟩).le
 
 end TimeMonotoneODEs

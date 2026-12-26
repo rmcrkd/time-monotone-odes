@@ -34,12 +34,12 @@ Steps 1 to 4 are for a start where $f(\tau, \xi) > 0$.
 
 $$\hat\psi(t) := \psi\big(t + \eta(1 + t - \tau)\big).$$
 
-At $\tau$, $\hat\psi(\tau) \ge \xi = \varphi(\tau)$, because $\psi \ge \xi$. Suppose that $\varphi > \hat\psi$ at some time. Let $r$ be the first time after which this occurs, and write $x_r := \varphi(r) = \hat\psi(r)$ and $\hat r := r + \eta(1 + r - \tau) > r$. By Step 1, $f(r, x_r) = \varphi'(r) \ge 0$, so there are two cases.
+At $\tau$, $\hat\psi(\tau) \ge \xi = \varphi(\tau)$, because $\psi \ge \xi$. If $\varphi \le \hat\psi$ fails later, let $r$ be the last time up to which it holds. Then $\varphi(r) = \hat\psi(r)$; write $y$ for this level, and $\hat r := r + \eta(1 + r - \tau) > r$. There are two cases.
 
-- If $f(r, x_r) > 0$, then by (N) $\hat\psi'(r) = (1 + \eta) f(\hat r, x_r) > f(r, x_r) = \varphi'(r)$. So $\hat\psi > \varphi$ just after $r$. This is a contradiction.
-- If $f(r, x_r) = 0$, then also $f(\hat r, x_r) = 0$; otherwise $\hat\psi'(r) > 0 = \varphi'(r)$, and the same contradiction follows. By (N), $f(\cdot, x_r) = 0$ on $[r, \hat r]$. So $\overline{\varphi} \le x_r$ there, and $\varphi \le x_r \le \hat\psi$ on $[r, \hat r]$, because $\hat\psi$ is non-decreasing (Step 1). This is a contradiction.
+- If $f(\hat r, y) > 0$, the copy is strictly faster: by (N), $\hat\psi'(r) = (1 + \eta) f(\hat r, y) > f(\hat r, y) \ge f(r, y) = \varphi'(r)$. So $\varphi < \hat\psi$ just after $r$.
+- If $f(\hat r, y) \le 0$, then by (N), $f(\cdot, y) \le 0$ up to $\hat r$, so $\overline{\varphi} \le y$ there. So $\varphi \le y = \hat\psi(r) \le \hat\psi$ on $[r, \hat r]$, because $\hat\psi$ is non-decreasing (Step 1).
 
-So $\varphi \le \hat\psi$. Let $\eta \to 0$: then $\varphi \le \psi$. By symmetry, $\varphi = \psi$.
+In both cases $\varphi \le \hat\psi$ just after $r$. This is a contradiction, so $\varphi \le \hat\psi$. Let $\eta \to 0$: then $\varphi \le \psi$. By symmetry, $\varphi = \psi$.
 
 **Step 3 (lower bound).** Suppose $\varphi(t_1) < \xi$, and let $r < t_1$ be the last time before $t_1$ with $\varphi(r) = \xi$. By (N), $\varphi'(r) = f(r, \xi) \ge f(\tau, \xi) > 0$. So $\varphi > \xi$ just after $r$. This is a contradiction.
 

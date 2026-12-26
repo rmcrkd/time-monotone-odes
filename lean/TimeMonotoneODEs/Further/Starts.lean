@@ -306,8 +306,7 @@ theorem positiveBelowStart_of_arrives (hf : TimeMonotone f) (h : ArrivesFromBelo
     PositiveBelowStart f τ ξ := by
   obtain ⟨t₀, x₀, T, φ, hφ, hτ, hx₀, rfl⟩ := h
   have hsub : Icc t₀ τ ⊆ Ico t₀ T := fun t ht ↦ ⟨ht.1, ht.2.trans_lt hτ.2⟩
-  have cφ : ContinuousOn φ (Icc t₀ τ) :=
-    fun t ht ↦ (hφ.deriv t (hsub ht)).continuousWithinAt.mono hsub
+  have cφ : ContinuousOn φ (Icc t₀ τ) := hφ.continuousOn.mono hsub
   -- a level `y` with `f τ y ≤ 0` is a critical value: where the solution first comes to `y`,
   -- `0 ≤ f u y ≤ f τ y ≤ 0`
   have hnull : volume {y | y ∈ Ioo x₀ (φ τ) ∧ f τ y ≤ 0} = 0 := by
@@ -331,7 +330,7 @@ theorem ArrivesFromBelow.eventually_nonneg (hf : TimeMonotone f) (h : ArrivesFro
   have hsub : Icc t₀ τ ⊆ Ico t₀ T := fun t ht ↦ ⟨ht.1, ht.2.trans_lt hτ.2⟩
   filter_upwards [Ioo_mem_nhdsLT hx₀] with y hy
   obtain ⟨u, hu, hφu, hbelow⟩ := exists_first_reach
-    (fun t ht ↦ (hφ.deriv t (hsub ht)).continuousWithinAt.mono hsub)
+    (hφ.continuousOn.mono hsub)
     (by rw [hφ.init]; exact hy.1) (by rw [hφτ]; exact hy.2.le) hτ.1.le
   exact (nonneg_of_arrives_from_below hφ (hsub ⟨hu.1.le, hu.2⟩) le_rfl hu.1 hφu hbelow).trans
     (hf.mono y hu.2)

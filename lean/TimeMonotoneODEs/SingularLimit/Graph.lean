@@ -106,53 +106,50 @@ theorem eventually_exists_mem_graph (hinit : ∀ᶠ i in l, φ i τ = ξ)
   rw [Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq, abs_lt, abs_lt]
   exact ⟨⟨by linarith [hs.2], by linarith [hs.1]⟩, ⟨by linarith, by linarith⟩⟩
 
-/-- A cluster point of points of the graphs is on the completed graph. -/
-theorem mem_completedGraph_of_mapClusterPt {l' : Filter ι} (hl : l' ≤ l)
-    (hξ : ∀ᶠ i in l, ∀ t ≥ τ, (ξ : EReal) ≤ φ i t) (hmono : ∀ᶠ i in l, MonotoneOn (φ i) (Ici τ))
-    (hψ : Monotone ψ)
+/-- Close to a point off the completed graph, the graphs have in the end no points. -/
+theorem exists_nhds_eventually_disjoint_graph (hξ : ∀ᶠ i in l, ∀ t ≥ τ, (ξ : EReal) ≤ φ i t)
+    (hmono : ∀ᶠ i in l, MonotoneOn (φ i) (Ici τ)) (hψ : Monotone ψ)
     (hlow : ∀ t > τ, ∀ y : ℝ, (y : EReal) < ψ t → ∀ᶠ i in l, (y : EReal) < φ i t)
     (hup : ∀ s > τ, ∀ t > s, ∀ y : ℝ, ψ t < y → ∀ᶠ i in l, φ i s ≤ y)
-    {q : ι → ℝ × ℝ} (hq : ∀ᶠ i in l', q i ∈ graph (φ i) τ) {p : ℝ × ℝ}
-    (hp : MapClusterPt p l' q) : p ∈ completedGraph ψ τ ξ := by
-  have hfreq {U : Set (ℝ × ℝ)} (hU : IsOpen U) (hpU : p ∈ U) : ∃ᶠ i in l', q i ∈ U :=
-    hp.frequently (hU.mem_nhds hpU)
-  have hτ : τ ≤ p.1 := by
-    by_contra h
-    obtain ⟨i, hi, hiq⟩ := ((hfreq (isOpen_lt continuous_fst continuous_const)
-      (not_le.mp h)).and_eventually hq).exists
-    exact absurd hiq.1 (not_le.mpr hi)
-  refine ⟨hτ, ?_, fun s hs ↦ ?_, fun s hs ↦ ?_⟩
-  · by_contra h
-    obtain ⟨i, ⟨hi, hiq⟩, hiξ⟩ := (((hfreq (isOpen_lt continuous_snd continuous_const)
-      (not_le.mp h)).and_eventually hq).and_eventually (hξ.filter_mono hl)).exists
-    have h1 := hiξ _ hiq.1
-    rw [hiq.2, EReal.coe_le_coe_iff] at h1
-    exact absurd h1 (not_le.mpr hi)
-  · by_contra h
-    obtain ⟨y, hy₁, hy₂⟩ := EReal.lt_iff_exists_real_btwn.mp (not_le.mp h)
+    {p : ℝ × ℝ} (hp : p ∉ completedGraph ψ τ ξ) :
+    ∃ U ∈ 𝓝 p, ∀ᶠ i in l, Disjoint U (graph (φ i) τ) := by
+  simp only [disjoint_left]
+  by_cases hτ : τ ≤ p.1; swap
+  · exact ⟨_, (isOpen_lt continuous_fst continuous_const).mem_nhds (not_le.mp hτ),
+      .of_forall fun i q hq hqg ↦ hqg.1.not_gt hq⟩
+  by_cases hξp : ξ ≤ p.2; swap
+  · refine ⟨_, (isOpen_lt continuous_snd continuous_const).mem_nhds (not_le.mp hξp),
+      hξ.mono fun i hi q hq hqg ↦ ?_⟩
+    have := hi _ hqg.1
+    rw [hqg.2, EReal.coe_le_coe_iff] at this
+    exact this.not_gt hq
+  by_cases hbefore : ∀ s ∈ Ico τ p.1, ψ s ≤ p.2
+  · -- after some time `s > p.1`, the path `ψ` is below `p.2`
+    obtain ⟨s, hs, hsp⟩ : ∃ s > p.1, ψ s < p.2 := by
+      by_contra! h
+      exact hp ⟨hτ, hξp, hbefore, h⟩
+    obtain ⟨y, hy₁, hy₂⟩ := EReal.lt_iff_exists_real_btwn.mp hsp
+    obtain ⟨u, hu₁, hu₂⟩ := exists_between hs
+    refine ⟨_, ((isOpen_lt continuous_fst continuous_const).inter
+      (isOpen_lt continuous_const continuous_snd)).mem_nhds
+        ⟨hu₁, EReal.coe_lt_coe_iff.mp hy₂⟩, ?_⟩
+    filter_upwards [hup u (hτ.trans_lt hu₁) s hu₂ y hy₁, hmono] with i hi hm q hq hqg
+    have := (hm hqg.1 (hτ.trans hu₁.le) hq.1.le).trans hi
+    rw [hqg.2, EReal.coe_le_coe_iff] at this
+    exact this.not_gt hq.2
+  · -- at some time `s < p.1`, the path `ψ` is above `p.2`
+    push Not at hbefore
+    obtain ⟨s, hs, hsp⟩ := hbefore
+    obtain ⟨y, hy₁, hy₂⟩ := EReal.lt_iff_exists_real_btwn.mp hsp
     obtain ⟨u, hu₁, hu₂⟩ := exists_between hs.2
     have hτu := hs.1.trans_lt hu₁
-    obtain ⟨i, ⟨⟨hi, hiq⟩, hiu⟩, him⟩ := (((hfreq
-      ((isOpen_lt continuous_const continuous_fst).inter
-        (isOpen_lt continuous_snd continuous_const))
-      ⟨hu₂, EReal.coe_lt_coe_iff.mp hy₁⟩).and_eventually hq).and_eventually
-      ((hlow u hτu y (hy₂.trans_le (hψ hu₁.le))).filter_mono hl)).and_eventually
-      (hmono.filter_mono hl) |>.exists
-    have h1 := hiu.trans_le (him hτu.le hiq.1 (le_of_lt hi.1))
-    rw [hiq.2, EReal.coe_lt_coe_iff] at h1
-    exact lt_asymm h1 hi.2
-  · by_contra h
-    obtain ⟨y, hy₁, hy₂⟩ := EReal.lt_iff_exists_real_btwn.mp (not_le.mp h)
-    obtain ⟨u, hu₁, hu₂⟩ := exists_between hs
-    have hτu := hτ.trans_lt hu₁
-    obtain ⟨i, ⟨⟨hi, hiq⟩, hiu⟩, him⟩ := (((hfreq
-      ((isOpen_lt continuous_fst continuous_const).inter
-        (isOpen_lt continuous_const continuous_snd))
-      ⟨hu₁, EReal.coe_lt_coe_iff.mp hy₂⟩).and_eventually hq).and_eventually
-      ((hup u hτu s hu₂ y hy₁).filter_mono hl)).and_eventually (hmono.filter_mono hl) |>.exists
-    have h1 := (him hiq.1 hτu.le (le_of_lt hi.1)).trans hiu
-    rw [hiq.2, EReal.coe_le_coe_iff] at h1
-    exact absurd h1 (not_le.mpr hi.2)
+    refine ⟨_, ((isOpen_lt continuous_const continuous_fst).inter
+      (isOpen_lt continuous_snd continuous_const)).mem_nhds
+        ⟨hu₂, EReal.coe_lt_coe_iff.mp hy₁⟩, ?_⟩
+    filter_upwards [hlow u hτu y (hy₂.trans_le (hψ hu₁.le)), hmono] with i hi hm q hq hqg
+    have := hi.trans_le (hm hτu.le hqg.1 hq.1.le)
+    rw [hqg.2, EReal.coe_lt_coe_iff] at this
+    exact this.not_gt hq.2
 
 /-- Continuous non-decreasing paths from `(τ, ξ)` whose lower limits are at least `ψ`, and whose
 upper limits are at most `ψ` at any later time, converge as graphs to the completed graph of `ψ`. -/
@@ -168,31 +165,21 @@ theorem tendstoAttouchWets_graph (hinit : ∀ᶠ i in l, φ i τ = ξ)
   have hne : (completedGraph ψ τ ξ).Nonempty :=
     ⟨(τ, ξ), le_rfl, le_rfl, fun s hs ↦ absurd hs.2 hs.1.not_gt, fun s _ ↦ hξψ s⟩
   refine tendstoAttouchWets_of_tendsto fun p ↦ tendsto_order.2 ⟨fun a ha ↦ ?_, fun a ha ↦ ?_⟩
-  · -- otherwise points of the graphs within `a` of `p` have a cluster point on the completed graph
-    by_contra hcon
-    have hfreq : ∃ᶠ i in l, ∃ q ∈ graph (φ i) τ,
-        dist p q ≤ (a + infDist p (completedGraph ψ τ ξ)) / 2 := by
-      refine ((not_eventually.mp hcon).and_eventually hinit).mono fun i ⟨hi, hiτ⟩ ↦ ?_
-      obtain ⟨q, hq, hpq⟩ := (infDist_lt_iff (s := graph (φ i) τ) ⟨(τ, ξ), le_rfl, hiτ⟩).mp
-        ((not_lt.mp hi).trans_lt (by linarith : a < (a + infDist p (completedGraph ψ τ ξ)) / 2))
-      exact ⟨q, hq, hpq.le⟩
-    set P := fun i ↦ ∃ q ∈ graph (φ i) τ, dist p q ≤ (a + infDist p (completedGraph ψ τ ξ)) / 2
-    have : NeBot (l ⊓ 𝓟 {i | P i}) := frequently_mem_iff_neBot.mp hfreq
-    have hex : ∀ i, ∃ q, P i → q ∈ graph (φ i) τ ∧
-        dist p q ≤ (a + infDist p (completedGraph ψ τ ξ)) / 2 := fun i ↦ by
-      by_cases h : P i
-      · exact ⟨h.choose, fun _ ↦ h.choose_spec⟩
-      · exact ⟨p, fun h' ↦ absurd h' h⟩
-    choose q hq using hex
-    have hqP : ∀ᶠ i in l ⊓ 𝓟 {i | P i}, P i := mem_inf_of_right (mem_principal_self _)
-    obtain ⟨z, hz, hzq⟩ := (isCompact_closedBall p
-      ((a + infDist p (completedGraph ψ τ ξ)) / 2)).exists_mapClusterPt (f := l ⊓ 𝓟 {i | P i})
-      (u := q) (le_principal_iff.mpr (hqP.mono fun i hi ↦ by
-        rw [mem_closedBall, dist_comm]; exact (hq i hi).2))
-    have h1 := infDist_le_dist_of_mem (x := p) (mem_completedGraph_of_mapClusterPt inf_le_left hξ
-      hmono hψ hlow hup (hqP.mono fun i hi ↦ (hq i hi).1) hzq)
-    rw [mem_closedBall, dist_comm] at hz
-    linarith
+  · -- a closed ball off the completed graph is compact, so in the end it does not meet the graphs
+    obtain ⟨ρ, haρ, hρ⟩ := exists_between ha
+    have hball : ∀ᶠ i in l, Disjoint (closedBall p ρ) (graph (φ i) τ) :=
+      (isCompact_closedBall p ρ).induction_on (p := fun s ↦ ∀ᶠ i in l, Disjoint s (graph (φ i) τ))
+        (by simp) (fun s t hst ht ↦ ht.mono fun i hi ↦ hi.mono_left hst)
+        (fun s t hs ht ↦ (hs.and ht).mono fun i hi ↦ disjoint_union_left.mpr hi) fun z hz ↦ by
+          have hzA : z ∉ completedGraph ψ τ ξ := fun h ↦
+            ((infDist_le_dist_of_mem h).trans (mem_closedBall'.mp hz)).not_gt hρ
+          obtain ⟨U, hU, h⟩ :=
+            exists_nhds_eventually_disjoint_graph hξ hmono hψ hlow hup hzA
+          exact ⟨U, mem_nhdsWithin_of_mem_nhds hU, h⟩
+    filter_upwards [hball, hinit] with i hi hiτ
+    refine haρ.trans_le ((le_infDist (s := graph (φ i) τ) ⟨(τ, ξ), le_rfl, hiτ⟩).mpr fun q hq ↦ ?_)
+    by_contra! h
+    exact disjoint_left.mp hi (mem_closedBall'.mpr h.le) hq
   · obtain ⟨q, hq, hpq⟩ := (infDist_lt_iff hne).mp ha
     filter_upwards [eventually_exists_mem_graph hinit hcont hlow hup hq (sub_pos.mpr hpq)]
       with i ⟨z, hz, hqz⟩

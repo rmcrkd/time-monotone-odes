@@ -50,22 +50,14 @@ theorem le_of_strict_supersolution {χ ψ ψ' : ℝ → ℝ} {a b ε : ℝ} (hε
     (hχ : ∀ s ∈ Icc a b, HasDerivWithinAt χ (G s (χ s)) (Icc a b) s)
     (hψ : ∀ s ∈ Icc a b, HasDerivWithinAt ψ (ψ' s) (Icc a b) s ∧ G s (ψ s) + ε ≤ ψ' s)
     (h₀ : χ a ≤ ψ a) {t : ℝ} (ht : t ∈ Icc a b) : χ t ≤ ψ t := by
-  by_contra hcon
-  have hd : ∀ s ∈ Icc a b, HasDerivWithinAt (fun s ↦ ψ s - χ s) (ψ' s - G s (χ s)) (Icc a b) s :=
-    fun s hs ↦ (hψ s hs).1.fun_sub (hχ s hs)
-  obtain ⟨r, hr, hr0, hneg⟩ := exists_first_crossing (g := fun s ↦ ψ s - χ s)
-    (fun s hs ↦ (hd s ⟨hs.1, hs.2.trans ht.2⟩).continuousWithinAt.mono
-      (Icc_subset_Icc_right ht.2)) (by simpa using h₀) (by simpa using hcon) ht.1
-  have hrb : r < b := hr.2.trans_le ht.2
-  have hrI : r ∈ Icc a b := ⟨hr.1, hrb.le⟩
-  have heq : ψ r = χ r := sub_eq_zero.mp hr0
-  -- at the first crossing `r` the supersolution is steeper
-  obtain ⟨η, hη, hup⟩ := gt_right_of_deriv_gt (k := 0)
-    ((hd r hrI).mono fun s hs ↦ (⟨hr.1.trans hs.1, hs.2.le⟩ : s ∈ Icc a b))
-    (by have := (hψ r hrI).2; rw [heq] at this; linarith) hrb
-  obtain ⟨s, hs, hsη, hsneg⟩ := hneg η hη
-  have := hup s ⟨hs.1, hsη⟩
-  simp only [heq, sub_self, zero_mul, add_zero] at this
+  refine image_le_of_deriv_right_lt_deriv_boundary' (f' := fun s ↦ G s (χ s)) (B' := ψ')
+    (fun s hs ↦ (hχ s hs).continuousWithinAt)
+    (fun s hs ↦ (hχ s (Ico_subset_Icc_self hs)).mono_of_mem_nhdsWithin (Icc_mem_nhdsGE_of_mem hs))
+    h₀ (fun s hs ↦ (hψ s hs).1.continuousWithinAt) (fun s hs ↦
+      (hψ s (Ico_subset_Icc_self hs)).1.mono_of_mem_nhdsWithin (Icc_mem_nhdsGE_of_mem hs))
+    (fun s hs h ↦ ?_) ht
+  have := (hψ s (Ico_subset_Icc_self hs)).2
+  rw [← h] at this
   linarith
 
 /-- A continuous field that is bounded for bounded times has a largest solution for all times. -/

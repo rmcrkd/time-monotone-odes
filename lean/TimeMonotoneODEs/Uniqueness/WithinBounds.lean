@@ -84,8 +84,7 @@ value of the solution, as `0 ≤ f u z ≤ f m z ≤ 0` where it first reaches `
 theorem IsSolution.volume_nonpos_levels (hf : TimeMonotone f) (hφ : IsSolution f τ ξ T φ) {m : ℝ}
     (hm : m ∈ Ico τ T) : volume {z | z ∈ Ioo ξ (φ m) ∧ f m z ≤ 0} = 0 := by
   have hsub : Icc τ m ⊆ Ico τ T := fun t ht ↦ ⟨ht.1, ht.2.trans_lt hm.2⟩
-  have cφ : ContinuousOn φ (Icc τ m) :=
-    fun t ht ↦ (hφ.deriv t (hsub ht)).continuousWithinAt.mono hsub
+  have cφ : ContinuousOn φ (Icc τ m) := hφ.continuousOn.mono hsub
   refine measure_mono_null (fun z hz ↦ ?_) (volume_critical_values hφ hsub)
   obtain ⟨u, hu, hφu, hbelow⟩ :=
     exists_first_reach cφ (by rw [hφ.init]; exact hz.1.1) hz.1.2.le hm.1
@@ -99,9 +98,8 @@ already above `y`, and `f m ·` is positive at almost every level of `(ξ, φ m)
 theorem IsSolution.exists_volume_nonpos_levels (hf : TimeMonotone f) (hφ : IsSolution f τ ξ T φ)
     {t₁ y : ℝ} (ht₁ : t₁ ∈ Ico τ T) (hξy : ξ ≤ y) (hy : y < φ t₁) :
     ∃ m ∈ Ioo τ t₁, y < φ m ∧ volume {z | z ∈ Ioo ξ (φ m) ∧ f m z ≤ 0} = 0 := by
-  have cφ : ContinuousOn φ (Ico τ T) := fun t ht ↦ (hφ.deriv t ht).continuousWithinAt
   obtain ⟨m, hm, hφm, -⟩ := exists_first_reach (z := (y + φ t₁) / 2)
-    (cφ.mono fun t ht ↦ ⟨ht.1, ht.2.trans_lt ht₁.2⟩) (by rw [hφ.init]; linarith)
+    (hφ.continuousOn.mono fun t ht ↦ ⟨ht.1, ht.2.trans_lt ht₁.2⟩) (by rw [hφ.init]; linarith)
     (by linarith) ht₁.1
   have hmt₁ : m < t₁ := lt_of_le_of_ne hm.2 (by rintro rfl; linarith)
   exact ⟨m, ⟨hm.1, hmt₁⟩, by linarith, hφ.volume_nonpos_levels hf ⟨hm.1.le, hmt₁.trans ht₁.2⟩⟩
@@ -154,8 +152,7 @@ the field is positive: the other levels are critical values. -/
 theorem IsSolution.ae_exists_pos (hφ : IsSolution f τ ξ T φ) {s : ℝ} (hs : s ∈ Ico τ T) :
     ∀ᵐ z, z ∈ Ioo ξ (φ s) → ∃ t ∈ Ioc τ s, φ t = z ∧ 0 < f t z := by
   have hsub : Icc τ s ⊆ Ico τ T := fun t ht ↦ ⟨ht.1, ht.2.trans_lt hs.2⟩
-  have cφ : ContinuousOn φ (Icc τ s) :=
-    fun t ht ↦ (hφ.deriv t (hsub ht)).continuousWithinAt.mono hsub
+  have cφ : ContinuousOn φ (Icc τ s) := hφ.continuousOn.mono hsub
   filter_upwards [measure_eq_zero_iff_ae_notMem.mp (volume_critical_values hφ hsub)] with z hz hzI
   obtain ⟨u, hu, hφu, hbelow⟩ := exists_first_reach cφ (by rw [hφ.init]; exact hzI.1) hzI.2.le hs.1
   have h₀ := nonneg_of_arrives_from_below hφ (hsub (Ioc_subset_Icc_self hu)) le_rfl hu.1 hφu hbelow

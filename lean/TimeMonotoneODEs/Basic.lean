@@ -97,6 +97,9 @@ section bounds
 
 variable {T : ℝ} {φ : ℝ → ℝ}
 
+theorem IsSolution.continuousOn (hφ : IsSolution f τ ξ T φ) : ContinuousOn φ (Ico τ T) :=
+  fun t ht ↦ (hφ.deriv t ht).continuousWithinAt
+
 /-- Along a solution within the bounds the field is non-negative. -/
 theorem nonneg_of_withinBounds (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ)
     (hW : WithinBounds f τ ξ T φ) {t : ℝ} (ht : t ∈ Ico τ T) : 0 ≤ f t (φ t) :=
@@ -115,8 +118,8 @@ theorem IsSolution.nonneg_start {g : ℝ → ℝ → ℝ} (hφ : IsSolution g τ
 /-- A solution along which the field is non-negative is non-decreasing. -/
 theorem IsSolution.monotoneOn (hφ : IsSolution f τ ξ T φ)
     (hnn : ∀ t ∈ Ico τ T, 0 ≤ f t (φ t)) : MonotoneOn φ (Ico τ T) := by
-  refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ico τ T)
-    (fun t ht ↦ (hφ.deriv t ht).continuousWithinAt) (f' := fun t ↦ f t (φ t)) ?_ ?_
+  refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ico τ T) hφ.continuousOn
+    (f' := fun t ↦ f t (φ t)) ?_ ?_
   · intro t ht
     rw [interior_Ico] at ht ⊢
     exact (hφ.deriv t (Ioo_subset_Ico_self ht)).mono Ioo_subset_Ico_self
