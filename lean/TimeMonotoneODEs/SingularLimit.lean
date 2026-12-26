@@ -45,8 +45,7 @@ theorem singularLimit_bounds (h : SingularFamily f τ ξ g φ) (ht : τ < t) :
   · refine le_of_forall_lt fun a ha ↦ ?_
     obtain ⟨x, hax, hx⟩ := EReal.lt_iff_exists_real_btwn.mp ha
     exact hax.trans_le (le_liminf_of_le (h := (h.eventually_lt ht hx).mono fun ε hε ↦ hε.le))
-  · refine le_sInf ?_
-    rintro _ ⟨x, ⟨hξx, hx⟩, rfl⟩
+  · refine le_iInf₂ fun x ⟨hξx, hx⟩ ↦ ?_
     exact limsup_le_of_le (h := h.eventually_le ht.le hξx hx)
 
 /-- **Result 2, at each time.** Under (C), the solutions tend to the barrier wherever it is

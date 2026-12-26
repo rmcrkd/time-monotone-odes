@@ -220,7 +220,7 @@ theorem exists_isMaximalSolution (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ) :
     filter_upwards [(hcont n t ht).eventually (gt_mem_nhds hn), self_mem_nhdsWithin]
       with s hs hτs using hfin hτs hs
   refine ⟨φ, ⟨?_, fun t ht ↦ ?_, fun t ht x hx ↦ ?_, fun s hs hinf t hst ↦ ?_⟩, fun t ht ↦
-    ⟨hξ ht, le_sInf ?_⟩⟩
+    ⟨hξ ht, le_iInf₂ fun y hy ↦ ?_⟩⟩
   · rw [hfin (n := 1) le_rfl (by rw [huτ]; simp), huτ]
   · by_cases h : φ t = ⊤
     · -- `u n t ≥ ξ + n` for every `n`, so near `t` the path is above every level
@@ -250,8 +250,7 @@ theorem exists_isMaximalSolution (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ) :
     obtain ⟨n, hn⟩ := hfin' h
     have hsn := (humono n hs (hs.trans hst) hst).trans_lt hn
     exact EReal.coe_ne_top _ ((hfin hs hsn).symm.trans hs')
-  · rintro _ ⟨y, hy, rfl⟩
-    obtain ⟨n, hn⟩ := exists_nat_gt (y - ξ)
+  · obtain ⟨n, hn⟩ := exists_nat_gt (y - ξ)
     have h := (hu n t).2.2 t ⟨ht, le_rfl⟩ y ⟨hy.1, by linarith⟩ hy.2
     rw [hfin ht (by linarith : u n t < ξ + n)]
     exact EReal.coe_le_coe_iff.mpr h

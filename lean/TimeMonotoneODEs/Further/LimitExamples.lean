@@ -71,7 +71,7 @@ theorem exists_two_limits : ∃ (f : ℝ → ℝ → ℝ) (φ ψ : ℝ → ℝ �
   · refine hψ.tendsto_of_eventually_lt ht (EReal.le_of_forall_lt_iff_le.mp fun z hz ↦ ?_)
       fun x hx ↦ ?_
     · have hz2 := EReal.coe_lt_coe_iff.mp hz
-      refine sInf_le ⟨z, ⟨by linarith, ?_⟩, rfl⟩
+      refine strictBarrier_le (by linarith) ?_
       rw [hf]
       exact mul_neg_of_pos_of_neg (by nlinarith) (by linarith)
     · have hsmall : Tendsto (fun ε : ℝ ↦ √ε * (x - 0)) (𝓝[>] 0) (𝓝 (√0 * (x - 0))) :=
@@ -127,7 +127,7 @@ theorem exists_two_limits_at_jump : ∃ (f : ℝ → ℝ → ℝ) (φ ψ : ℝ �
   · refine hψ.tendsto_of_eventually_lt one_pos (EReal.le_of_forall_lt_iff_le.mp fun z hz ↦ ?_)
       fun x hx ↦ ?_
     · have hz2 := EReal.coe_lt_coe_iff.mp hz
-      refine sInf_le ⟨z, ⟨by linarith, ?_⟩, rfl⟩
+      refine strictBarrier_le (by linarith) ?_
       have : 1 < min z (max (2 - z) (z - 1)) :=
         lt_min (by linarith) ((by linarith : 1 < z - 1).trans_le (le_max_right _ _))
       rw [hf]
@@ -165,8 +165,7 @@ theorem exists_not_strictBarrierEqRightLim : ∃ f : ℝ → ℝ → ℝ, TimeMo
     ((monotone_barrier hfm).rightLim_le zero_lt_one).trans
       (barrier_le zero_le_one (by simp [hf]))
   have h₂ : ((2 : ℝ) : EReal) ≤ strictBarrier f 0 0 := by
-    refine le_sInf ?_
-    rintro _ ⟨x, ⟨-, hx⟩, rfl⟩
+    refine le_iInf₂ fun x ⟨_, hx⟩ ↦ ?_
     refine EReal.coe_le_coe_iff.mpr (le_of_not_ge fun hx2 ↦ hx.not_ge ?_)
     rw [hf]
     exact mul_nonneg (sq_nonneg _) (by linarith)
@@ -196,7 +195,7 @@ theorem exists_not_tendsto_zeroPath : ∃ (f : ℝ → ℝ → ℝ) (g : ℝ →
         ((monotone_barrier (hgm 0)).le_rightLim le_rfl)
     obtain ⟨x, hx, hxc⟩ := EReal.lt_iff_exists_real_btwn.mp (h₁.trans_lt hc)
     have hx1 := EReal.coe_lt_coe_iff.mp hx
-    exact lt_of_le_of_lt (sInf_le ⟨x, ⟨by linarith, by rw [hg]; linarith⟩, rfl⟩) hxc
+    exact lt_of_le_of_lt (strictBarrier_le (by linarith) (by rw [hg]; linarith)) hxc
   · have h₁ : zeroPath (g 0) 1 = ⊤ :=
       EReal.eq_top_iff_forall_lt _ |>.mpr fun y ↦ (EReal.coe_lt_coe_iff.mpr (lt_add_one y)).trans_le
         (le_zeroPath (by simp [hg]))

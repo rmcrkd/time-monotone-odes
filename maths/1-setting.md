@@ -54,5 +54,5 @@ The definitions are in [Defs.lean](../lean/TimeMonotoneODEs/Defs.lean), in the o
 
 - `Monotone f` uses the pointwise order on functions: $s \le t$ gives $f(s, x) \le f(t, x)$ at every level $x$, which is (N).
 - $T$ is finite; a solution over $[\tau, \infty)$ is one over every $[\tau, T)$. Lean asks only for the derivative. It is continuous, as $f$ and $\varphi$ are, so $\varphi$ is $C^1$.
-- `zeroPath` and `barrier` take values in `EReal`, that is, in $[-\infty, \infty]$; `(↑) '' S` is the set `S` of real numbers as a subset of it.
+- `zeroPath` and `barrier` take values in `EReal`, that is, in $[-\infty, \infty]$.
 - `essLimsup` is the upper limit along `𝓝[≠] x ⊓ ae volume`: near $x$, not at $x$, ignoring null sets.

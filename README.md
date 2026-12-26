@@ -11,7 +11,7 @@ Two results on the scalar initial value problem
 
 $$x' = f(t, x), \qquad x(\tau) = \xi,$$
 
-for a continuous field $f$ that is non-decreasing in time and has no regularity in $x$. Both are proved in Lean 4 with Mathlib, and explained in [maths/](maths/) with proofs on paper and figures. Each section on the mathematics ends with the same in Lean; the text can be read without it.
+for a continuous field $f$ that is non-decreasing in time and has no regularity in $x$. Both are proved in Lean 4 with Mathlib, and explained in [maths/](maths/) with proofs on paper and figures. Each section on the mathematics ends with the same in Lean.
 
 To the best of my knowledge, both results are new in this generality; known special cases are in [maths/6-literature.md](maths/6-literature.md). Corrections are welcome.
 
@@ -21,15 +21,13 @@ To the best of my knowledge, both results are new in this generality; known spec
 - The **barrier** $\overline{\varphi}(t) := \inf\lbrace x \ge \xi : f(t, x) \le 0 \rbrace$ is the first level at or above the start where the field is not positive (dashed in the figures). The **strict barrier** $\overline\varphi^\ast$ is the same with $f < 0$ in place of $f \le 0$. Both may be infinite.
 
 ```lean
--- the field, written `f t x`, and the start
 variable (f : ℝ → ℝ → ℝ) (τ ξ : ℝ)
 
--- `EReal` is [-∞, ∞], and `(↑) '' S` is the set `S` of real numbers as a subset of it
-def zeroPath (x : ℝ) : EReal := sSup ((↑) '' {t : ℝ | f t x ≤ 0})
+def zeroPath (x : ℝ) : EReal := ⨆ (t : ℝ) (_ : f t x ≤ 0), (t : EReal)
 
-def barrier (t : ℝ) : EReal := sInf ((↑) '' {x : ℝ | ξ ≤ x ∧ f t x ≤ 0})
+def barrier (t : ℝ) : EReal := ⨅ (x : ℝ) (_ : ξ ≤ x ∧ f t x ≤ 0), (x : EReal)
 
-def strictBarrier (t : ℝ) : EReal := sInf ((↑) '' {x : ℝ | ξ ≤ x ∧ f t x < 0})
+def strictBarrier (t : ℝ) : EReal := ⨅ (x : ℝ) (_ : ξ ≤ x ∧ f t x < 0), (x : EReal)
 ```
 
 ## The conditions
@@ -40,10 +38,8 @@ def strictBarrier (t : ℝ) : EReal := sInf ((↑) '' {x : ℝ | ξ ≤ x ∧ f 
 ```lean
 def essLimsup (ζ : ℝ → EReal) (x : ℝ) : EReal := limsup ζ (𝓝[≠] x ⊓ ae volume)
 
--- (Z)
 def ZeroPathEqEssLimsup : Prop := ∀ x, zeroPath f x = essLimsup (zeroPath f) x
 
--- (C)
 def StrictBarrierEqRightLim : Prop :=
   ∀ t ≥ τ, strictBarrier f ξ t = Function.rightLim (barrier f ξ) t
 ```

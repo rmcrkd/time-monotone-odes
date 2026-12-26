@@ -161,14 +161,14 @@ is still one just after `t`. -/
 theorem continuousWithinAt_strictBarrier (hf : TimeMonotone f) (t : ℝ) :
     ContinuousWithinAt (strictBarrier f ξ) (Ici t) t := by
   have hmono : Monotone (strictBarrier f ξ) := fun s r hsr ↦
-    sInf_le_sInf (image_mono fun x hx ↦ ⟨hx.1, (hf.mono x hsr).trans_lt hx.2⟩)
+    le_iInf₂ fun x hx ↦ strictBarrier_le hx.1 ((hf.mono x hsr).trans_lt hx.2)
   refine tendsto_order.mpr ⟨fun a ha ↦ eventually_mem_nhdsWithin.mono
     fun s hs ↦ ha.trans_le (hmono hs), fun a ha ↦ ?_⟩
-  obtain ⟨_, ⟨x, hx, rfl⟩, hxa⟩ := sInf_lt_iff.mp ha
+  obtain ⟨x, h⟩ := iInf_lt_iff.mp ha
+  obtain ⟨hx, hxa⟩ := iInf_lt_iff.mp h
   filter_upwards [mem_nhdsWithin_of_mem_nhds
     ((hf.continuous_time x).continuousAt.eventually (gt_mem_nhds hx.2))] with s hs
-  have hle : strictBarrier f ξ s ≤ x := sInf_le ⟨x, ⟨hx.1, hs⟩, rfl⟩
-  exact hle.trans_lt hxa
+  exact (strictBarrier_le hx.1 hs).trans_lt hxa
 
 section StrictInTime
 
@@ -193,9 +193,7 @@ theorem StrictInTime.zeroPathEqEssLimsup (hf : TimeMonotone f) : ZeroPathEqEssLi
 time. -/
 theorem StrictInTime.strictBarrier_le {s t : ℝ} (hst : s < t) :
     strictBarrier f ξ s ≤ barrier f ξ t := by
-  refine le_sInf ?_
-  rintro _ ⟨x, hx, rfl⟩
-  exact sInf_le ⟨x, ⟨hx.1, (hs x hst).trans_le hx.2⟩, rfl⟩
+  exact le_iInf₂ fun x hx ↦ TimeMonotoneODEs.strictBarrier_le hx.1 ((hs x hst).trans_le hx.2)
 
 /-- If each `f · x` is strictly increasing, (C) holds. -/
 theorem StrictInTime.strictBarrierEqRightLim (hf : TimeMonotone f) :

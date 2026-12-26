@@ -47,13 +47,16 @@ theorem TimeMonotone.nonneg_of_forall_gt (hf : TimeMonotone f) (hξ : ∀ t > τ
 at which `f t ·` is not positive. -/
 theorem coe_le_barrier_iff {t x : ℝ} :
     (x : EReal) ≤ barrier f ξ t ↔ ∀ y, ξ ≤ y ∧ f t y ≤ 0 → x ≤ y := by
-  simp [barrier, le_sInf_iff]
+  simp [barrier]
 
 theorem le_barrier (t : ℝ) : (ξ : EReal) ≤ barrier f ξ t :=
   coe_le_barrier_iff.mpr fun _ hy ↦ hy.1
 
 theorem barrier_le {t x : ℝ} (hξx : ξ ≤ x) (hx : f t x ≤ 0) : barrier f ξ t ≤ x :=
-  sInf_le ⟨x, ⟨hξx, hx⟩, rfl⟩
+  iInf₂_le x ⟨hξx, hx⟩
+
+theorem strictBarrier_le {t x : ℝ} (hξx : ξ ≤ x) (hx : f t x < 0) : strictBarrier f ξ t ≤ x :=
+  iInf₂_le x ⟨hξx, hx⟩
 
 /-- Below the barrier the field is positive: `f t x > 0` for `ξ ≤ x < barrier t`. -/
 theorem pos_of_lt_barrier {t x : ℝ} (hx : ξ ≤ x) (hxb : (x : EReal) < barrier f ξ t) : 0 < f t x :=
@@ -76,14 +79,13 @@ theorem nonneg_of_le_barrier (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ) {t x :
 
 /-- The barrier is non-decreasing: a zero level at a time is one at every earlier time. -/
 theorem monotone_barrier (hf : TimeMonotone f) : Monotone (barrier f ξ) := fun _ _ hst ↦
-  sInf_le_sInf (image_mono fun x hx ↦ ⟨hx.1, (hf.mono x hst).trans hx.2⟩)
+  le_iInf₂ fun x hx ↦ barrier_le hx.1 ((hf.mono x hst).trans hx.2)
 
 /-- The right limit of the barrier is at most the strict barrier: a level at which `f s ·` is
 negative is at or above the barrier just after `s`. -/
 theorem rightLim_barrier_le_strictBarrier (hf : TimeMonotone f) (s : ℝ) :
     Function.rightLim (barrier f ξ) s ≤ strictBarrier f ξ s := by
-  refine le_sInf ?_
-  rintro _ ⟨x, ⟨hξx, hx⟩, rfl⟩
+  refine le_iInf₂ fun x ⟨hξx, hx⟩ ↦ ?_
   have h : ∀ᶠ u in 𝓝[>] s, f u x < 0 :=
     nhdsWithin_le_nhds ((hf.continuous_time x).continuousAt.eventually (gt_mem_nhds hx))
   obtain ⟨u, hu, hsu⟩ := (h.and self_mem_nhdsWithin).exists
@@ -132,7 +134,7 @@ end bounds
 section zeroPath
 
 theorem le_zeroPath {x t : ℝ} (h : f t x ≤ 0) : (t : EReal) ≤ zeroPath f x :=
-  le_sSup ⟨t, h, rfl⟩
+  le_iSup₂ (f := fun (t : ℝ) (_ : f t x ≤ 0) ↦ (t : EReal)) t h
 
 /-- `f t x > 0` exactly when `t` is past the zero path of `x`. -/
 theorem zeroPath_lt_iff (hf : TimeMonotone f) {x t : ℝ} : zeroPath f x < t ↔ 0 < f t x := by
@@ -145,10 +147,9 @@ theorem zeroPath_lt_iff (hf : TimeMonotone f) {x t : ℝ} : zeroPath f x < t ↔
     obtain ⟨t', ht'pos, ht't⟩ :=
       ((((hf.continuous_time x).continuousAt.eventually (lt_mem_nhds hpos)).filter_mono
         nhdsWithin_le_nhds).and (self_mem_nhdsWithin (s := Iio t))).exists
-    refine lt_of_le_of_lt (sSup_le ?_) (EReal.coe_lt_coe_iff.mpr ht't)
-    rintro _ ⟨s, hs, rfl⟩
+    refine lt_of_le_of_lt (iSup₂_le fun s hs ↦ ?_) (EReal.coe_lt_coe_iff.mpr ht't)
     refine EReal.coe_le_coe_iff.mpr (le_of_not_ge fun hts ↦ ?_)
-    linarith [hf.mono x hts, show f s x ≤ 0 from hs]
+    linarith [hf.mono x hts]
 
 /-- `f t x ≤ 0` exactly when `t` is not past the zero path of `x`. -/
 theorem le_zeroPath_iff (hf : TimeMonotone f) {x t : ℝ} :

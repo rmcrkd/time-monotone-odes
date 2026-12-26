@@ -47,7 +47,7 @@ structure TimeMonotone : Prop where
 /-- A solution of `x' = f (t, x)`, `x (τ) = ξ` on `[τ, T)`; the derivative at `τ` is one-sided. -/
 structure IsSolution (T : ℝ) (φ : ℝ → ℝ) : Prop where
   init : φ τ = ξ
-  deriv : ∀ t ∈ Ico τ T, HasDerivWithinAt φ (f t (φ t)) (Ico τ T) t
+  deriv : IsIntegralCurveOn φ f (Ico τ T)
 
 /-- A maximal solution of `x' = f (t, x)`, `x (τ) = ξ`, as a path on `[τ, ∞)` with values in the
 extended reals: it is continuous, solves the equation wherever it is finite, and stays infinite once
@@ -70,15 +70,15 @@ def ArrivesFromBelow : Prop :=
 
 /-- The zero path: the last time at which `f · x` is not positive, in the extended reals;
 `-∞` if `f · x` is positive throughout and `+∞` if it is never positive. -/
-def zeroPath (x : ℝ) : EReal := sSup ((↑) '' {t : ℝ | f t x ≤ 0})
+def zeroPath (x : ℝ) : EReal := ⨆ (t : ℝ) (_ : f t x ≤ 0), (t : EReal)
 
 /-- The barrier: the first *zero level* at time `t`, that is, the first level at or above `ξ` at
 which `f t ·` is not positive, in the extended reals; `+∞` if there is none. -/
-def barrier (t : ℝ) : EReal := sInf ((↑) '' {x : ℝ | ξ ≤ x ∧ f t x ≤ 0})
+def barrier (t : ℝ) : EReal := ⨅ (x : ℝ) (_ : ξ ≤ x ∧ f t x ≤ 0), (x : EReal)
 
 /-- The strict barrier: the first level at or above `ξ` at which `f t ·` is negative, in the
 extended reals; `+∞` if there is none. -/
-def strictBarrier (t : ℝ) : EReal := sInf ((↑) '' {x : ℝ | ξ ≤ x ∧ f t x < 0})
+def strictBarrier (t : ℝ) : EReal := ⨅ (x : ℝ) (_ : ξ ≤ x ∧ f t x < 0), (x : EReal)
 
 /-- A solution is within the bounds if `ξ ≤ φ ≤ barrier` at every time of its domain. -/
 def WithinBounds (T : ℝ) (φ : ℝ → ℝ) : Prop :=

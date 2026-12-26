@@ -39,7 +39,8 @@ theorem SingularFamily.eventually_le_of_zeroPath (h : SingularFamily f τ ξ g �
     (hζ : ∀ x ≥ ξ, Tendsto (fun ε ↦ zeroPath (g ε) x) (𝓝[>] 0) (𝓝 (zeroPath f x)))
     {s y : ℝ} (hs : τ ≤ s) (hst : s < t) (hy : barrier f ξ t < y) :
     ∀ᶠ ε in 𝓝[>] 0, φ ε s ≤ y := by
-  obtain ⟨_, ⟨z, hz, rfl⟩, hzy⟩ := sInf_lt_iff.mp hy
+  obtain ⟨z, h₁⟩ := iInf_lt_iff.mp hy
+  obtain ⟨hz, hzy⟩ := iInf_lt_iff.mp h₁
   have hsz : (s : EReal) < zeroPath f z :=
     (EReal.coe_lt_coe_iff.mpr hst).trans_le (le_zeroPath hz.2)
   filter_upwards [self_mem_nhdsWithin, (hζ z hz.1).eventually (lt_mem_nhds hsz)] with ε hε hεz

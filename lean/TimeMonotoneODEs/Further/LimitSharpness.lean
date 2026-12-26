@@ -60,7 +60,7 @@ theorem exists_not_tendsto_add_sqrt (hf : TimeMonotone f) (hC : ¬ StrictBarrier
     rw [← mul_assoc, Real.mul_self_sqrt hε.le] at this
     exact hspeed.not_gt this
   · have hy0 : 0 ≤ f s y := not_lt.mp fun hneg ↦
-      (sInf_le ⟨y, ⟨hy.1, hneg⟩, rfl⟩ : strictBarrier f ξ s ≤ y).not_gt
+      (strictBarrier_le hy.1 hneg).not_gt
         ((EReal.coe_le_coe_iff.mpr hy.2).trans_lt hMs)
     linarith
 

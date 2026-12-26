@@ -1,8 +1,8 @@
 """Check that the Lean shown in the Markdown is copied exactly from the Lean source.
 
-Each ```lean block in README.md and maths/*.md is split at blank lines into pieces. Comment
-lines (starting with --) are dropped. Each piece must then occur in a file of lean/, up to white
-space. So a statement that a reader checks against the text is the statement that Lean proves.
+Each ```lean block in README.md and maths/*.md is split at blank lines into pieces, and each piece
+must occur in a file of lean/, up to white space. So a statement that a reader checks against the
+text is the statement that Lean proves.
 
 Also check that the root file imports every Lean file of the library. Lake builds only the files
 that the root imports, and the header linter checks only those files.
@@ -36,9 +36,8 @@ def main() -> int:
     for doc in DOCS:
         for block in BLOCK.findall(doc.read_text()):
             for piece in re.split(r"\n\s*\n", block):
-                lines = [line for line in piece.splitlines() if not line.lstrip().startswith("--")]
-                if squash("\n".join(lines)) and squash("\n".join(lines)) not in source:
-                    errors.append(f"{doc.relative_to(ROOT)}: not in lean/: {lines[0].strip()}")
+                if squash(piece) not in source:
+                    errors.append(f"{doc.relative_to(ROOT)}: not in lean/: {piece.strip()}")
     print("\n".join(errors) or f"statements: every Lean block in {len(DOCS)} files is in lean/")
     return 1 if errors else 0
 
