@@ -35,7 +35,7 @@ A solution *arrives from below* at a start if it comes from an earlier time and 
 
 <p align="center"><img alt="One field: where (Z) holds the solution waits on the barrier; where it fails, a second solution leaves the bounds" src="figures/uniqueness.svg"></p>
 
-The field may vanish along the solution. (Z) reads only the zero path, and it is sharp: where it fails, some field with the same zero path has two solutions from a start where $f > 0$. Other starts: [maths/c-other-starts.md](maths/c-other-starts.md). [Proof](maths/2-uniqueness.md); [examples and counterexamples](maths/d-examples.md).
+(Z) is sharp: where it fails, some field with the same zero path has two solutions from a start where $f > 0$. (Z) reads only the zero path, and the field may vanish along the solution. Other starts: [maths/c-other-starts.md](maths/c-other-starts.md). [Proof](maths/2-uniqueness.md); [examples and counterexamples](maths/d-examples.md).
 
 ```lean
 theorem uniqueness_of_pos (hf : TimeMonotone f) (hZ : ∀ x, zeroPath f x = essLimsup (zeroPath f) x)

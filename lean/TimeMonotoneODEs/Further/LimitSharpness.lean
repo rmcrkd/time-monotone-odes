@@ -78,6 +78,17 @@ theorem SingularFamily.of_add_const (hf : TimeMonotone f) {c : ℝ → ℝ} {φ 
   solution := hφ
   bounds := hb
 
+/-- For constants `c ε ≥ 0` that tend to zero, the fields `f + c ε` have solutions as in the
+singular limit. -/
+theorem exists_singularFamily_add_const (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ) {c : ℝ → ℝ}
+    (hc : Tendsto c (𝓝[>] 0) (𝓝 0)) (hc₀ : ∀ ε > 0, 0 ≤ c ε) :
+    ∃ φ, SingularFamily f τ ξ (fun ε t x ↦ f t x + c ε) φ := by
+  have hex (ε : ℝ) (hε : 0 < ε) := exists_isMaximalSolution (τ := τ) (ξ := ξ)
+    ((hf.add_const (c ε)).div_const hε) (div_nonneg (add_nonneg h₀ (hc₀ ε hε)) hε.le)
+  choose! φ hφ using hex
+  exact ⟨φ, .of_add_const hf hc (fun ε hε ↦ (hφ ε hε).1)
+    fun ε hε ↦ by simpa only [barrier_div_const hε] using (hφ ε hε).2⟩
+
 /-- **(C) is sharp.** From a start with `f τ ξ ≥ 0`, (C) holds exactly when, for every family of
 fields `g ε → f`, the solutions tend to the barrier at every time at which it is continuous. -/
 theorem strictBarrierEqRightLim_iff (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ) :
@@ -87,13 +98,9 @@ theorem strictBarrierEqRightLim_iff (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ)
   refine ⟨fun hC g φ h t ht hc ↦ singularLimit_tendsto h hC ht hc, fun H ↦ ?_⟩
   by_contra hC
   obtain ⟨t, ht, hc, hnot⟩ := exists_not_tendsto_add_sqrt hf hC
-  have hex (ε : ℝ) (hε : 0 < ε) := exists_isMaximalSolution (τ := τ) (ξ := ξ)
-    ((hf.add_const √ε).div_const hε) (div_nonneg (add_nonneg h₀ (Real.sqrt_nonneg ε)) hε.le)
-  choose! φ hφ using hex
-  have h : SingularFamily f τ ξ (fun ε t x ↦ f t x + √ε) φ := .of_add_const hf
+  obtain ⟨φ, h⟩ := exists_singularFamily_add_const hf h₀ (c := fun ε ↦ √ε)
     (by simpa using (Real.continuous_sqrt.tendsto 0).mono_left nhdsWithin_le_nhds)
-    (fun ε hε ↦ (hφ ε hε).1)
-    fun ε hε ↦ by simpa only [barrier_div_const hε] using (hφ ε hε).2
+    fun ε _ ↦ Real.sqrt_nonneg ε
   exact hnot φ h (H _ φ h t ht hc)
 
 end TimeMonotoneODEs

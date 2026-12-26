@@ -1,6 +1,6 @@
 # Examples and counterexamples
 
-Notation, and (Z), are in [1-setting.md](1-setting.md); (P), with its two parts, blocked below and blocked above, is in [c-other-starts.md](c-other-starts.md). The examples are checked on paper; those without blocked below and without (N) also in [Lean](../lean/TimeMonotoneODEs/Further/Examples.lean) (`not_uniqueFrom_pathField`, `not_uniqueFrom_of_not_monotone`). The motivating example has its own file: [4-motivating-example.md](4-motivating-example.md).
+Notation, and (Z), are in [1-setting.md](1-setting.md); (P), with its two parts, blocked below and blocked above, is in [c-other-starts.md](c-other-starts.md). The examples without blocked below and without (N) are proved in [Lean](../lean/TimeMonotoneODEs/Further/Examples.lean) (`not_uniqueFrom_pathField`, `not_uniqueFrom_of_not_monotone`). The others are checked on paper; that (Z) and both parts of (P) are needed also follows from their [sharpness](#needed-and-sharp), which is proved in Lean. The motivating example has its own file: [4-motivating-example.md](4-motivating-example.md).
 
 ## How (Z) holds and fails
 

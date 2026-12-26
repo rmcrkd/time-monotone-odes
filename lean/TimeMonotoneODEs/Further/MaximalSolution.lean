@@ -20,6 +20,8 @@ barrier; it may blow up. It is the smallest solution. Under (P) and (Z), it is t
 * `exists_isMaximalSolution`: a maximal solution exists, between `ξ` and the barrier.
 * `IsMaximalSolution.mem_Icc_barrier`: under (P) and (Z), every maximal solution is between them.
 * `IsMaximalSolution.eqOn`: under (P) and (Z), any two maximal solutions agree.
+* `existsUnique_isMaximalSolution_of_ge`: if the field is positive on the level `ξ` after `τ`, then
+  under (Z) there is exactly one maximal solution that stays at or above `ξ`.
 * `exists_isSolution_forall`: if the barrier is finite, there is a solution for all times.
 
 ## Implementation notes
@@ -281,9 +283,11 @@ theorem tendsto_left (hφ : IsMaximalSolution f τ ξ φ) {u : ℝ} (hu : τ < u
   (hφ.continuousOn u hu.le).mono_left
     (nhdsWithin_le_iff.mpr (mem_nhdsWithin_of_mem_nhds (Ici_mem_nhds hu)))
 
-/-- Under (P) and (Z), every maximal solution is between `ξ` and the barrier. -/
-theorem mem_Icc_barrier (hφ : IsMaximalSolution f τ ξ φ) (hf : TimeMonotone f)
-    (hP : BlockedBelowAbove f τ ξ) (hZ : ZeroPathEqEssLimsup f τ ξ) {t : ℝ} (ht : τ ≤ t) :
+/-- A maximal solution is between `ξ` and the barrier at all times, if it is as long as it is
+finite. -/
+theorem mem_Icc_barrier_of_withinBounds (hφ : IsMaximalSolution f τ ξ φ) (hf : TimeMonotone f)
+    (hW : ∀ u, IsSolution f τ ξ u (fun s ↦ (φ s).toReal) → (∀ s ∈ Ico τ u, φ s ≠ ⊤ ∧ φ s ≠ ⊥) →
+      WithinBounds f τ ξ u fun s ↦ (φ s).toReal) {t : ℝ} (ht : τ ≤ t) :
     φ t ∈ Icc (ξ : EReal) (barrier f ξ t) := by
   obtain ⟨u, hu, hinf, hfin⟩ := hφ.exists_finite_before ht
   have htu : φ t = φ u := by
@@ -294,24 +298,44 @@ theorem mem_Icc_barrier (hφ : IsMaximalSolution f τ ξ φ) (hf : TimeMonotone 
   rcases hu.1.eq_or_lt with rfl | hτu
   · rw [hφ.init]
     exact ⟨le_rfl, le_barrier t⟩
-  have hW := (hφ.isSolution hfin).withinBounds hf hP hZ
   refine isClosed_Icc.mem_of_tendsto (hφ.tendsto_left hτu) ?_
   filter_upwards [Ioo_mem_nhdsLT hτu] with s hs
   have hs' : s ∈ Ico τ u := ⟨hs.1.le, hs.2⟩
-  have h := hW s hs'
+  have h := hW u (hφ.isSolution hfin) hfin s hs'
   rw [EReal.coe_toReal (hfin s hs').1 (hfin s hs').2, ← EReal.coe_le_coe_iff,
     EReal.coe_toReal (hfin s hs').1 (hfin s hs').2] at h
   exact ⟨h.1, h.2.trans (monotone_barrier hf (hs.2.le.trans hu.2))⟩
 
-/-- **Uniqueness.** Under (P) and (Z), any two maximal solutions agree. -/
-theorem eqOn (hφ : IsMaximalSolution f τ ξ φ) (hψ : IsMaximalSolution f τ ξ ψ)
-    (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ ξ) (hZ : ZeroPathEqEssLimsup f τ ξ) :
-    EqOn φ ψ (Ici τ) := by
+/-- Under (P) and (Z), every maximal solution is between `ξ` and the barrier. -/
+theorem mem_Icc_barrier (hφ : IsMaximalSolution f τ ξ φ) (hf : TimeMonotone f)
+    (hP : BlockedBelowAbove f τ ξ) (hZ : ZeroPathEqEssLimsup f τ ξ) {t : ℝ} (ht : τ ≤ t) :
+    φ t ∈ Icc (ξ : EReal) (barrier f ξ t) :=
+  hφ.mem_Icc_barrier_of_withinBounds hf (fun _ h _ ↦ h.withinBounds hf hP hZ) ht
+
+/-- If (Z) holds above `ξ`, and the field is positive on the level `ξ` after `τ`, then a maximal
+solution that stays at or above `ξ` is between `ξ` and the barrier. -/
+theorem mem_Icc_barrier_of_ge (hφ : IsMaximalSolution f τ ξ φ) (hf : TimeMonotone f)
+    (hZ : ∀ x > ξ, zeroPath f x = essLimsup (zeroPath f) x) (hξ : ∀ t > τ, 0 < f t ξ)
+    (hge : ∀ t ≥ τ, (ξ : EReal) ≤ φ t) {t : ℝ} (ht : τ ≤ t) :
+    φ t ∈ Icc (ξ : EReal) (barrier f ξ t) :=
+  hφ.mem_Icc_barrier_of_withinBounds hf (fun _ h hfin ↦ h.withinBounds_of_ge hf hZ hξ
+    fun s hs ↦ EReal.coe_le_coe_iff.mp
+      ((hge s hs.1).trans_eq (EReal.coe_toReal (hfin s hs).1 (hfin s hs).2).symm)) ht
+
+/-- Two maximal solutions between `ξ` and the barrier agree. -/
+theorem eqOn_of_mem_Icc_barrier (hφ : IsMaximalSolution f τ ξ φ) (hψ : IsMaximalSolution f τ ξ ψ)
+    (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ) (hbφ : ∀ t ≥ τ, φ t ∈ Icc (ξ : EReal) (barrier f ξ t))
+    (hbψ : ∀ t ≥ τ, ψ t ∈ Icc (ξ : EReal) (barrier f ξ t)) : EqOn φ ψ (Ici τ) := by
   intro t ht
   obtain ⟨u, hu, hinf, hfin⟩ := hφ.exists_finite_before ht
   obtain ⟨v, hv, hinf', hfin'⟩ := hψ.exists_finite_before ht
   wlog huv : u ≤ v generalizing φ ψ u v
-  · exact (this hψ hφ v hv hinf' hfin' u hu hinf hfin (le_of_not_ge huv)).symm
+  · exact (this hψ hφ hbψ hbφ v hv hinf' hfin' u hu hinf hfin (le_of_not_ge huv)).symm
+  have hW {χ : ℝ → EReal} {r : ℝ} (hb : ∀ t ≥ τ, χ t ∈ Icc (ξ : EReal) (barrier f ξ t))
+      (hfin : ∀ s ∈ Ico τ r, χ s ≠ ⊤ ∧ χ s ≠ ⊥) : WithinBounds f τ ξ r fun s ↦ (χ s).toReal :=
+    fun s hs ↦ by
+      rw [← EReal.coe_le_coe_iff, EReal.coe_toReal (hfin s hs).1 (hfin s hs).2]
+      exact hb s hs.1
   -- the two agree before `u`, so at `u`
   have heq : φ u = ψ u := by
     rcases hu.1.eq_or_lt with rfl | hτu
@@ -320,8 +344,8 @@ theorem eqOn (hφ : IsMaximalSolution f τ ξ φ) (hψ : IsMaximalSolution f τ 
     filter_upwards [Ioo_mem_nhdsLT hτu] with s hs
     have hs' : s ∈ Ico τ u := ⟨hs.1.le, hs.2⟩
     have hs'' : s ∈ Ico τ v := ⟨hs.1.le, hs.2.trans_le huv⟩
-    have h := (uniqueness_of_blocked hf hP hZ (hφ.isSolution hfin) (hψ.isSolution hfin')).1
-      ⟨hs'.1, lt_min hs'.2 hs''.2⟩
+    have h := eqOn_of_withinBounds hf h₀ (hφ.isSolution hfin) (hW hbφ hfin)
+      (hψ.isSolution hfin') (hW hbψ hfin') ⟨hs'.1, lt_min hs'.2 hs''.2⟩
     rw [← EReal.coe_toReal (hfin s hs').1 (hfin s hs').2,
       ← EReal.coe_toReal (hfin' s hs'').1 (hfin' s hs'').2]
     exact congrArg _ h.symm
@@ -329,7 +353,26 @@ theorem eqOn (hφ : IsMaximalSolution f τ ξ φ) (hψ : IsMaximalSolution f τ 
   · exact heq
   · rw [hφ.blowUp u hu.1 h t hu.2, hψ.blowUp u hu.1 (heq ▸ h) t hu.2, heq]
 
+/-- **Uniqueness.** Under (P) and (Z), any two maximal solutions agree. -/
+theorem eqOn (hφ : IsMaximalSolution f τ ξ φ) (hψ : IsMaximalSolution f τ ξ ψ)
+    (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ ξ) (hZ : ZeroPathEqEssLimsup f τ ξ) :
+    EqOn φ ψ (Ici τ) :=
+  hφ.eqOn_of_mem_Icc_barrier hψ hf (hP.nonneg hf) (fun _ ↦ hφ.mem_Icc_barrier hf hP hZ)
+    fun _ ↦ hψ.mem_Icc_barrier hf hP hZ
+
 end IsMaximalSolution
+
+/-- **Existence and uniqueness at or above the start.** Let (Z) hold above `ξ`, and let the field be
+positive on the level `ξ` after `τ`. Then there is exactly one maximal solution that stays at or
+above `ξ`. The field below `ξ` plays no part. -/
+theorem existsUnique_isMaximalSolution_of_ge (hf : TimeMonotone f)
+    (hZ : ∀ x > ξ, zeroPath f x = essLimsup (zeroPath f) x) (hξ : ∀ t > τ, 0 < f t ξ) :
+    ∃ φ, IsMaximalSolution f τ ξ φ ∧ (∀ t ≥ τ, (ξ : EReal) ≤ φ t) ∧
+      ∀ ψ, IsMaximalSolution f τ ξ ψ → (∀ t ≥ τ, (ξ : EReal) ≤ ψ t) → EqOn ψ φ (Ici τ) := by
+  have h₀ := hf.nonneg_of_forall_gt hξ
+  obtain ⟨φ, hφ, hb⟩ := exists_isMaximalSolution hf h₀
+  exact ⟨φ, hφ, fun t ht ↦ (hb t ht).1, fun ψ hψ hge ↦ hψ.eqOn_of_mem_Icc_barrier hφ hf h₀
+    (fun _ ↦ hψ.mem_Icc_barrier_of_ge hf hZ hξ hge) hb⟩
 
 /-- If the barrier is finite, one function solves the equation on `[τ, T)` for every `T`. -/
 theorem exists_isSolution_forall (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ)

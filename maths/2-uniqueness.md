@@ -55,7 +55,7 @@ which contradicts (Z). So every solution stays within the bounds. By Step 2, any
 
 Only Step 3 reads the field below the start. Without it, the proof gives:
 
-**Remark.** Let $f$ be time-monotone with (Z) at every level above $\xi$, and let $f(t, \xi) > 0$ for $t > \tau$. Then any two solutions from $(\tau, \xi)$ with $\varphi \ge \xi$ agree wherever both are defined, and they are non-decreasing. *Status:* proved in Lean ([statement](#in-lean)).
+**Remark.** Let $f$ be time-monotone with (Z) at every level above $\xi$, and let $f(t, \xi) > 0$ for $t > \tau$. Then any two solutions from $(\tau, \xi)$ with $\varphi \ge \xi$ agree wherever both are defined, and they are non-decreasing. Exactly one maximal solution has $\varphi \ge \xi$. *Status:* proved in Lean ([statement](#in-lean)).
 
 This allows a start on the zero path, and $f$ need not be defined below $\xi$. If $f$ is strictly increasing in time, the hypotheses hold at every start from which such a solution exists. The remark does not exclude a solution that falls below $\xi$: see the [motivating example](4-motivating-example.md#a-start-with-zero-variance).
 
@@ -87,7 +87,7 @@ See [6-literature.md](6-literature.md).
 
 - [Uniqueness.lean](../lean/TimeMonotoneODEs/Uniqueness.lean): `uniqueness_of_pos` and `uniqueness_of_arrives` are the two parts of Theorem 1, and `uniqueness_of_ge` is the remark. `IsSolution.ae_exists_pos`, in [WithinBounds.lean](../lean/TimeMonotoneODEs/Uniqueness/WithinBounds.lean), says that a solution that rises passes almost every level at a point where $f > 0$. The proofs follow the steps above.
 - [Sharpness.lean](../lean/TimeMonotoneODEs/Further/Sharpness.lean): `sharpness` is Theorem 1′.
-- [MaximalSolution.lean](../lean/TimeMonotoneODEs/Further/MaximalSolution.lean): `exists_isMaximalSolution` (a maximal solution exists), `IsMaximalSolution.eqOn` (it is the only one) and `exists_isSolution_forall` (if the barrier is finite, a global solution exists). [Existence.lean](../lean/TimeMonotoneODEs/Further/Existence.lean): `exists_isSolution` (Peano's theorem).
+- [MaximalSolution.lean](../lean/TimeMonotoneODEs/Further/MaximalSolution.lean): `exists_isMaximalSolution` (a maximal solution exists), `IsMaximalSolution.eqOn` (it is the only one), `existsUnique_isMaximalSolution_of_ge` (the last sentence of the remark) and `exists_isSolution_forall` (if the barrier is finite, a global solution exists). [Existence.lean](../lean/TimeMonotoneODEs/Further/Existence.lean): `exists_isSolution` (Peano's theorem).
 
 ## References
 

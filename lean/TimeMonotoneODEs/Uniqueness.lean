@@ -48,9 +48,7 @@ theorem uniqueness_of_ge (hf : TimeMonotone f)
     (h₁ : IsSolution f τ ξ T₁ φ₁) (hge₁ : ∀ t ∈ Ico τ T₁, ξ ≤ φ₁ t)
     (h₂ : IsSolution f τ ξ T₂ φ₂) (hge₂ : ∀ t ∈ Ico τ T₂, ξ ≤ φ₂ t) :
     EqOn φ₁ φ₂ (Ico τ (min T₁ T₂)) ∧ MonotoneOn φ₁ (Ico τ T₁) := by
-  have h₀ : 0 ≤ f τ ξ := ge_of_tendsto
-    ((hf.continuous_time ξ).continuousWithinAt (s := Ioi τ) (x := τ)).tendsto
-    (eventually_mem_nhdsWithin.mono fun t ht ↦ (hξ t ht).le)
+  have h₀ := hf.nonneg_of_forall_gt hξ
   have b₁ := h₁.withinBounds_of_ge hf hZ hξ hge₁
   exact ⟨eqOn_of_withinBounds hf h₀ h₁ b₁ h₂ (h₂.withinBounds_of_ge hf hZ hξ hge₂),
     monotoneOn_of_withinBounds hf h₀ h₁ b₁⟩

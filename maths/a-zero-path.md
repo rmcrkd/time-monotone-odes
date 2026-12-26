@@ -40,7 +40,7 @@ The maximum exists, as $\zeta$ is upper semicontinuous. So the barrier and the r
 
 $$\overline{\varphi}^{-1}(x) := \inf\lbrace t \ge \tau : \overline{\varphi}(t) \ge x \rbrace = \max\Big(\tau,\ \sup_{[\xi, x)} \zeta\Big).$$
 
-*Status:* the first statement is proved in Lean ([statement](#in-lean)), and the formula follows from it on paper.
+*Status:* proved in Lean ([statement](#in-lean)).
 
 ## Fields that are strictly increasing in time
 
@@ -64,4 +64,4 @@ What (Z) means, and why it is the right condition: [b-ess-lim-sup.md](b-ess-lim-
 
 ## In Lean
 
-In [Basic.lean](../lean/TimeMonotoneODEs/Basic.lean): `zeroPath_lt_iff` (one time for each level) and `upperSemicontinuous_zeroPath`. In [ZeroPath.lean](../lean/TimeMonotoneODEs/Further/ZeroPath.lean): `upperSemicontinuous_iff_exists_zeroPath` (Proposition 6), `lt_barrier_iff` (the barrier and the running maximum), `eq_essLimsup_of_tendsto` ((Z) where $\zeta$ is continuous from one side), and, for fields strictly increasing in time (`StrictInTime`), `StrictInTime.continuous_zeroPath`, `StrictInTime.eq_essLimsup`, `StrictInTime.strictBarrierEqRightLim` and `StrictInTime.strictMonoOn_barrier`.
+In [Basic.lean](../lean/TimeMonotoneODEs/Basic.lean): `zeroPath_lt_iff` (one time for each level) and `upperSemicontinuous_zeroPath`. In [ZeroPath.lean](../lean/TimeMonotoneODEs/Further/ZeroPath.lean): `upperSemicontinuous_iff_exists_zeroPath` (Proposition 6), `lt_barrier_iff` (the barrier and the running maximum; the formula for $\overline{\varphi}^{-1}$ is `coe_firstTime_barrier` in [UniformLimit.lean](../lean/TimeMonotoneODEs/Further/UniformLimit.lean)), `eq_essLimsup_of_tendsto` ((Z) where $\zeta$ is continuous from one side), and, for fields strictly increasing in time (`StrictInTime`), `StrictInTime.continuous_zeroPath`, `StrictInTime.eq_essLimsup`, `StrictInTime.strictBarrierEqRightLim` and `StrictInTime.strictMonoOn_barrier`.

@@ -13,12 +13,17 @@ public import TimeMonotoneODEs.Further.ZeroPath
 # The fast-reversion limit
 
 For a continuous path `w` with `w 0 = 0`, and `v > 0`, the equation
-`x' = v + a (t - x + γ w x)`, `x (0) = 0`, has exactly one maximal solution. As `a → ∞`, its
-inverse tends to the running maximum of `y - γ w y`, uniformly on compact sets.
+`x' = v + a (t - x + γ w x)`, `x (0) = 0`, has exactly one maximal solution. If `v = 0`, it has
+exactly one that stays at or above `0`. As `a → ∞`, its inverse tends to the running maximum of
+`y - γ w y`, uniformly on compact sets.
+
+The hypothesis `v = 0 → ∀ t ≥ 0, 0 ≤ φ t` selects this solution if `v = 0`, and says nothing if
+`v > 0`.
 
 ## Main statements
 
-* `fastReversion_existsUnique`: there is exactly one maximal solution.
+* `fastReversion_existsUnique`: there is exactly one maximal solution; for `v = 0`, exactly one that
+  stays at or above `0`.
 * `fastReversion_strictMonoOn`, `fastReversion_unbounded`: it is strictly increasing as long as it
   is finite, and passes every level. So its first time at the level `x` is its inverse at `x`.
 * `fastReversion`: the limit of the inverses.
@@ -72,7 +77,7 @@ theorem strictInTime_reversionField : StrictInTime (reversionField γ w) := fun 
 
 section solution
 
-variable (hw : Continuous w) (hw0 : w 0 = 0) (hv : 0 < v) (ha : 0 < a)
+variable (hw : Continuous w) (hw0 : w 0 = 0) (hv : 0 ≤ v) (ha : 0 < a)
 include hw ha
 
 theorem timeMonotone_heston : TimeMonotone fun t x ↦ v + a * reversionField γ w t x :=
@@ -87,41 +92,50 @@ theorem strictInTime_heston : StrictInTime fun t x ↦ v + a * reversionField γ
 
 include hw0 hv
 
-omit hw ha in
-theorem heston_start_pos : 0 < v + a * reversionField γ w 0 0 := by simp [reversionField, hw0, hv]
+omit hw in
+theorem heston_pos {t : ℝ} (ht : 0 < t) : 0 < v + a * reversionField γ w t 0 := by
+  simpa [reversionField, hw0] using add_pos_of_nonneg_of_pos hv (mul_pos ha ht)
 
+/-- The solution stays at or above `0`: if `v > 0`, by Result 1, and if `v = 0`, by assumption. -/
 theorem heston_mem_Icc_barrier {φ : ℝ → EReal}
-    (hφ : IsMaximalSolution (fun t x ↦ v + a * reversionField γ w t x) 0 0 φ) {t : ℝ}
-    (ht : 0 ≤ t) :
-    φ t ∈ Icc ((0 : ℝ) : EReal) (barrier (fun t x ↦ v + a * reversionField γ w t x) 0 t) :=
-  hφ.mem_Icc_barrier (timeMonotone_heston hw ha)
-    (.of_pos (timeMonotone_heston hw ha) (heston_start_pos hw0 hv))
-    (fun x _ _ ↦ (strictInTime_heston ha).eq_essLimsup (timeMonotone_heston hw ha) x) ht
-
-/-- There is exactly one maximal solution. -/
-theorem fastReversion_existsUnique :
-    ∃ φ, IsMaximalSolution (fun t x ↦ v + a * (t - x + γ * w x)) 0 0 φ ∧
-      ∀ ψ, IsMaximalSolution (fun t x ↦ v + a * (t - x + γ * w x)) 0 0 ψ → EqOn ψ φ (Ici 0) := by
+    (hφ : IsMaximalSolution (fun t x ↦ v + a * reversionField γ w t x) 0 0 φ)
+    (hge : v = 0 → ∀ t ≥ 0, 0 ≤ φ t) {t : ℝ} (ht : 0 ≤ t) :
+    φ t ∈ Icc ((0 : ℝ) : EReal) (barrier (fun t x ↦ v + a * reversionField γ w t x) 0 t) := by
   have hf := timeMonotone_heston (γ := γ) (v := v) hw ha
-  have hpos := heston_start_pos (a := a) (γ := γ) hw0 hv
-  obtain ⟨φ, hφ, -⟩ := exists_isMaximalSolution hf hpos.le
-  exact ⟨φ, hφ, fun ψ hψ ↦ IsMaximalSolution.eqOn hψ hφ hf (.of_pos hf hpos)
-    fun x _ _ ↦ (strictInTime_heston ha).eq_essLimsup hf x⟩
+  have hZ x := (strictInTime_heston (γ := γ) (w := w) (v := v) ha).eq_essLimsup hf x
+  rcases hv.eq_or_lt with h | h
+  · exact hφ.mem_Icc_barrier_of_ge hf (fun x _ ↦ hZ x) (fun t ht ↦ heston_pos hw0 hv ha ht)
+      (hge h.symm) ht
+  · exact hφ.mem_Icc_barrier hf (.of_pos hf (by simp [reversionField, hw0, h]))
+      (fun x _ _ ↦ hZ x) ht
+
+/-- There is exactly one maximal solution; if `v = 0`, exactly one that stays at or above `0`. -/
+theorem fastReversion_existsUnique :
+    ∃ φ, IsMaximalSolution (fun t x ↦ v + a * (t - x + γ * w x)) 0 0 φ ∧ (∀ t ≥ 0, 0 ≤ φ t) ∧
+      ∀ ψ, IsMaximalSolution (fun t x ↦ v + a * (t - x + γ * w x)) 0 0 ψ →
+        (v = 0 → ∀ t ≥ 0, 0 ≤ ψ t) → EqOn ψ φ (Ici 0) := by
+  have hf := timeMonotone_heston (γ := γ) (v := v) hw ha
+  obtain ⟨φ, hφ, hge, huniq⟩ := existsUnique_isMaximalSolution_of_ge hf
+    (fun x _ ↦ (strictInTime_heston ha).eq_essLimsup hf x)
+    fun t ht ↦ heston_pos (γ := γ) hw0 hv ha ht
+  exact ⟨φ, hφ, hge, fun ψ hψ h ↦ huniq ψ hψ fun t ht ↦
+    (heston_mem_Icc_barrier hw hw0 hv ha hψ h ht).1⟩
 
 /-- The solution is strictly increasing as long as it is finite. -/
 theorem fastReversion_strictMonoOn {φ : ℝ → EReal}
-    (hφ : IsMaximalSolution (fun t x ↦ v + a * (t - x + γ * w x)) 0 0 φ) :
-    StrictMonoOn φ {t | 0 ≤ t ∧ φ t ≠ ⊤} :=
+    (hφ : IsMaximalSolution (fun t x ↦ v + a * (t - x + γ * w x)) 0 0 φ)
+    (hge : v = 0 → ∀ t ≥ 0, 0 ≤ φ t) : StrictMonoOn φ {t | 0 ≤ t ∧ φ t ≠ ⊤} :=
   hφ.strictMonoOn (strictInTime_heston ha) (hφ.monotoneOn (timeMonotone_heston hw ha)
-    fun _ ht ↦ heston_mem_Icc_barrier hw hw0 hv ha hφ ht)
+    fun _ ht ↦ heston_mem_Icc_barrier hw hw0 hv ha hφ hge ht)
 
 end solution
 
 /-- The solutions for `a = 1 / ε` are a family as in Result 2, for the fields
 `t - x + γ w x + ε v`. -/
-theorem singularFamily_reversion (hw : Continuous w) (hw0 : w 0 = 0) (hv : 0 < v)
+theorem singularFamily_reversion (hw : Continuous w) (hw0 : w 0 = 0) (hv : 0 ≤ v)
     {φ : ℝ → ℝ → EReal}
-    (hφ : ∀ a > 0, IsMaximalSolution (fun t x ↦ v + a * (t - x + γ * w x)) 0 0 (φ a)) :
+    (hφ : ∀ a > 0, IsMaximalSolution (fun t x ↦ v + a * (t - x + γ * w x)) 0 0 (φ a))
+    (hge : v = 0 → ∀ a > 0, ∀ t ≥ 0, 0 ≤ φ a t) :
     SingularFamily (reversionField γ w) 0 0 (fun ε t x ↦ reversionField γ w t x + ε * v)
       fun ε ↦ φ ε⁻¹ := by
   have heq (ε : ℝ) (hε : 0 < ε) : (fun t x ↦ (reversionField γ w t x + ε * v) / ε) =
@@ -135,7 +149,8 @@ theorem singularFamily_reversion (hw : Continuous w) (hw0 : w 0 = 0) (hv : 0 < v
   · rw [heq ε hε]
     exact hφ _ (inv_pos.mpr hε)
   · rw [← barrier_div_const hε, heq ε hε]
-    exact heston_mem_Icc_barrier hw hw0 hv (inv_pos.mpr hε) (hφ _ (inv_pos.mpr hε)) ht
+    exact heston_mem_Icc_barrier hw hw0 hv (inv_pos.mpr hε) (hφ _ (inv_pos.mpr hε))
+      (fun h ↦ hge h _ (inv_pos.mpr hε)) ht
 
 /-- Every level is passed: at the level `x` the barrier of the limit field is above `x` at the
 times after the maximum of `y - γ w y` over `[0, x]`. -/
@@ -174,11 +189,12 @@ theorem firstTime_barrier_reversionField (hw : Continuous w) (hw0 : w 0 = 0) {x 
   linarith
 
 /-- The solution passes every level. -/
-theorem fastReversion_unbounded (hw : Continuous w) (hw0 : w 0 = 0) (hv : 0 < v)
+theorem fastReversion_unbounded (hw : Continuous w) (hw0 : w 0 = 0) (hv : 0 ≤ v)
     {φ : ℝ → ℝ → EReal}
     (hφ : ∀ a > 0, IsMaximalSolution (fun t x ↦ v + a * (t - x + γ * w x)) 0 0 (φ a))
-    (ha : 0 < a) (x : ℝ) : ∃ t ≥ 0, (x : EReal) < φ a t := by
-  have h := singularFamily_reversion hw hw0 hv hφ
+    (hge : v = 0 → ∀ a > 0, ∀ t ≥ 0, 0 ≤ φ a t) (ha : 0 < a) (x : ℝ) :
+    ∃ t ≥ 0, (x : EReal) < φ a t := by
+  have h := singularFamily_reversion hw hw0 hv hφ hge
   obtain ⟨m, hm⟩ := bddAbove_image_reversion (γ := γ) hw x
   -- after the time `s`, the field is at least `1` on `[0, x]`
   obtain ⟨s, hs⟩ : ∃ s, s = max 0 (m + 1) := ⟨_, rfl⟩
@@ -192,14 +208,16 @@ theorem fastReversion_unbounded (hw : Continuous w) (hw0 : w 0 = 0) (hv : 0 < v)
       mul_le_mul_of_nonneg_left (by simpa using le_abs_self x) (inv_pos.mpr ha).le
     linarith
   · have h3 : y - γ * w y ≤ m := hm (mem_image_of_mem _ hy)
-    have h4 : 0 < a⁻¹ * v := mul_pos (inv_pos.mpr ha) hv
+    have h4 : 0 ≤ a⁻¹ * v := mul_nonneg (inv_pos.mpr ha).le hv
     simp only [reversionField]
     linarith
 
-/-- **The fast-reversion limit.** Let `φ a` solve `x' = v + a (t - x + γ w x)`, `x (0) = 0`. As
-`a → ∞`, its inverse tends to the running maximum of `y - γ w y`, uniformly on compact sets. -/
-theorem fastReversion (hw : Continuous w) (hw0 : w 0 = 0) (hv : 0 < v) {φ : ℝ → ℝ → EReal}
-    (hφ : ∀ a > 0, IsMaximalSolution (fun t x ↦ v + a * (t - x + γ * w x)) 0 0 (φ a)) (X : ℝ) :
+/-- **The fast-reversion limit.** Let `φ a` solve `x' = v + a (t - x + γ w x)`, `x (0) = 0`; if
+`v = 0`, let it also stay at or above `0`. As `a → ∞`, its inverse tends to the running
+maximum of `y - γ w y`, uniformly on compact sets. -/
+theorem fastReversion (hw : Continuous w) (hw0 : w 0 = 0) (hv : 0 ≤ v) {φ : ℝ → ℝ → EReal}
+    (hφ : ∀ a > 0, IsMaximalSolution (fun t x ↦ v + a * (t - x + γ * w x)) 0 0 (φ a))
+    (hge : v = 0 → ∀ a > 0, ∀ t ≥ 0, 0 ≤ φ a t) (X : ℝ) :
     TendstoUniformlyOn (fun a ↦ firstTime (φ a) 0) (fun x ↦ sSup ((fun y ↦ y - γ * w y) '' Icc 0 x))
       atTop (Icc 0 X) := by
   have hf := timeMonotone_reversionField (γ := γ) hw
@@ -207,7 +225,7 @@ theorem fastReversion (hw : Continuous w) (hw0 : w 0 = 0) (hv : 0 < v) {φ : ℝ
   rcases lt_or_ge X 0 with hX | hX
   · simp [Icc_eq_empty hX.not_ge, tendstoUniformlyOn_empty]
   obtain ⟨m, hm⟩ := bddAbove_image_reversion (γ := γ) hw X
-  have hlim := singularLimit_firstTime (X := X) (singularFamily_reversion hw hw0 hv hφ)
+  have hlim := singularLimit_firstTime (X := X) (singularFamily_reversion hw hw0 hv hφ hge)
     (hs.strictBarrierEqRightLim hf)
     (hs.strictMonoOn_barrier hf fun t ht ↦ by simpa [reversionField, hw0] using ht)
     ⟨max 0 (m + 1), le_max_left _ _, lt_barrier_reversionField hw hX fun y hy ↦

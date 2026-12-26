@@ -20,8 +20,11 @@ compact sets if `ψ` is continuous, and their inverses do if `ψ` is strictly in
   any non-decreasing paths.
 * `singularLimit_uniform`, `singularLimit_firstTime`: the same for the singular limit, under (C).
 
+* `coe_firstTime_barrier`: the inverse of the barrier is the running maximum of the zero path.
+
 ## References
 
+* `maths/a-zero-path.md`
 * `maths/3-singular-limit.md`, the corollary to Theorem 2
 -/
 
@@ -63,6 +66,29 @@ theorem le_of_firstTime_lt (hψ : MonotoneOn ψ (Ici τ)) (hne : ∃ t ≥ τ, (
 theorem monotoneOn_firstTime {s : Set ℝ} (hne : ∀ x ∈ s, ∃ t ≥ τ, (x : EReal) ≤ ψ t) :
     MonotoneOn (firstTime ψ τ) s := fun _ _ y hy hxy ↦
   le_firstTime (hne y hy) fun _ ht h ↦ firstTime_le ht ((EReal.coe_le_coe_iff.mpr hxy).trans h)
+
+/-- **The first time of the barrier** at the level `x` is the running maximum of the zero path over
+`[ξ, x)`, or `τ` if that is later. -/
+theorem coe_firstTime_barrier {f : ℝ → ℝ → ℝ} {ξ : ℝ} (hf : TimeMonotone f)
+    (hne : ∃ t ≥ τ, (x : EReal) ≤ barrier f ξ t) :
+    (firstTime (barrier f ξ) τ x : EReal) = max (τ : EReal) (⨆ y ∈ Ico ξ x, zeroPath f y) := by
+  -- the barrier is at or above `x` exactly when every level of `[ξ, x)` is open
+  have hiff (t : ℝ) : (x : EReal) ≤ barrier f ξ t ↔ ∀ y ∈ Ico ξ x, zeroPath f y < t := by
+    simp only [coe_le_barrier_iff, zeroPath_lt_iff hf, zeroLevels, mem_ofPred_eq, mem_Ico]
+    exact ⟨fun h y hy ↦ not_le.mp fun hle ↦ hy.2.not_ge (h y ⟨hy.1, hle⟩),
+      fun h y hy ↦ not_lt.mp fun hlt ↦ (h y ⟨hy.1, hlt⟩).not_ge hy.2⟩
+  refine le_antisymm (le_of_forall_gt fun c hc ↦ ?_) (max_le
+    (EReal.coe_le_coe_iff.mpr (le_firstTime_self hne)) (iSup₂_le fun y hy ↦
+      le_of_forall_gt fun c hc ↦ ?_))
+  · obtain ⟨t, ht, htc⟩ := EReal.lt_iff_exists_real_btwn.mp hc
+    refine lt_of_le_of_lt (EReal.coe_le_coe_iff.mpr (firstTime_le (EReal.coe_le_coe_iff.mp
+      ((le_max_left _ _).trans ht.le)) ((hiff t).mpr fun y hy ↦ ?_))) htc
+    exact ((le_iSup₂ (f := fun y (_ : y ∈ Ico ξ x) ↦ zeroPath f y) y hy).trans
+      (le_max_right _ _)).trans_lt ht
+  · obtain ⟨t, ht, htc⟩ := EReal.lt_iff_exists_real_btwn.mp hc
+    obtain ⟨s, hs, hst⟩ := exists_lt_of_csInf_lt (hne.imp fun _ h ↦ h)
+      (EReal.coe_lt_coe_iff.mp ht)
+    exact ((hiff s).mp hs.2 y hy).trans ((EReal.coe_lt_coe_iff.mpr hst).trans htc)
 
 end firstTime
 

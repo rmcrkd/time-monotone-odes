@@ -37,6 +37,12 @@ theorem TimeMonotone.continuous_time (hf : TimeMonotone f) (x : ℝ) : Continuou
 theorem TimeMonotone.mono (hf : TimeMonotone f) (x : ℝ) : Monotone fun t ↦ f t x :=
   fun _ _ hst ↦ hf.monotone hst x
 
+/-- If the field is positive on the level `ξ` after `τ`, it is at least `0` at the start. -/
+theorem TimeMonotone.nonneg_of_forall_gt (hf : TimeMonotone f) (hξ : ∀ t > τ, 0 < f t ξ) :
+    0 ≤ f τ ξ :=
+  ge_of_tendsto ((hf.continuous_time ξ).continuousWithinAt (s := Ioi τ) (x := τ)).tendsto
+    (eventually_mem_nhdsWithin.mono fun t ht ↦ (hξ t ht).le)
+
 /-- A level is at or below the barrier exactly when it is at or below every zero level. -/
 theorem coe_le_barrier_iff {t x : ℝ} :
     (x : EReal) ≤ barrier f ξ t ↔ ∀ y ∈ zeroLevels f ξ t, x ≤ y := by

@@ -52,7 +52,7 @@ In the Riemann–Liouville–Heston model ([McCrickerd 2021](#mccrickerd2021spat
 
 Part 1 covers fractional Brownian paths with $H > 1/2$ and fractional integrals, of any order, of a Brownian path. Part 2 covers its fractional derivatives of order $\tfrac12 - H$.
 
-*Status:* part 1 is proved in Lean ([`not_arrivesFromBelow_of_holderOnWith`](../lean/TimeMonotoneODEs/Further/ParabolaTest.lean)), part 2 on paper, with a theorem of Molchan. A special case close to part 1 is known: fractional Cox–Ingersoll–Ross processes, a different model, stay positive for $H > 1/2$ ([Mishura and Yurchenko-Tytarenko 2018](#mishura2018fractional)).
+*Status:* part 1 is proved in Lean ([`not_arrivesFromBelow_of_holderOnWith`](../lean/TimeMonotoneODEs/Further/ParabolaTest.lean)), and so is part 2, from two estimates for the random path ([`ae_exists_arrivesFromBelow_of_rough`](../lean/TimeMonotoneODEs/Further/RoughArrivals.lean)). That fractional Brownian paths have both estimates is on paper: it is a theorem of Molchan, and a standard bound on their oscillation. A special case close to part 1 is known: fractional Cox–Ingersoll–Ross processes, a different model, stay positive for $H > 1/2$ ([Mishura and Yurchenko-Tytarenko 2018](#mishura2018fractional)).
 
 The same scaling suggests why. A path with exponent $H$ changes $f$ from $r$ to $2r$ or $r/2$ over a climb of order $r^{1/H}$. The climb takes a time of order $r^{1/H - 1}$, so time pushes $f$ up by a share of order $r^{1/H - 2}$ of $r$. As $r \to 0$, this share vanishes if $H < 1/2$, and grows without bound if $H > 1/2$. Only at $H = 1/2$ is it the same at every scale, so only there do the parameters decide.
 
@@ -63,9 +63,9 @@ Part 2. By the parabola test it is enough to find levels $\xi$ with $w(\xi - u) 
 Let $u = 2^{-n} \le h$. Cut $[x_0 + h, x_1]$ into cells of length $u$, and call the depth $b$ *bad* for $u$ if $M(\xi) - M(\xi - u) < u^\gamma$. Two facts are enough.
 
 - *Each cell has few bad depths.* If $\xi$ is in the cell $[x, x + u]$, then $M(\xi - u) \le M(x) \le M(\xi)$, so its bad depths lie between $M(x)$ and $M(x) + u^\gamma$.
-- *Few cells have a new minimum.* Let $\varepsilon > 0$ be small. Up to a negligible probability, $w$ varies by at most $u^{H - \varepsilon}$ on the cell, so if the cell has a new minimum, $w \ge w(x) - 2u^{H - \varepsilon}$ on $[x_0, x]$. Seen backwards from $x$, this is a fractional Brownian path that stays above $-2u^{H - \varepsilon}$ over a length of at least $h$. A fractional Brownian path stays above $-\delta$ over a fixed length with probability $\delta^{(1 - H)/H + o(1)}$ as $\delta \to 0$ ([Molchan 1999](#molchan1999maximum)). So the cell has a new minimum with probability at most $u^{1 - H - \varepsilon'}$ for small $u$, where $\varepsilon' \to 0$ with $\varepsilon$.
+- *Few cells have a new minimum.* Let $\varepsilon > 0$ be small. Up to a negligible probability, $w$ varies by at most $u^{H - \varepsilon}$ on the cell, so if the cell has a new minimum, $w \ge w(x) - u^{H - \varepsilon}$ on $[x_0, x]$. Seen backwards from $x$, this is a fractional Brownian path that stays above $-u^{H - \varepsilon}$ over a length of at least $h$. A fractional Brownian path stays above $-\delta$ over a fixed length with probability $\delta^{(1 - H)/H + o(1)}$ as $\delta \to 0$ ([Molchan 1999](#molchan1999maximum)). So the cell has a new minimum with probability at most $u^{1 - H - \varepsilon'}$ for small $u$, where $\varepsilon' \to 0$ with $\varepsilon$.
 
-There are at most $C/u$ cells, so the bad depths for $u$ have mean total length at most $C u^{\gamma - H - \varepsilon'}$. For small $\varepsilon$ the sum over $n$ is finite, so almost surely almost every depth is bad for only finitely many $n$. As $M$ is non-decreasing, the values of $u$ between $2^{-n}$ and $2^{-n + 1}$ follow. Almost surely, such depths exist for small $h$, as $M(x_0 + h) \to 0 < M(x_1)$. Now take all intervals with rational ends.
+There are at most $C/u$ cells, so the bad depths for $u$ have mean total length at most $C u^{\gamma - H - \varepsilon'}$. For small $\varepsilon$ the sum over $n$ is finite, so almost surely almost every depth is bad for only finitely many $n$. As $M$ is non-decreasing, the values of $u$ between $2^{-n}$ and $2^{-n + 1}$ follow. Almost surely, such depths exist for small $h$, as $M(x_0 + h) \to 0 < M(x_1)$; the last inequality is Molchan's theorem again, now forwards from $x_0$, with $\delta \to 0$. Now take all intervals with rational ends.
 
 For the fractional derivative, extend the Brownian path to the levels below $0$ by an independent one; the law of $w$ does not change. Then $w$ is a positive multiple of a fractional Brownian path plus a path that is smooth above the level $0$ (the formula of Mandelbrot and Van Ness). The smooth path changes $w(\xi - u) - w(\xi)$ by at most a multiple of $u$, so the same levels pass the parabola test. ∎
 
@@ -75,8 +75,9 @@ In both corollaries, the levels where solutions arrive are exceptional: at a giv
 
 - [BrownianArrivals.lean](../lean/TimeMonotoneODEs/Further/BrownianArrivals.lean): `ae_exists_arrivesFromBelow_of_brownian` and `ae_not_arrivesFromBelow_of_brownian` are the two parts of the first corollary. They hold for every process that is a Brownian motion in the sense of Mathlib (`IsBrownianReal`); Mathlib does not yet construct one.
 - [ParabolaTest.lean](../lean/TimeMonotoneODEs/Further/ParabolaTest.lean): `not_arrivesFromBelow_of_holderOnWith` is part 1 of the second.
+- [RoughArrivals.lean](../lean/TimeMonotoneODEs/Further/RoughArrivals.lean): `ae_exists_arrivesFromBelow_of_rough` is part 2, for every continuous random path with the estimates `RoughEstimates`: Molchan's, backwards and forwards from each level, and the bound on the oscillation. Mathlib has neither fractional Brownian motion nor Molchan's theorem.
 
-The proof is the one above. [GridLines.lean](../lean/TimeMonotoneODEs/Further/GridLines.lean) holds the part without probability, and [GridChain.lean](../lean/TimeMonotoneODEs/Further/GridChain.lean) the two bounds on the chain.
+The proofs are those above. For the first corollary, [GridLines.lean](../lean/TimeMonotoneODEs/Further/GridLines.lean) holds the part without probability, and [GridChain.lean](../lean/TimeMonotoneODEs/Further/GridChain.lean) the two bounds on the chain.
 
 ## References
 

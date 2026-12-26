@@ -14,7 +14,7 @@ where the essential supremum over a set of levels is the least $s$ with $\zeta \
 
 As $\zeta$ is upper semicontinuous ([a-zero-path.md](a-zero-path.md)), $\zeta(x)$ is never below its essential upper limit. So (Z) at $x$ says: for every time $s < \zeta(x)$, the levels near $x$ that are still blocked after time $s$, where $\zeta > s$, have positive measure in every interval around $x$.
 
-There is a second way to say it. Among the upper semicontinuous functions that equal $\zeta$ at almost every level, there is a smallest one: $\zeta^\sharp$, the essential upper limit of $\zeta$ as a function of $x$. (Z) says that $\zeta = \zeta^\sharp$. So a zero path with (Z) is fixed by its values at almost every level, and it holds nothing more.
+There is a second way to say it. Among the upper semicontinuous functions that equal $\zeta$ at almost every level, there is a smallest one: $\zeta^\sharp$, the essential upper limit of $\zeta$ as a function of $x$. (Z) says that $\zeta = \zeta^\sharp$. So a zero path with (Z) is fixed by its values at almost every level, and it holds nothing more. *Status:* proved in Lean: `isLeast_essLimsup` in [EssLimsup.lean](../lean/TimeMonotoneODEs/Further/EssLimsup.lean).
 
 *Proof.* $\zeta^\sharp$ is upper semicontinuous, and it does not change when $\zeta$ changes on a null set. So for every upper semicontinuous $h$ equal to $\zeta$ almost everywhere, $h \ge h^\sharp = \zeta^\sharp$. Also $\zeta^\sharp = \zeta$ almost everywhere: for each rational $q$, every level where $\zeta^\sharp < q \le \zeta$ has an interval around it in which $\zeta < q$ at almost every level, so these levels form a null set. ∎
 

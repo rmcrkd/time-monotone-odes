@@ -28,7 +28,7 @@ If $v = 0$, the start $(0, 0)$ is on the zero path. Whether the solution is uniq
 2. *A solution arrives at $(0, 0)$ from below.* This is a start with a past: the variance was positive earlier, and is $0$ now. The solution is unique ([Theorem 1](2-uniqueness.md#statement)).
 3. *$w$ is given below $0$, but no solution arrives.* Then a second solution can fall below $0$, with a negative variance. For example, let $\sigma w(x) = \kappa x$ for $x \ge 0$ and $\sigma w(x) = \kappa x - 3\sqrt{-ax}$ for $x < 0$: both $at^2/2$ and $-at^2$ are solutions. This does not happen if the start is [blocked below](c-other-starts.md): for example, almost surely, if $w$ is an independent Brownian path below $0$, as then $f(0, y) > 0$ at levels $y$ arbitrarily close below $0$.
 
-*Status:* uniqueness in 1 and 2, and the example in 3, are proved in Lean: `StrictInTime.uniqueness_of_ge` in [Starts.lean](../lean/TimeMonotoneODEs/Further/Starts.lean), Theorem 1, and `not_uniqueFrom_pathField` in [Examples.lean](../lean/TimeMonotoneODEs/Further/Examples.lean). The rest is on paper.
+*Status:* proved in Lean: 1 is `existsUnique_isMaximalSolution_of_ge` in [MaximalSolution.lean](../lean/TimeMonotoneODEs/Further/MaximalSolution.lean), 2 is Theorem 1, and the example in 3 is `not_uniqueFrom_pathField` in [Examples.lean](../lean/TimeMonotoneODEs/Further/Examples.lean). Only the last sentence of 3 is on paper; it uses the classical fact that a Brownian path is positive at times arbitrarily close to its start.
 
 ## References
 

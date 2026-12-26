@@ -14,22 +14,26 @@ public import TimeMonotoneODEs.ForMathlib.Polya
 public import TimeMonotoneODEs.ForMathlib.TaylorBounds
 public import TimeMonotoneODEs.Further.ArrivalTest
 public import TimeMonotoneODEs.Further.BrownianArrivals
+public import TimeMonotoneODEs.Further.EssLimsup
 public import TimeMonotoneODEs.Further.Examples
 public import TimeMonotoneODEs.Further.Existence
 public import TimeMonotoneODEs.Further.FastReversion
 public import TimeMonotoneODEs.Further.GridChain
 public import TimeMonotoneODEs.Further.GridLines
 public import TimeMonotoneODEs.Further.HausdorffLimit
+public import TimeMonotoneODEs.Further.LimitExamples
 public import TimeMonotoneODEs.Further.LimitSharpness
 public import TimeMonotoneODEs.Further.LimitZeroPath
 public import TimeMonotoneODEs.Further.MaximalSolution
 public import TimeMonotoneODEs.Further.ParabolaTest
+public import TimeMonotoneODEs.Further.RoughArrivals
 public import TimeMonotoneODEs.Further.Sharpness
 public import TimeMonotoneODEs.Further.Sharpness.BlockedBelow
 public import TimeMonotoneODEs.Further.Sharpness.BlockedLevel
 public import TimeMonotoneODEs.Further.Sharpness.Field
 public import TimeMonotoneODEs.Further.Sharpness.Profile
 public import TimeMonotoneODEs.Further.SlowFastLines
+public import TimeMonotoneODEs.Further.StartExamples
 public import TimeMonotoneODEs.Further.Starts
 public import TimeMonotoneODEs.Further.UniformLimit
 public import TimeMonotoneODEs.Further.ZeroPath
@@ -88,7 +92,14 @@ Nothing in the main results depends on these. They are in `Further/`.
   (`TimeMonotoneODEs.ae_exists_arrivesFromBelow_of_brownian`,
   `TimeMonotoneODEs.ae_not_arrivesFromBelow_of_brownian`). `Further/GridLines.lean` and
   `Further/GridChain.lean` are its two halves, without and with probability.
-* `Further/Examples.lean`: fields that show which hypotheses are needed.
+* `Further/RoughArrivals.lean`: the same on rougher random paths, for all parameters, from two
+  estimates that Mathlib does not have for fractional Brownian motion
+  (`TimeMonotoneODEs.ae_exists_arrivesFromBelow_of_rough`).
+* `Further/EssLimsup.lean`: the essential upper limit of an upper semicontinuous function is the
+  smallest upper semicontinuous function that equals it at almost every level
+  (`TimeMonotoneODEs.isLeast_essLimsup`).
+* `Further/Examples.lean`, `Further/LimitExamples.lean`, `Further/StartExamples.lean`: examples for
+  Result 1, for Result 2, and for the kinds of starts.
 
 ## Layout
 

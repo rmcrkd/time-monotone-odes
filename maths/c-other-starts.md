@@ -64,14 +64,17 @@ It is time-monotone. Where the argument of $e$ is positive, $0 < y < \delta_0$ a
 If $f(\tau, \cdot) > 0$ at almost every level just below $\xi$, then $\zeta < \tau$ there, so blocked below holds, and (Z) at $\xi$ gives blocked above. So, for a field with (Z), each class of starts below is contained in the next. The example in each class is not in the one before, so they are all different. The *viable* starts are those where $f > 0$ and those on the boundary of $\lbrace f \le 0 \rbrace$, the graph of $\zeta$ with its jumps filled in; at any other start, (P) fails, as no point near it has $f > 0$.
 
 1. The starts where $f(\tau, \xi) > 0$. A solution arrives at each: continue one back in time.
-2. The starts where a solution arrives from below. The field $f(t, x) = ((1 - x)^+)^{1/2} + (t - 2)^+$ satisfies (Z). Its solution $1 - (1 - t/2)^2$ arrives at $(2, 1)$ from below, and $f(2, 1) = 0$.
-3. The starts where $f(\tau, \cdot) > 0$ at almost every level just below $\xi$. For $f(t, x) = t - x$, $(0, 0)$ is one, but the solution through it arrives from above.
-4. The starts with (P). In the [motivating example](4-motivating-example.md#a-start-with-zero-variance) with $v = 0$, and $w$ a Brownian path at levels on both sides of $0$, almost surely (P) holds at $(0, 0)$, and $f(0, \cdot) < 0$ on a set of positive measure in every interval $(-\delta, 0)$.
+2. The starts where a solution arrives from below. For $f(t, x) = t + 3\sqrt{(-x)^+}$, the solution $-t^2$ arrives at $(0, 0)$ from below, and $f(0, 0) = 0$.
+3. The starts where $f(\tau, \cdot) > 0$ at almost every level just below $\xi$. For $f(t, x) = t - x$, $(0, 0)$ is one, but no solution arrives there from below; the one through it comes from above.
+4. The starts with (P). For $f(t, x) = t + x \sin(1/x)$ at $x < 0$, and $f(t, x) = t$ at $x \ge 0$, (P) holds at $(0, 0)$, as $f(0, \cdot) > 0$ at levels arbitrarily close below $0$; but $f(0, \cdot) < 0$ at others, on intervals.
 5. The viable starts. In the example [without blocked below](d-examples.md#each-hypothesis-is-needed), $(0, 0)$ is on the zero path, and (P) fails.
 
-*Status:* the inclusions are proved in Lean, except the last; the examples are on paper.
+These fields are strictly increasing in time, so they satisfy (Z).
+
+*Status:* the inclusions and the examples are proved in Lean ([statement](#in-lean)).
 
 ## In Lean
 
 - [Starts.lean](../lean/TimeMonotoneODEs/Further/Starts.lean): `BlockedBelowAbove` is (P), with both parts stated in terms of $f$, as above; `∃ᶠ s in 𝓝[>] 0` reads: for arbitrarily small $s > 0$. `uniqueness_of_blocked` is part 1 of Theorem 4; its `ZeroPathEqEssLimsup` states (Z) only at the levels $x > \xi$ with $\zeta(x) > \tau$, which is all that the proof uses. `positiveBelowStart_of_arrives` is Proposition 1, and `PositiveBelowStart.blockedBelowAbove` gives (P) from its conclusion.
 - [Sharpness.lean](../lean/TimeMonotoneODEs/Further/Sharpness.lean): `sharpness_start` is part 2 of Theorem 4.
+- [StartExamples.lean](../lean/TimeMonotoneODEs/Further/StartExamples.lean): the examples of the classes, and `BlockedBelowAbove.viable`, the last inclusion.
