@@ -20,10 +20,31 @@ To the best of my knowledge, both results are new in this generality; known spec
 - The **zero path** $\zeta(x) := \sup\lbrace t : f(t, x) \le 0 \rbrace$ is the last time at which the level $x$ is not positive. The set $\lbrace f \le 0 \rbrace$ is its hypograph, where $t \le \zeta(x)$ (shaded in the figures). More: [maths/1-setting.md](maths/1-setting.md) and [maths/a-zero-path.md](maths/a-zero-path.md).
 - The **barrier** $\overline{\varphi}(t) := \inf\lbrace x \ge \xi : f(t, x) \le 0 \rbrace$ is the first level at or above the start where the field is not positive (dashed in the figures). The **strict barrier** $\overline\varphi^\ast$ is the same with $f < 0$ in place of $f \le 0$. Both may be infinite.
 
+```lean
+noncomputable def zeroPath (x : ℝ) : EReal :=
+  sSup ((fun t : ℝ ↦ (t : EReal)) '' {t | f t x ≤ 0})
+
+def zeroLevels (t : ℝ) : Set ℝ := {x | ξ ≤ x ∧ f t x ≤ 0}
+
+noncomputable def barrier (t : ℝ) : EReal := sInf ((↑) '' zeroLevels f ξ t)
+
+noncomputable def strictBarrier (t : ℝ) : EReal := sInf ((↑) '' {x : ℝ | ξ ≤ x ∧ f t x < 0})
+```
+
 ## The conditions
 
 - **(Z)** $\zeta(x) = \mathrm{ess\ lim\ sup}_{y \to x} \zeta(y)$ at every level $x$: the essential upper limit ignores null sets of levels. It holds if $f$ is strictly increasing in time, as $\zeta$ is then continuous. What it means, in pictures: [maths/b-ess-lim-sup.md](maths/b-ess-lim-sup.md).
 - **(C)** $\overline\varphi^\ast(t) = \overline{\varphi}(t+)$ for every $t \ge \tau$: the strict barrier is the right-continuous version of the barrier. It also holds if $f$ is strictly increasing in time.
+
+In Lean, (Z) is `∀ x, zeroPath f x = essLimsup (zeroPath f) x`, and (C) is `StrictBarrierEqRightLim f τ ξ`:
+
+```lean
+noncomputable def essLimsup (ζ : ℝ → EReal) (x : ℝ) : EReal :=
+  limsup ζ (𝓝[≠] x ⊓ ae volume)
+
+def StrictBarrierEqRightLim : Prop :=
+  ∀ t ≥ τ, strictBarrier f ξ t = Function.rightLim (barrier f ξ) t
+```
 
 ## Result 1: forward uniqueness
 
@@ -47,9 +68,6 @@ theorem uniqueness_of_arrives (hf : TimeMonotone f)
     (hτ : τ ∈ Ioo t₀ T) (hx₀ : x₀ < φ τ) (h₁ : IsSolution f τ (φ τ) T₁ φ₁)
     (h₂ : IsSolution f τ (φ τ) T₂ φ₂) :
     EqOn φ₁ φ₂ (Ico τ (min T₁ T₂)) ∧ MonotoneOn φ₁ (Ico τ T₁)
-
-noncomputable def essLimsup (ζ : ℝ → EReal) (x : ℝ) : EReal :=
-  limsup ζ (𝓝[≠] x ⊓ ae volume)
 ```
 
 ## Result 2: the singular limit
@@ -89,7 +107,7 @@ Both results are proved on paper and in Lean, and so are the sharpness of (Z) an
 
 On every push, CI builds the proofs with warnings as errors, so no step is left unproved (`sorry`), and Lean's kernel checks each proof. CI also checks that the proofs use only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), and that the Lean shown in the text is copied exactly from [lean/](lean/). The "Lean proofs" badge shows the result of the latest run. The summary of [each run](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml?query=branch%3Amain) lists the axioms of each main result.
 
-So a reader need not check the proofs, only that the Lean definitions and statements say what the text says. The main ones are shown above; [maths/](maths/README.md) links every result and definition to its Lean form.
+So a reader need not check the proofs, only that the Lean definitions and statements say what the text says. The main ones are shown above, each at the end of its section; [maths/](maths/README.md) links every result and definition to its Lean form.
 
 ## Layout
 
