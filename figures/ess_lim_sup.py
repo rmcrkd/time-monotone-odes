@@ -1,14 +1,15 @@
-"""(Z) in pictures: six zero paths, and the two solutions at a hair.
+"""(Z) in pictures: five zero paths, and two solutions where it fails.
 
 Each panel shows the set {f <= 0} = {t <= zeta(x)} (shaded) with time across and level up.
-(Z) fails at a level exactly where this set has a hair: a segment that sticks out to the right
-and that no set of levels of positive measure next to it follows.
+(Z) fails at a level exactly where this set sticks out to the right by some fixed amount of
+time, compared with almost every level nearby.
   top row, (Z) holds: a continuous zero path; a jump; teeth of positive width that accumulate
     at a level;
-  bottom row, (Z) fails: one hair; hairs that accumulate at a level (there too it fails);
-    the two solutions at a hair, for f(t, x) = |x - 1/2|^(1/2) + (t - T)^+, whose set {f <= 0}
-    is the hair {x = 1/2, t <= T} alone. From (0, 0) the solution reaches 1/2 at t = sqrt 2;
-    it may cross at once, or wait on the hair until T. Both are computed by Euler steps.
+  bottom row, (Z) fails: one raised level; thin teeth, single levels that accumulate at a
+    level (there too it fails);
+    two solutions, for f(t, x) = |x - 1/2|^(1/2) + (t - T)^+, whose set {f <= 0}
+    is {x = 1/2, t <= T} alone. From (0, 0) the solution reaches 1/2 at t = sqrt 2;
+    it may cross at once, or wait there until T. Both are computed by Euler steps.
 """
 
 import matplotlib.pyplot as plt
@@ -16,9 +17,9 @@ import numpy as np
 
 import style
 
-T_MAX, T_HAIR, DT = 3.0, 2.2, 1e-4
+T_MAX, T_OPEN, DT = 3.0, 2.2, 1e-4
 X = np.linspace(0, 1, 4001)
-ACC = 0.3  # the level at which the teeth and the hairs accumulate
+ACC = 0.3  # the level at which the teeth accumulate
 TEETH = [ACC + 0.6 * 0.5**n for n in range(6)]
 
 
@@ -46,7 +47,7 @@ def euler(t0, x0, ts):
     xs = [x0]
     for t in ts[:-1]:
         x = xs[-1]
-        xs.append(x + DT * (abs(x - 0.5) ** 0.5 + max(t - T_HAIR, 0.0)))
+        xs.append(x + DT * (abs(x - 0.5) ** 0.5 + max(t - T_OPEN, 0.0)))
     return np.array(xs)
 
 
@@ -56,7 +57,7 @@ def shade(ax, zeta):
     ax.plot(zeta, X, color=eg, lw=0.6, zorder=1)
 
 
-def hair(ax, x, t0, t1):
+def raise_level(ax, x, t0, t1):
     ax.plot((t0, t1), (x, x), color=style.EGGPLANT, lw=1.6, solid_capstyle="butt", zorder=2)
 
 
@@ -76,26 +77,26 @@ def main():
     c.set_title("thick teeth: holds")
 
     shade(d, base(X))
-    hair(d, 0.55, base(0.55), 2.4)
-    d.set_title("a hair: fails")
+    raise_level(d, 0.55, base(0.55), 2.4)
+    d.set_title("a raised level: fails")
     shade(e, base(X))
     for x in [*TEETH, ACC]:
-        hair(e, x, base(x), 2.3)
-    e.set_title("hairs: fails")
+        raise_level(e, x, base(x), 2.3)
+    e.set_title("thin teeth: fails")
 
-    hair(g, 0.5, 0, T_HAIR)
+    raise_level(g, 0.5, 0, T_OPEN)
     t_hit = 2**0.5
     ts = np.arange(0, T_MAX + DT, DT)
     early = ts <= t_hit
     g.plot(ts[early], 0.5 - (0.5**0.5 - ts[early] / 2) ** 2, color=style.JADE, lw=1.4, zorder=3)
     late = ts[~early]
     g.plot(late, euler(t_hit, 0.5 + 1e-12, late), color=style.JADE, lw=1.4, zorder=3)
-    wait = ts[ts >= T_HAIR]
-    g.plot((t_hit, T_HAIR), (0.5, 0.5), color=style.JADE, lw=1.4, ls=(0, (1, 1.2)), zorder=3)
-    g.plot(wait, euler(T_HAIR, 0.5 + 1e-12, wait), color=style.JADE, lw=1.4, ls=(0, (1, 1.2)))
+    wait = ts[ts >= T_OPEN]
+    g.plot((t_hit, T_OPEN), (0.5, 0.5), color=style.JADE, lw=1.4, ls=(0, (1, 1.2)), zorder=3)
+    g.plot(wait, euler(T_OPEN, 0.5 + 1e-12, wait), color=style.JADE, lw=1.4, ls=(0, (1, 1.2)))
     g.text(1.75, 0.82, "crosses", color=style.JADE, fontsize=8)
     g.text(2.3, 0.3, "waits", color=style.JADE, fontsize=8)
-    g.set_title("at a hair: two solutions")
+    g.set_title("two solutions")
 
     for ax in axs.flat:
         ax.set(xlim=(0, T_MAX), ylim=(0, 1), xticks=[0, 1, 2, 3], yticks=[0, 0.5, 1])

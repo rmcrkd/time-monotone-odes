@@ -64,7 +64,7 @@ public import TimeMonotoneODEs.Uniqueness.WithinBounds
 Two results on `x' = f (t, x)`, `x (τ) = ξ`, for a field `f` that is continuous and non-decreasing
 in time (`TimeMonotone`), with no regularity in the level `x`. The definitions are in
 `TimeMonotoneODEs/Defs.lean`, with the hypotheses (Z), `ZeroPathEqEssLimsup`, and (C),
-`StrictBarrierEqRightLim`. The mathematics, with proofs on paper, is in `maths/` of the
+`StrictBarrierEqRightLim`. The mathematics, with proofs, is in `maths/` of the
 repository.
 
 ## Main results

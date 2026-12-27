@@ -1,8 +1,10 @@
 """The zero path: what time-monotonicity allows, what it forbids, and the barrier.
 
 Each panel shows the set {f <= 0} = {t <= zeta(x)} (shaded) with time across and level up.
-  left: a jump and a hair. Both are allowed: zeta takes the largest value nearby, or more;
-  middle: a notch, at one level only. It is impossible: if f > 0 at one level then f > 0 near it;
+  left: a jump and a removable discontinuity. Both are allowed: zeta
+    takes the largest value nearby, or more;
+  middle: one level open among blocked ones. It is impossible: if f > 0 at
+    one level then f > 0 near it;
   right: the running maximum of zeta over [xi, x], from the start (0, 0). Read as a function of
     time it is the barrier, which jumps where the running maximum is constant.
 """
@@ -57,7 +59,7 @@ def main():
     a.plot((jump(0.78), 2.4), (0.78, 0.78), color=EG, lw=1.6, solid_capstyle="butt", zorder=2)
     dot(a, 2.4, 0.78, True)
     a.text(1.7, 0.45, "a jump", va="center", fontsize=8)
-    a.text(2.05, 0.82, "a hair", va="bottom", ha="center", fontsize=8)
+    a.text(2.25, 0.81, "a removable\ndiscontinuity", va="bottom", ha="center", fontsize=8)
     a.set_title("allowed")
 
     z = smooth(X)
@@ -66,7 +68,7 @@ def main():
     b.plot((0.7, smooth(0.55)), (0.55, 0.55), color="white", lw=1.6, zorder=2)
     dot(b, smooth(0.55), 0.55, False)
     dot(b, 0.7, 0.55, True)
-    b.text(1.55, 0.55, "a notch", va="center", fontsize=8)
+    b.text(1.65, 0.55, "one open level", va="center", fontsize=8)
     b.set_title("impossible")
 
     z = wavy(X)

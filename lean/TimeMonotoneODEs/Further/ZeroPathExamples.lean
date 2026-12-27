@@ -24,7 +24,8 @@ How (Z) holds and fails, and what follows for the solutions.
 * `pause_eq_essLimsup_iff`: the same for a field that pauses at a level, and three cases: a step and
   an oscillation have (Z) (`pause_step`, `pause_oscillation`), and a cusp does not (`pause_cusp`).
 * `not_uniqueFrom_of_sqrt`: two solutions where the field vanishes like a square root at a level;
-  so in the cusp, at a hair, and for `√|x - 1|` (`not_uniqueFrom_hair`, `not_uniqueFrom_sqrt_abs`).
+  so in the cusp, and for `√|x - c| + (t - s)⁺` and `√|x - 1|` (`not_uniqueFrom_sqrt_abs_add`,
+  `not_uniqueFrom_sqrt_abs`).
 * `uniqueFrom_abs_sub_one`: (Z) is not necessary for a given field: `|x - 1|` fails it, and is
   Lipschitz.
 
@@ -286,8 +287,8 @@ theorem not_uniqueFrom_sqrt_abs : ¬ UniqueFrom (fun _ x ↦ √|x - 1|) 0 0 := 
   norm_num at this
   exact this
 
-/-- At a hair, a level blocked until `s` when all others are open, a solution may wait, or pass. -/
-theorem not_uniqueFrom_hair {c s : ℝ} (hc : 0 ≤ c) (hs : 2 * √c < s) :
+/-- At a level blocked until `s` when all others are open, a solution may wait, or pass. -/
+theorem not_uniqueFrom_sqrt_abs_add {c s : ℝ} (hc : 0 ≤ c) (hs : 2 * √c < s) :
     ¬ UniqueFrom (fun t x ↦ √|x - c| + max (t - s) 0) 0 0 := by
   have := not_uniqueFrom_of_sqrt (f := fun t x ↦ √|x - c| + max (t - s) 0) (c := c)
     (a := 2 * √c) (τ := 0) (T := s) (by positivity) hs fun t ht x ↦ by

@@ -11,14 +11,14 @@ public import TimeMonotoneODEs.SingularLimit
 # The singular limit without (C)
 
 The limit holds without (C) if the zero paths of the fields converge at every level at or above the
-start, or if the field does not move.
+start, or if the field is the same for every `ε`.
 
 ## Main statements
 
 * `singularLimit_tendsto_of_zeroPath`, `singularLimit_graph_of_zeroPath`: if the zero paths
   converge, the solutions tend to the barrier wherever it is continuous, and so do their graphs.
-* `singularLimit_tendsto_of_fixed`, `singularLimit_graph_of_fixed`: if the field does not move, the
-  solutions tend to the barrier at every `t > τ`, and so do their graphs.
+* `singularLimit_tendsto_of_fixed`, `singularLimit_graph_of_fixed`: if the field is the same for
+  every `ε`, the solutions tend to the barrier at every `t > τ`, and so do their graphs.
 
 ## References
 
@@ -69,13 +69,14 @@ theorem singularLimit_graph_of_zeroPath (h : SingularFamily f τ ξ g φ)
     (monotone_barrier h.timeMonotone_limit) le_barrier (fun t ht y hy ↦ h.eventually_lt ht hy)
     fun s hs t hst y hy ↦ h.eventually_le_of_zeroPath hζ hs.le hst hy
 
-/-- If the field does not move, the solutions tend to the barrier at every `t > τ`. -/
+/-- If the field is the same for every `ε`, the solutions tend to the barrier at every `t > τ`. -/
 theorem singularLimit_tendsto_of_fixed (h : SingularFamily f τ ξ (fun _ ↦ f) φ) (ht : τ < t) :
     Tendsto (fun ε ↦ φ ε t) (𝓝[>] 0) (𝓝 (barrier f ξ t)) :=
   tendsto_of_le_liminf_of_limsup_le (singularLimit_bounds h ht).1
     (limsup_le_of_le (h := eventually_mem_nhdsWithin.mono fun ε hε ↦ (h.bounds ε hε t ht.le).2))
 
-/-- If the field does not move, the graphs converge to the completed graph of the barrier. -/
+/-- If the field is the same for every `ε`, the graphs converge to the completed graph of the
+barrier. -/
 theorem singularLimit_graph_of_fixed (h : SingularFamily f τ ξ (fun _ ↦ f) φ) :
     TendstoAttouchWets (fun ε ↦ graph (φ ε) τ) (𝓝[>] 0) (completedGraph (barrier f ξ) τ ξ) :=
   singularLimit_graph_of_zeroPath h fun _ _ ↦ tendsto_const_nhds

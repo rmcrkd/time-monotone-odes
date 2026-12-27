@@ -69,7 +69,6 @@ in the summary of each run. -/
 #print axioms TimeMonotoneODEs.ae_forall_not_arrivesFromBelow_of_fracIntegral
 #print axioms TimeMonotoneODEs.not_uniqueFrom_of_not_monotone
 #print axioms TimeMonotoneODEs.not_uniqueFrom_pathField
-#print axioms TimeMonotoneODEs.exists_not_strictBarrierEqRightLim
 #print axioms TimeMonotoneODEs.exists_not_tendsto_zeroPath
 #print axioms TimeMonotoneODEs.exists_two_limits
 #print axioms TimeMonotoneODEs.exists_two_limits_at_jump
@@ -99,7 +98,7 @@ in the summary of each run. -/
 #print axioms TimeMonotoneODEs.pause_oscillation
 #print axioms TimeMonotoneODEs.pause_cusp
 #print axioms TimeMonotoneODEs.not_uniqueFrom_sqrt_abs
-#print axioms TimeMonotoneODEs.not_uniqueFrom_hair
+#print axioms TimeMonotoneODEs.not_uniqueFrom_sqrt_abs_add
 #print axioms TimeMonotoneODEs.uniqueFrom_abs_sub_one
 #print axioms TimeMonotoneODEs.uniqueFrom_id
 #print axioms TimeMonotoneODEs.exists_not_uniqueFrom_of_not_blocked_above

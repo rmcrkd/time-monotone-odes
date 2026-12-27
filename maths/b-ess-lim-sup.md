@@ -20,9 +20,9 @@ There is a second way to say it. Among the upper semicontinuous functions that e
 
 ## In pictures
 
-![Five zero paths and a field: (Z) holds for a continuous zero path, at a jump and at thick teeth; it fails at a hair and at accumulating hairs; at a hair, two solutions](../figures/ess_lim_sup.svg)
+![Five zero paths and a field: (Z) holds for a continuous zero path, at a jump and at thick teeth; it fails at one raised level and at thin teeth; where it fails, two solutions](../figures/ess_lim_sup.svg)
 
-Each panel shades the set $\lbrace f \le 0 \rbrace$, the points with $t \le \zeta(x)$; time runs across, and levels up. (Z) fails at a level exactly where this set has a *hair*: a part that sticks out to the right and that no set of levels of positive measure follows. In the top row (Z) holds: where $\zeta$ is continuous, at a jump (the level of the jump takes the larger of the two one-sided limits), and where teeth of positive width accumulate at a level. In the bottom row it fails: at one raised level, and at hairs that accumulate at a level, where it fails too. The last panel of the top row and the middle panel of the bottom row differ only in the widths of the teeth.
+Each panel shades the set $\lbrace f \le 0 \rbrace$, the points with $t \le \zeta(x)$; time runs across, and levels up. (Z) fails at a level exactly where this set sticks out to the right by some fixed amount of time, compared with almost every level nearby. In the top row (Z) holds: where $\zeta$ is continuous, at a jump (the level of the jump takes the larger of the two one-sided limits), and where teeth of positive width accumulate at a level. In the bottom row it fails: at one raised level, which is a removable discontinuity of $\zeta$; and at thin teeth, single levels that accumulate at a level, where it fails too. The last panel of the top row and the middle panel of the bottom row differ only in the widths of the teeth.
 
 Measure matters, not shape. Let $\zeta := 1$ on a Cantor set and $-\infty$ elsewhere. If the Cantor set has positive measure near each of its points, as a fat Cantor set does, (Z) holds; for the middle-thirds Cantor set, which is null, (Z) fails at each of its points. The two sets look alike. *Status:* proved in Lean: `zeroPathEqEssLimsup_add_iff`, with `exists_fatCantor`, and `ne_essLimsup_of_null`, with `volume_cantorSet`, in [ZeroPathExamples.lean](../lean/TimeMonotoneODEs/Further/ZeroPathExamples.lean).
 
@@ -30,7 +30,7 @@ Measure matters, not shape. Let $\zeta := 1$ on a Cantor set and $-\infty$ elsew
 
 To rise through a level where $f \le 0$, a solution must stand still there for an instant: its derivative vanishes at the time it comes to the level. The levels at which a $C^1$ path stands still, its critical values, form a null set (Sard's theorem in one dimension). So a solution can rise through a null set of blocked levels, but not through a set of positive measure.
 
-At a hair, this leaves a choice. Between the essential upper limit and $\zeta(x)$, the level $x$ is blocked, but almost every level near it is open. A solution that comes to $x$ in this time may wait there, where $f = 0$, or cross at once. The last panel shows both, for $f(t, x) = |x - 1/2|^{1/2} + (t - 2.2)^+$ (`not_uniqueFrom_hair`, in the same file): the field vanishes like a square root at the hair, so crossing takes finite time. For every hair, [Theorem 1′](2-uniqueness.md#z-is-sharp) builds such a field. (Z) removes every hair, and with it the choice.
+Where (Z) fails at $x$, this leaves a choice. Between the essential upper limit and $\zeta(x)$, the level $x$ is blocked, but almost every level near it is open. A solution that comes to $x$ in this time may wait there, where $f = 0$, or cross at once. The last panel shows both, for $f(t, x) = |x - 1/2|^{1/2} + (t - 2.2)^+$ (`not_uniqueFrom_sqrt_abs_add`, in the same file): the field vanishes like a square root at the level $1/2$, so crossing takes finite time. Wherever (Z) fails, [Theorem 1′](2-uniqueness.md#z-is-sharp) builds such a field. (Z) removes the choice.
 
 ## What (Z) gives
 

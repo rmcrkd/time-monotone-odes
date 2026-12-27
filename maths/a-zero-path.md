@@ -26,9 +26,9 @@ Conversely, every upper semicontinuous $\zeta : \mathbb{R} \to [-\infty, \infty]
 
 *Proof.* If $t > \zeta(x)$, then $f(t, x) > 0$. By continuity $f(t, y) > 0$ for all $y$ near $x$, so $\zeta(y) < t$ there. Conversely, let $K$ be the hypograph of $\zeta$, the set where $t \le \zeta(x)$. It is closed. If it is empty, take $f = 1$. If not, take for $f(t, x)$ the distance from $(t, x)$ to $K$. It is zero exactly on $K$, and it is non-decreasing in time, because $K$ contains every earlier point at the same level. ∎
 
-<p align="center"><img alt="Left: a zero path with a jump and a hair, both allowed. Middle: a notch at one level, impossible. Right: the running maximum of the zero path is the barrier" src="../figures/zero_path.svg"></p>
+<p align="center"><img alt="Left: a zero path with a jump and a removable discontinuity, both allowed. Middle: one level open among blocked ones, impossible. Right: the running maximum of the zero path is the barrier" src="../figures/zero_path.svg"></p>
 
-In words: a level cannot open alone. If it is open, all levels near it are open too. So $\zeta$ has no *notch*, a level that is open while levels arbitrarily close to it are blocked. But a level can stay blocked alone. So $\zeta$ can have a *hair*, a level that is still blocked when almost every level near it has opened. At a jump, $\zeta$ takes the larger value. As the converse holds, time-monotonicity gives nothing more about $\zeta$.
+In words: a level cannot open alone. If it is open, all levels near it are open too. But a level can stay blocked alone, when almost every level near it has opened. So $\zeta$ can have a removable discontinuity, with its larger value at the level itself. At a jump, $\zeta$ takes the larger value. As the converse holds, time-monotonicity gives nothing more about $\zeta$.
 
 ## The barrier is its running maximum, read as a function of time
 
@@ -58,7 +58,7 @@ Upper semicontinuity bounds $\zeta$ near $x$ from above by $\zeta(x)$. Lower sem
 | lower semicontinuous | $\liminf_{y \to x} \zeta(y) \ge \zeta(x)$ | not assumed |
 | (Z) | $\mathrm{ess\ lim\ sup}_{y \to x}\ \zeta(y) \ge \zeta(x)$ | the hypothesis of Result 1 |
 
-Lower semicontinuity says that *all* levels near $x$ stay blocked almost until $\zeta(x)$. (Z) says that *enough* of them do: a set of positive measure, in every interval around $x$. So (Z) allows jumps and oscillations, and forbids only hairs. It holds wherever $\zeta$ is continuous from one side (proved in Lean).
+Lower semicontinuity says that *all* levels near $x$ stay blocked almost until $\zeta(x)$. (Z) says that *enough* of them do: a set of positive measure, in every interval around $x$. So (Z) allows jumps and oscillations, and forbids only a level that stays blocked for some time after almost every level near it has opened. It holds wherever $\zeta$ is continuous from one side (proved in Lean).
 
 What (Z) means, and why it is the right condition: [b-ess-lim-sup.md](b-ess-lim-sup.md).
 

@@ -24,7 +24,7 @@ The *zero path* is the last time at which the level $x$ is not positive:
 
 $$\zeta(x) := \sup\lbrace t : f(t, x) \le 0 \rbrace \in [-\infty, \infty].$$
 
-Under (N) and continuity, $f(t, x) > 0$ exactly when $t > \zeta(x)$. So $\lbrace f \le 0 \rbrace$ is the *hypograph* of $\zeta$, the set where $t \le \zeta(x)$. It is closed, so $\zeta$ is upper semicontinuous. Its properties, with pictures: [a-zero-path.md](a-zero-path.md).
+Under (N) and continuity, $f(t, x) > 0$ exactly when $t > \zeta(x)$. So $\lbrace f > 0 \rbrace$, where solutions rise, is the *strict epigraph* of $\zeta$, and $\lbrace f \le 0 \rbrace$ is its *hypograph*, the set where $t \le \zeta(x)$. The hypograph is the one that we draw. It is closed, so $\zeta$ is upper semicontinuous. Its properties, with pictures: [a-zero-path.md](a-zero-path.md).
 
 The *barrier* is the first level at or above the start at which the field is not positive:
 

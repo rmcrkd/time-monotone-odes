@@ -1,6 +1,6 @@
 # Mathematics
 
-Statements and proofs on paper, with figures. Notation is in [1-setting.md](1-setting.md).
+Statements and proofs, with figures. Notation is in [1-setting.md](1-setting.md).
 
 The files are numbered in reading order. 1 to 3 give the two main results, and 4 and 5 the example that motivated them.
 

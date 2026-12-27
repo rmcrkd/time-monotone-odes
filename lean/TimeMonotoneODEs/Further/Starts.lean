@@ -53,15 +53,15 @@ positive measure in every interval `(ξ, ξ + ε)`. -/
 def BlockedAbove : Prop :=
   ∀ s : ℝ, (s : EReal) < zeroPath f ξ → ∀ ε > 0, 0 < volume {y | y ∈ Ioo ξ (ξ + ε) ∧ f s y ≤ 0}
 
-/-- (P): the start is blocked below, and blocked above if `τ < ζ ξ`. On paper both parts are limits
-of `ζ`; here they are stated in terms of `f`. -/
+/-- (P): the start is blocked below, and blocked above if `τ < ζ ξ`. In the text both parts are
+limits of `ζ`; here they are stated in terms of `f`. -/
 structure BlockedBelowAbove : Prop where
   blocked_below : BlockedBelow f τ ξ
   blocked_above : (τ : EReal) < zeroPath f ξ → BlockedAbove f ξ
 
-/-- (P) as on paper, in terms of the zero path. Blocked below: at enough levels just below `ξ`, the
-zero path is at most linearly later than `τ`. Blocked above: the essential upper limit of `ζ` at `ξ`
-from above is `ζ ξ`. The two forms agree (`blockedBelowAbove_iff`). -/
+/-- (P) as in the text, in terms of the zero path. Blocked below: at enough levels just below `ξ`,
+the zero path is at most linearly later than `τ`. Blocked above: the essential upper limit of `ζ` at
+`ξ` from above is `ζ ξ`. The two forms agree (`blockedBelowAbove_iff`). -/
 structure BlockedZeroPath : Prop where
   blocked_below : liminf (fun y ↦ (zeroPath f y - (τ : EReal)) / ((ξ - y : ℝ) : EReal))
     (𝓝[<] ξ ⊓ ae volume) < ⊤

@@ -10,7 +10,7 @@ where each field $f_\varepsilon$ is time-monotone, and $f_\varepsilon \to f$ uni
 
 ## Statement
 
-A fixed field cannot push a solution through a level where it touches zero, but a moving field can. So a second barrier matters, the *strict barrier*, the first level at or above the start at which $f$ is negative:
+The solutions for $f_\varepsilon = f$ do not pass a level while $f$ is zero there, but those for a family slightly above $f$ can. So a second barrier matters, the *strict barrier*, the first level at or above the start at which $f$ is negative:
 
 $$\overline\varphi^\ast(t) := \inf\lbrace x \ge \xi : f(t, x) < 0 \rbrace \in [\xi, \infty].$$
 
@@ -27,13 +27,13 @@ Now assume **(C)**: $\overline\varphi^\ast(t) = \overline{\varphi}(t+)$ for ever
 1. $\varphi_\varepsilon(t) \to \overline{\varphi}(t)$ at every $t > \tau$ where the barrier is continuous, which is at all but countably many times;
 2. the graphs of $\varphi_\varepsilon$ converge in Attouch–Wets distance to the completed graph of the barrier.
 
-If the field does not move, $f_\varepsilon = f$, both parts hold without (C), and part 1 at every $t > \tau$.
+If $f_\varepsilon = f$ for every $\varepsilon$, both parts hold without (C), and part 1 at every $t > \tau$.
 
 *Status:* proved in Lean ([statement](#in-lean); [axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)).
 
 <p align="center"><img alt="Solutions of εx′ = f(t,x) press against the barrier as ε falls" src="../figures/singular_limit.svg"></p>
 
-One fixed field, $f(t,x) = t - \zeta(x)$, with a Brownian zero path $\zeta$. As $\varepsilon$ falls, the solutions press against the barrier, and on each of its jumps they climb the vertical segment of the completed graph.
+The same field for every $\varepsilon$, $f_\varepsilon(t,x) = f(t,x) = t - \zeta(x)$, with a Brownian zero path $\zeta$. It is strictly increasing in time, so (C) holds, and for every other family $f_\varepsilon \to f$ the graphs converge to the same limit. As $\varepsilon$ falls, the solutions press against the barrier, and on each of its jumps they climb the vertical segment of the completed graph.
 
 The barrier need not be finite: where $\overline{\varphi}(t) = \infty$, the solutions tend to $\infty$, or have blown up. Uniqueness is not used; under the assumptions of Result 1, for each $f_\varepsilon$, the theorem applies to the unique solution. There is no rate, and nothing is differentiable, unlike in Tikhonov's theorem, which asks that the root of $f(t, \cdot) = 0$ be an isolated, stable rest point ([Tikhonov 1952](#tikhonov1952systems)).
 
@@ -84,11 +84,16 @@ By [a-zero-path.md](a-zero-path.md), $\overline{\varphi}^{-1}(x)$ is the running
 
 *Status:* proved in Lean ([statement](#in-lean)).
 
+So (C) is exactly the condition on $f$ under which part 1 of Theorem 2 holds for every family. It is not necessary for a given family, such as $f_\varepsilon = f$.
+
 **Proof.** One direction is Theorem 2. For the other, let (C) fail, and let $f_\varepsilon := f + \sqrt{\varepsilon}$; solutions within the bounds exist ([2-uniqueness.md](2-uniqueness.md#statement)). As $\lbrace f < 0 \rbrace$ is open, $\overline{\varphi}(s+) \le \overline\varphi^\ast(s)$ always. If (C) fails at $s$, take $M$ strictly between the two. Then $f(s, \cdot) \ge 0$ on $[\xi, M]$, and by (N) also at later times. So the solutions for $f + \sqrt{\varepsilon}$ rise there at speed at least $1/\sqrt{\varepsilon}$, and pass $M$ just after $s$. But $\overline{\varphi} < M$ just after $s$, also at times at which it is continuous. ∎
 
 Two examples; each field in them is time-monotone with (Z), and positive at the start.
 
-- **Without (C), the limit depends on the family.** Let $f(t, x) := (x - 1)^2 (2 - x)$, from the start $(0, 0)$, so $\overline{\varphi} = 1$ and $\overline\varphi^\ast = 2$. If the field does not move, the solutions tend to $1$; for $f + \sqrt{\varepsilon}$ they pass the level $1$ and tend to $2$.
+- **Without (C), the limit depends on the family.** Let $f(t, x) := (1 - x)^+ - (x - 2)^+$, which is zero on $[1, 2]$, from the start $(0, 0)$, so $\overline{\varphi} = 1$ and $\overline\varphi^\ast = 2$. For $f_\varepsilon = f$ the solutions tend to $1$; for $f_\varepsilon = f + \sqrt{\varepsilon}$ they rise from $1$ to $2$ at the speed $1/\sqrt{\varepsilon}$, and tend to $2$. So (Z) does not give (C).
+
+  <p align="center"><img alt="Two families from one start: for f the solutions tend to the barrier, for f + √ε to the strict barrier" src="../figures/strict_barrier.svg"></p>
+
 - **At a jump, no limit.** Let $f(t, x) := t - \zeta(x)$ with $\zeta$ continuous, $\zeta(x) = x$ for $x \le 1$, $2 - x$ on $[1, 3/2]$ and $x - 1$ for $x \ge 3/2$, from the start $(0, -1)$. The field is strictly increasing in time, and the barrier jumps at $t = 1$ from $1$ to $2$. At $t = 1$ the solutions for $f$ tend to $1$, and those for $f + \varepsilon^{1/3}$ tend to $2$.
 
 *Status:* both are proved in Lean ([statement](#in-lean)).
@@ -123,7 +128,7 @@ In [SingularLimit.lean](../lean/TimeMonotoneODEs/SingularLimit.lean): `singularL
 - [LimitZeroPath.lean](../lean/TimeMonotoneODEs/Further/LimitZeroPath.lean): `singularLimit_tendsto_of_fixed` and `singularLimit_graph_of_fixed`, the last sentence of Theorem 2; `singularLimit_tendsto_of_zeroPath` and `singularLimit_graph_of_zeroPath`, the remark;
 - [UniformLimit.lean](../lean/TimeMonotoneODEs/Further/UniformLimit.lean): `singularLimit_uniform` and `singularLimit_firstTime`, parts 1 and 2 of the corollary, and the same for any graphs that converge; `firstTime` is the inverse;
 - [HausdorffLimit.lean](../lean/TimeMonotoneODEs/Further/HausdorffLimit.lean): `singularLimit_hausdorffDist`, part 3;
-- [LimitExamples.lean](../lean/TimeMonotoneODEs/Further/LimitExamples.lean): `exists_two_limits` and `exists_two_limits_at_jump`, the two examples; `exists_hausdorffEDist_eq_top`, the infinite Hausdorff distance; `exists_not_strictBarrierEqRightLim` and `exists_not_tendsto_zeroPath`, that neither condition in the remark implies the other;
+- [LimitExamples.lean](../lean/TimeMonotoneODEs/Further/LimitExamples.lean): `exists_two_limits` and `exists_two_limits_at_jump`, the two examples; `exists_hausdorffEDist_eq_top`, the infinite Hausdorff distance; `exists_two_limits` and `exists_not_tendsto_zeroPath` also show that neither condition in the remark implies the other;
 - [LimitSharpness.lean](../lean/TimeMonotoneODEs/Further/LimitSharpness.lean): `strictBarrierEqRightLim_iff`, Theorem 2′.
 
 `SingularFamily` holds the setting: the fields `g ε`, their convergence, and the solutions `φ ε`, with values in $[-\infty, \infty]$ (`IsMaximalSolution`). (C) is `StrictBarrierEqRightLim`. `completedGraph` is the set of points above, and `TendstoAttouchWets` says that the distance functions converge locally uniformly. Lean's distance on $\mathbb{R}^2$ is the maximum of the two coordinate distances, not the Euclidean one; the two are within a factor $\sqrt{2}$, and give the same limits.

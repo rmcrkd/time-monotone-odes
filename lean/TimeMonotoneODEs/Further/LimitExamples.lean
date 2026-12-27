@@ -13,13 +13,12 @@ public import TimeMonotoneODEs.Further.LimitZeroPath
 
 ## Main statements
 
-* `exists_two_limits`: without (C), the limit depends on how the fields move.
+* `exists_two_limits`: without (C), the limit depends on the family of fields, also with (Z).
 * `exists_two_limits_at_jump`: so it does at a time at which the barrier jumps, also with (C).
 * `exists_hausdorffEDist_eq_top`: the graphs of the solutions can be at infinite Hausdorff distance
   from the completed graph of the barrier, although they converge in Attouch–Wets distance.
-* `exists_not_strictBarrierEqRightLim`, `exists_not_tendsto_zeroPath`: two conditions for the
-  singular limit, (C) and the convergence of the zero paths, are independent. A fixed field, whose
-  zero path does not move, can fail (C); and under (C), the zero paths need not converge.
+* `exists_not_tendsto_zeroPath`: under (C), the zero paths need not converge. Nor does their
+  convergence imply (C): the field of `exists_two_limits` fails (C), and is a family by itself.
 
 ## References
 
@@ -44,48 +43,60 @@ theorem SingularFamily.tendsto_of_eventually_lt {f : ℝ → ℝ → ℝ} {g : �
   exact hax.trans_le (le_liminf_of_le
     (h := (hlt x (EReal.coe_lt_coe_iff.mp hx)).mono fun ε hε ↦ hε.le))
 
-/-- The field `(x - 1)² (2 - x)` touches zero at the level `1`. From `(0, 0)`, its solutions tend to
-`1`, but those of the fields `(x - 1)² (2 - x) + √ε` tend to `2`. -/
+/-- The field `(1 - x)⁺ - (x - 2)⁺` is zero on `[1, 2]`. It has (Z), but not (C) from `(0, 0)`: its
+solutions tend to `1`, but those of the fields `(1 - x)⁺ - (x - 2)⁺ + √ε` tend to `2`. -/
 theorem exists_two_limits : ∃ (f : ℝ → ℝ → ℝ) (φ ψ : ℝ → ℝ → EReal), 0 < f 0 0 ∧
-    SingularFamily f 0 0 (fun _ ↦ f) φ ∧ SingularFamily f 0 0 (fun ε t x ↦ f t x + √ε) ψ ∧
+    ZeroPathEqEssLimsup f ∧ (∀ ε, ZeroPathEqEssLimsup fun t x ↦ f t x + √ε) ∧
+      ¬ StrictBarrierEqRightLim f 0 0 ∧
+      SingularFamily f 0 0 (fun _ ↦ f) φ ∧ SingularFamily f 0 0 (fun ε t x ↦ f t x + √ε) ψ ∧
       ∀ t > 0, Tendsto (fun ε ↦ φ ε t) (𝓝[>] 0) (𝓝 ((1 : ℝ) : EReal)) ∧
         Tendsto (fun ε ↦ ψ ε t) (𝓝[>] 0) (𝓝 ((2 : ℝ) : EReal)) := by
-  obtain ⟨f, hf⟩ : ∃ f : ℝ → ℝ → ℝ, f = fun _ x ↦ (x - 1) ^ 2 * (2 - x) := ⟨_, rfl⟩
+  obtain ⟨f, hf⟩ : ∃ f : ℝ → ℝ → ℝ, f = fun _ x ↦ max (1 - x) 0 - max (x - 2) 0 := ⟨_, rfl⟩
   have hfm : TimeMonotone f := hf ▸ ⟨by unfold uncurry; fun_prop, fun _ _ _ _ ↦ le_rfl⟩
-  have h₀ : 0 < f 0 0 := by simp [hf]
+  have hfa (t : ℝ) : Antitone (f t) := fun x y hxy ↦ by
+    simp only [hf]
+    gcongr
+  have h₀ : 0 < f 0 0 := by norm_num [hf]
+  have hnn {t y : ℝ} (hy : y ≤ 2) : 0 ≤ f t y := by simp [hf, hy]
+  have hb : barrier f 0 = fun _ ↦ ((1 : ℝ) : EReal) := funext fun t ↦ by
+    refine le_antisymm (barrier_le zero_le_one (by norm_num [hf])) (coe_le_barrier_iff.mpr ?_)
+    rintro y ⟨-, hy⟩
+    by_contra! hy1
+    rw [hf] at hy
+    simp only [max_eq_left (sub_pos.mpr hy1).le, max_eq_right (by linarith : y - 2 ≤ 0)] at hy
+    linarith
+  have hs (t : ℝ) : strictBarrier f 0 t = ((2 : ℝ) : EReal) := by
+    refine le_antisymm (EReal.le_of_forall_lt_iff_le.mp fun z hz ↦ ?_) (le_iInf₂ fun x ⟨_, hx⟩ ↦
+      EReal.coe_le_coe_iff.mpr (le_of_not_ge fun hx2 ↦ hx.not_ge (hnn hx2)))
+    have hz2 := EReal.coe_lt_coe_iff.mp hz
+    refine strictBarrier_le (by linarith) ?_
+    rw [hf]
+    simp only [max_eq_right (by linarith : 1 - z ≤ 0), max_eq_left (by linarith : 0 ≤ z - 2)]
+    linarith
   obtain ⟨φ, hφ⟩ := exists_singularFamily_add_const hfm h₀.le (c := fun _ ↦ 0) tendsto_const_nhds
     fun _ _ ↦ le_rfl
   simp only [add_zero] at hφ
   obtain ⟨ψ, hψ⟩ := exists_singularFamily_add_const hfm h₀.le (c := fun ε ↦ √ε)
     (by simpa using (Real.continuous_sqrt.tendsto 0).mono_left nhdsWithin_le_nhds)
     fun ε _ ↦ Real.sqrt_nonneg ε
-  refine ⟨f, φ, ψ, h₀, hφ, hψ, fun t ht ↦ ⟨?_, ?_⟩⟩
-  · have hb : barrier f 0 t = ((1 : ℝ) : EReal) := by
-      refine le_antisymm (barrier_le zero_le_one (by simp [hf])) (coe_le_barrier_iff.mpr ?_)
-      rintro y ⟨-, hy⟩
-      by_contra! hy1
-      have h₁ : 0 < (y - 1) ^ 2 := by nlinarith
-      rw [hf] at hy
-      exact (mul_pos h₁ (by linarith : 0 < 2 - y)).not_ge hy
-    exact hb ▸ singularLimit_tendsto_of_fixed hφ ht
-  · refine hψ.tendsto_of_eventually_lt ht (EReal.le_of_forall_lt_iff_le.mp fun z hz ↦ ?_)
-      fun x hx ↦ ?_
-    · have hz2 := EReal.coe_lt_coe_iff.mp hz
-      refine strictBarrier_le (by linarith) ?_
-      rw [hf]
-      exact mul_neg_of_pos_of_neg (by nlinarith) (by linarith)
-    · have hsmall : Tendsto (fun ε : ℝ ↦ √ε * (x - 0)) (𝓝[>] 0) (𝓝 (√0 * (x - 0))) :=
-        (Real.continuous_sqrt.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).mul_const _
-      rw [Real.sqrt_zero, zero_mul] at hsmall
-      filter_upwards [hsmall.eventually (gt_mem_nhds ht), self_mem_nhdsWithin] with ε hεt hε
-      replace hε : 0 < ε := hε
-      by_contra hcon
-      have hspeed := hψ.mul_sub_le (c := √ε) hε le_rfl ht (fun y hy ↦ ?_) (not_lt.mp hcon)
-      · have := mul_lt_mul_of_pos_left hεt (Real.sqrt_pos.mpr hε)
-        rw [← mul_assoc, Real.mul_self_sqrt hε.le] at this
-        linarith
-      · have : 0 ≤ f 0 y := hf ▸ mul_nonneg (sq_nonneg _) (by linarith [hy.2])
-        linarith
+  refine ⟨f, φ, ψ, h₀, zeroPathEqEssLimsup_of_antitone hfm hfa, fun ε ↦
+    zeroPathEqEssLimsup_of_antitone (hfm.add_const _) fun t ↦ (hfa t).add_const _, fun hC ↦ ?_,
+    hφ, hψ, fun t ht ↦ ⟨by simpa [hb] using singularLimit_tendsto_of_fixed hφ ht, ?_⟩⟩
+  · have h := hC 0 le_rfl
+    rw [hs, hb, continuousWithinAt_const.rightLim_eq, EReal.coe_eq_coe_iff] at h
+    norm_num at h
+  · refine hψ.tendsto_of_eventually_lt ht (hs t).le fun x hx ↦ ?_
+    have hsmall : Tendsto (fun ε : ℝ ↦ √ε * (x - 0)) (𝓝[>] 0) (𝓝 (√0 * (x - 0))) :=
+      (Real.continuous_sqrt.continuousAt.tendsto.mono_left nhdsWithin_le_nhds).mul_const _
+    rw [Real.sqrt_zero, zero_mul] at hsmall
+    filter_upwards [hsmall.eventually (gt_mem_nhds ht), self_mem_nhdsWithin] with ε hεt hε
+    replace hε : 0 < ε := hε
+    by_contra hcon
+    have hspeed := hψ.mul_sub_le (c := √ε) hε le_rfl ht
+      (fun y hy ↦ le_add_of_nonneg_left (hnn (hy.2.trans hx.le))) (not_lt.mp hcon)
+    have := mul_lt_mul_of_pos_left hεt (Real.sqrt_pos.mpr hε)
+    rw [← mul_assoc, Real.mul_self_sqrt hε.le] at this
+    linarith
 
 /-- The field `t - ζ x`, where `ζ` rises to `1` at the level `1`, falls, and is `1` again at the
 level `2`. It is strictly increasing in time, so (C) holds, and its barrier from `(0, -1)` jumps
@@ -153,24 +164,6 @@ theorem exists_two_limits_at_jump : ∃ (f : ℝ → ℝ → ℝ) (φ ψ : ℝ �
       · have := hle (t := 1 - r / 2) (hy.2.trans hx.le)
         rw [← hr]
         linarith
-
-/-- A field that touches zero at the level `1` and changes sign at the level `2`, at all times. Its
-barrier from `(0, 0)` is `1` and its strict barrier is `2`, so (C) fails. -/
-theorem exists_not_strictBarrierEqRightLim : ∃ f : ℝ → ℝ → ℝ, TimeMonotone f ∧ 0 < f 0 0 ∧
-    ¬ StrictBarrierEqRightLim f 0 0 := by
-  obtain ⟨f, hf⟩ : ∃ f : ℝ → ℝ → ℝ, f = fun _ x ↦ (x - 1) ^ 2 * (2 - x) := ⟨_, rfl⟩
-  have hfm : TimeMonotone f := hf ▸ ⟨by unfold uncurry; fun_prop, fun _ _ _ _ ↦ le_rfl⟩
-  refine ⟨f, hfm, by simp [hf], fun h ↦ ?_⟩
-  have h₁ : rightLim (barrier f 0) 0 ≤ ((1 : ℝ) : EReal) :=
-    ((monotone_barrier hfm).rightLim_le zero_lt_one).trans
-      (barrier_le zero_le_one (by simp [hf]))
-  have h₂ : ((2 : ℝ) : EReal) ≤ strictBarrier f 0 0 := by
-    refine le_iInf₂ fun x ⟨_, hx⟩ ↦ ?_
-    refine EReal.coe_le_coe_iff.mpr (le_of_not_ge fun hx2 ↦ hx.not_ge ?_)
-    rw [hf]
-    exact mul_nonneg (sq_nonneg _) (by linarith)
-  have h₃ := (h₂.trans_eq (h 0 le_rfl)).trans h₁
-  linarith [EReal.coe_le_coe_iff.mp h₃]
 
 /-- The fields `1 - x + ε` tend to `1 - x`, which satisfies (C) from `(0, 0)`. At the level `1`, the
 zero path of the limit is `+∞`, and those of the fields are `-∞`. -/

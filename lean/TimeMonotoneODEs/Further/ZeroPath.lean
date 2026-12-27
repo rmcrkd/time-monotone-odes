@@ -139,6 +139,15 @@ theorem eq_essLimsup_of_tendsto (hf : TimeMonotone f) {x : ℝ}
       simpa using hu
     exact (h.mono_left inf_le_left).limsup_eq.ge.trans le_sup_right
 
+/-- A field that is non-increasing in the level has (Z): its zero path is non-decreasing. -/
+theorem zeroPathEqEssLimsup_of_antitone (hf : TimeMonotone f) (ha : ∀ t, Antitone (f t)) :
+    ZeroPathEqEssLimsup f := fun x ↦ by
+  have hmono : Monotone (zeroPath f) := fun y z hyz ↦
+    iSup₂_le fun t ht ↦ le_zeroPath ((ha t hyz).trans ht)
+  refine eq_essLimsup_of_tendsto hf (Or.inr (tendsto_order.mpr ⟨fun a h ↦ ?_, fun a h ↦ ?_⟩))
+  · exact eventually_mem_nhdsWithin.mono fun y hy ↦ h.trans_le (hmono (le_of_lt hy))
+  · exact nhdsWithin_le_nhds (upperSemicontinuous_zeroPath hf x a h)
+
 /-- The barrier is left-continuous: the zero path attains its maximum on `[ξ, x]`, so if every level
 of `[ξ, x]` is open at the time `t`, they are all open just before `t`. -/
 theorem continuousWithinAt_barrier (hf : TimeMonotone f) (t : ℝ) :
