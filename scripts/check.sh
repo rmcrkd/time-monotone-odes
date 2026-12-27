@@ -43,5 +43,7 @@ echo "== file lengths: text stays short (Lean files: the longFile linter, 600 li
 over() { local n=$1; shift; for f in "$@"; do [ -f "$f" ] && [ "$(wc -l <"$f")" -gt "$n" ] && echo "$f: $(wc -l <"$f" | tr -d " ") > $n lines"; done; return 0; }
 long=$(over 150 ./*.md; over 150 maths/*.md; over 200 figures/*.py scripts/*.sh scripts/*.py)
 [ -z "$long" ] || fail "too long; cut or split: $long"
+core=$(cd lean/TimeMonotoneODEs && cat ./*.lean Uniqueness/*.lean SingularLimit/*.lean ForMathlib/Crossing.lean | wc -l)
+[ "$core" -le 1500 ] || fail "the Lean of the two main results has $((core)) lines, over 1500"
 
 echo "check: all passed"
