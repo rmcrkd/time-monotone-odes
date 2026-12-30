@@ -126,7 +126,7 @@ theorem zeroPathEqEssLimsup_tfae (hf : TimeMonotone f) : List.TFAE
   tfae_have 1 → 3 := by
     intro hZ g hg hgf τ ξ h
     have hZg : ZeroPathEqEssLimsup g := by rwa [ZeroPathEqEssLimsup, hgf]
-    exact (uniqueness_of_arrives hg hZg h).1
+    exact uniqueness_of_arrives hg hZg h
   tfae_have 3 → 2 := fun h g hg hgf τ ξ hpos ↦
     h g hg hgf τ ξ (ArrivesFromBelow.of_pos hg.continuous hpos)
   tfae_have 2 → 1 := by

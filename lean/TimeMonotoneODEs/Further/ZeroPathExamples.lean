@@ -137,8 +137,8 @@ theorem fatCantor_uniqueFrom {C : Set ℝ} (hC : IsClosed C) (hne : C.Nonempty) 
     have h₁ : ∀ t : ℝ, zeroPath f y < t := fun t ↦ (zeroPath_lt_iff hfm).mpr
       (hf ▸ (Real.sqrt_nonneg _).lt_of_ne fun h ↦ hy ((hz y).mp h.symm))
     exact EReal.eq_bot_iff_forall_lt _ |>.mpr h₁
-  refine ⟨hfm, hZ, fun τ ξ hξ ↦ (uniqueness_of_pos hfm hZ
-    ((zeroPath_lt_iff hfm).mp (hbot hξ ▸ EReal.bot_lt_coe τ))).1, fun x hx ↦ ?_⟩
+  refine ⟨hfm, hZ, fun τ ξ hξ ↦ uniqueness_of_pos hfm hZ
+    ((zeroPath_lt_iff hfm).mp (hbot hξ ▸ EReal.bot_lt_coe τ)), fun x hx ↦ ?_⟩
   have hx₀ : ⊥ < zeroPath f x := (EReal.bot_lt_coe 0).trans_le
     (le_zeroPath (by rw [hf]; exact ((hz x).mpr hx).le))
   constructor <;> intro h

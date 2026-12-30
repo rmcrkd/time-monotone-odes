@@ -14,6 +14,9 @@ in the summary of each run. -/
 #print axioms TimeMonotoneODEs.singularLimit_tendsto
 #print axioms TimeMonotoneODEs.singularLimit_graph
 #print axioms TimeMonotoneODEs.uniqueness_of_ge
+#print axioms TimeMonotoneODEs.IsSolution.monotoneOn_of_ge
+#print axioms TimeMonotoneODEs.IsSolution.monotoneOn_of_pos
+#print axioms TimeMonotoneODEs.IsSolution.monotoneOn_of_arrives
 #print axioms TimeMonotoneODEs.uniqueness_of_blocked
 #print axioms TimeMonotoneODEs.PositiveBelowStart.blockedBelowAbove
 #print axioms TimeMonotoneODEs.positiveBelowStart_of_arrives

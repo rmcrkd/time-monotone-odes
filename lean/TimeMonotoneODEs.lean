@@ -35,6 +35,7 @@ public import TimeMonotoneODEs.Further.LimitExamples
 public import TimeMonotoneODEs.Further.LimitSharpness
 public import TimeMonotoneODEs.Further.LimitZeroPath
 public import TimeMonotoneODEs.Further.MaximalSolution
+public import TimeMonotoneODEs.Further.Monotone
 public import TimeMonotoneODEs.Further.Odds
 public import TimeMonotoneODEs.Further.ParabolaTest
 public import TimeMonotoneODEs.Further.RoughArrivals
@@ -69,8 +70,8 @@ repository.
 
 ## Main results
 
-* **Result 1, forward uniqueness**, in `Uniqueness.lean`. Under (Z), solutions are unique and
-  non-decreasing from every start at which the field is positive
+* **Result 1, forward uniqueness**, in `Uniqueness.lean`. Under (Z), solutions are unique
+  from every start at which the field is positive
   (`TimeMonotoneODEs.uniqueness_of_pos`), and from every start where a solution arrives from below
   (`TimeMonotoneODEs.uniqueness_of_arrives`).
 * **Result 2, the singular limit**, in `SingularLimit.lean`. As `g ε → f`, the solutions of
@@ -85,6 +86,8 @@ Nothing in the main results depends on these. They are in `Further/`.
 
 * `Further/ZeroPath.lean`: the zero paths are exactly the upper semicontinuous functions
   (`TimeMonotoneODEs.upperSemicontinuous_iff_exists_zeroPath`).
+* `Further/Monotone.lean`: from the starts of Result 1, every solution is non-decreasing, with no
+  need of (Z) (`TimeMonotoneODEs.IsSolution.monotoneOn_of_ge`).
 * `Further/Starts.lean`: uniqueness from all other starts, under a condition (P) at the start
   (`TimeMonotoneODEs.uniqueness_of_blocked`).
 * `Further/Sharpness.lean`: (Z) and (P) are sharp (`TimeMonotoneODEs.sharpness`,

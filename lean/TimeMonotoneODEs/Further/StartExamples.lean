@@ -159,7 +159,7 @@ theorem exists_viable_not_blockedBelowAbove : ∃ f : ℝ → ℝ → ℝ, TimeM
   have hfs : StrictInTime f := fun x s t hst ↦ by simpa [hf] using hst
   rw [← hf] at hnot
   refine ⟨f, hfm, hfs, Or.inr ?_, fun hP ↦
-    hnot (uniqueness_of_blocked hfm hP (hfs.zeroPathEqEssLimsup hfm)).1⟩
+    hnot (uniqueness_of_blocked hfm hP (hfs.zeroPathEqEssLimsup hfm))⟩
   rw [frontier_eq_closure_inter_closure]
   refine ⟨subset_closure (by simp [hf, hw0]), mem_closure_iff_frequently.mpr ?_⟩
   have hlim : Tendsto (fun t : ℝ ↦ ((t, 0) : ℝ × ℝ)) (𝓝[>] 0) (𝓝 (0, 0)) :=

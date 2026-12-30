@@ -18,8 +18,7 @@ It holds at the starts of Result 1, and it is sharp (`sharpness_start`, in
 
 ## Main statements
 
-* `uniqueness_of_blocked`: under (P) and (Z), two solutions agree wherever both are defined, and a
-  solution is non-decreasing.
+* `uniqueness_of_blocked`: under (P) and (Z), solutions are unique.
 * `blockedBelowAbove_iff`: the two forms of (P), in terms of `f` and of the zero path, agree.
 * `BlockedBelowAbove.of_pos`: (P) holds where the field is positive.
 * `positiveBelowStart_of_arrives`: at every start where a solution arrives from below, `f τ ·` is
@@ -291,14 +290,11 @@ theorem IsSolution.withinBounds (hf : TimeMonotone f) (hP : BlockedBelowAbove f 
     (hZ : ZeroPathEqEssLimsup f) (hφ : IsSolution f τ ξ T φ) : WithinBounds f τ ξ T φ :=
   fun _ ht ↦ ⟨hφ.ge_start hf hP ht, hφ.le_barrier hf hP hZ ht⟩
 
-/-- **Uniqueness under (P).** Under (P) and (Z), two solutions agree wherever both are defined, and
-a solution is non-decreasing. -/
+/-- **Uniqueness under (P).** Under (P) and (Z), solutions are unique. -/
 theorem uniqueness_of_blocked (hf : TimeMonotone f) (hP : BlockedBelowAbove f τ ξ)
-    (hZ : ZeroPathEqEssLimsup f) :
-    UniqueFrom f τ ξ ∧ ∀ ⦃T φ⦄, IsSolution f τ ξ T φ → MonotoneOn φ (Ico τ T) :=
-  ⟨fun _ _ _ _ h₁ h₂ ↦ eqOn_of_withinBounds hf (hP.nonneg hf) h₁ (h₁.withinBounds hf hP hZ) h₂
-    (h₂.withinBounds hf hP hZ),
-    fun _ _ hφ ↦ monotoneOn_of_withinBounds hf (hP.nonneg hf) hφ (hφ.withinBounds hf hP hZ)⟩
+    (hZ : ZeroPathEqEssLimsup f) : UniqueFrom f τ ξ := fun _ _ _ _ h₁ h₂ ↦
+  eqOn_of_withinBounds hf (hP.nonneg hf) h₁ (h₁.withinBounds hf hP hZ) h₂
+    (h₂.withinBounds hf hP hZ)
 
 /-- At a start where a solution arrives from below, `f τ ·` is positive at almost every level just
 below `ξ`. -/
@@ -368,10 +364,10 @@ or above it agree wherever both are defined. Another solution may fall below it
 theorem StrictInTime.uniqueness_of_ge (hs : StrictInTime f) (hf : TimeMonotone f)
     (h₁ : IsSolution f τ ξ T₁ φ₁) (hge₁ : ∀ t ∈ Ico τ T₁, ξ ≤ φ₁ t)
     (h₂ : IsSolution f τ ξ T₂ φ₂) (hge₂ : ∀ t ∈ Ico τ T₂, ξ ≤ φ₂ t) :
-    EqOn φ₁ φ₂ (Ico τ (min T₁ T₂)) ∧ MonotoneOn φ₁ (Ico τ T₁) := by
+    EqOn φ₁ φ₂ (Ico τ (min T₁ T₂)) := by
   rcases le_or_gt T₁ τ with hT | hT
-  · rw [Ico_eq_empty (not_lt.mpr hT), Ico_eq_empty (not_lt.mpr ((min_le_left T₁ T₂).trans hT))]
-    exact ⟨fun _ h ↦ h.elim, fun _ h ↦ h.elim⟩
+  · rw [Ico_eq_empty (not_lt.mpr ((min_le_left T₁ T₂).trans hT))]
+    exact fun _ h ↦ h.elim
   exact TimeMonotoneODEs.uniqueness_of_ge hf (fun x _ ↦ hs.zeroPathEqEssLimsup hf x)
     (fun t ht ↦ (h₁.nonneg_start hT hge₁).trans_lt (hs ξ ht)) h₁ hge₁ h₂ hge₂
 

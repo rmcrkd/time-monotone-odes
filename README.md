@@ -56,9 +56,9 @@ def StrictBarrierEqRightLim : Prop :=
 
 Assume (Z).
 
-**Then from every start where $f > 0$, any two solutions agree wherever both are defined, and the solution is non-decreasing. The same holds at every start where a solution arrives from below.**
+**Then solutions are unique from every start where $f > 0$: any two agree wherever both are defined. The same holds at every start where a solution arrives from below.**
 
-A solution *arrives from below* at a start if it comes from an earlier time and a lower level. It rises on its way, and it passes almost every level at a point where $f > 0$: such points are the rule, not the exception. From there the solution is unique, so every solution from the start continues it. At which starts one arrives: [maths/e-arrival-test.md](maths/e-arrival-test.md).
+A solution *arrives from below* at a start if it comes from an earlier time and a lower level. It rises on its way, and it passes almost every level at a point where $f > 0$: such points are the rule, not the exception. From there the solution is unique, so every solution from the start continues it. With or without (Z), every solution from these starts is [non-decreasing](maths/2-uniqueness.md#solutions-that-stay-at-or-above-the-start). At which starts one arrives: [maths/e-arrival-test.md](maths/e-arrival-test.md).
 
 <p align="center"><img alt="One field: where (Z) holds the solution waits on the barrier; where it fails, a second solution leaves the bounds" src="figures/uniqueness.svg"></p>
 
@@ -73,11 +73,10 @@ def ArrivesFromBelow : Prop :=
   ∃ (t₀ x₀ T : ℝ) (φ : ℝ → ℝ), IsSolution f t₀ x₀ T φ ∧ τ ∈ Ioo t₀ T ∧ x₀ < ξ ∧ φ τ = ξ
 
 theorem uniqueness_of_pos (hf : TimeMonotone f) (hZ : ZeroPathEqEssLimsup f) (h : 0 < f τ ξ) :
-    UniqueFrom f τ ξ ∧ ∀ ⦃T φ⦄, IsSolution f τ ξ T φ → MonotoneOn φ (Ico τ T)
+    UniqueFrom f τ ξ
 
 theorem uniqueness_of_arrives (hf : TimeMonotone f) (hZ : ZeroPathEqEssLimsup f)
-    (h : ArrivesFromBelow f τ ξ) :
-    UniqueFrom f τ ξ ∧ ∀ ⦃T φ⦄, IsSolution f τ ξ T φ → MonotoneOn φ (Ico τ T)
+    (h : ArrivesFromBelow f τ ξ) : UniqueFrom f τ ξ
 ```
 
 ## Result 2: the singular limit

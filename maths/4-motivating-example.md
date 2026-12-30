@@ -12,7 +12,7 @@ If $w$ is a Brownian path, the speed $\varphi'$ of the solution is a square-root
 
 $$f(t, x) = a\big(t - \zeta(x)\big), \qquad \zeta(x) = \big(\kappa x - \sigma w(x) - v\big)/a.$$
 
-The field is strictly increasing in time, so $\zeta$ is continuous and (Z) holds. For $v > 0$, $f(0, 0) = v > 0$, so the solution is unique and non-decreasing ([Theorem 1](2-uniqueness.md#statement)), and Result 2 applies to it. Its fast-reversion limit is in [5-fast-reversion.md](5-fast-reversion.md), and its links to other work in [6-literature.md](6-literature.md).
+The field is strictly increasing in time, so $\zeta$ is continuous and (Z) holds. For $v > 0$, $f(0, 0) = v > 0$, so the solution is unique ([Theorem 1](2-uniqueness.md#statement)) and [non-decreasing](2-uniqueness.md#solutions-that-stay-at-or-above-the-start), and Result 2 applies to it. Its fast-reversion limit is in [5-fast-reversion.md](5-fast-reversion.md), and its links to other work in [6-literature.md](6-literature.md).
 
 ## When the variance is zero
 

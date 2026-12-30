@@ -192,7 +192,7 @@ theorem ae_uniqueFrom_of_brownian_below (hB : IsBrownianReal B P) {κ θ σ : �
       rw [h₄] at h₃
       exact absurd (mul_pos hκθ (EReal.coe_lt_coe_iff.mp h₁)) h₃.not_gt
   rw [← hf]
-  exact ⟨hP, (uniqueness_of_blocked hfm hP (hfs.zeroPathEqEssLimsup hfm)).1⟩
+  exact ⟨hP, uniqueness_of_blocked hfm hP (hfs.zeroPathEqEssLimsup hfm)⟩
 
 /-- At a given level `ξ > 0`, almost surely no solution arrives on a Brownian zero path, for any
 parameters. -/

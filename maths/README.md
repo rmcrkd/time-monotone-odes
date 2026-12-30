@@ -26,13 +26,14 @@ The appendices, a to f, can be read in any order, except that f uses e.
 
 ## Results
 
-| Result | Paper | Lean |
+| Result | Text | Lean |
 | --- | --- | --- |
-| [Theorem 1](2-uniqueness.md#statement): forward uniqueness, and the solution is non-decreasing | proved | [`uniqueness_of_pos`, `uniqueness_of_arrives`](../lean/TimeMonotoneODEs/Uniqueness.lean) |
+| [Theorem 1](2-uniqueness.md#statement): forward uniqueness | proved | [`uniqueness_of_pos`, `uniqueness_of_arrives`](../lean/TimeMonotoneODEs/Uniqueness.lean) |
 | [Theorem 1′](2-uniqueness.md#z-is-sharp): (Z) is sharp | proved | [`sharpness`](../lean/TimeMonotoneODEs/Further/Sharpness.lean) |
 | [Proposition 2](b-ess-lim-sup.md#what-z-gives): (Z) holds exactly when every field with this zero path has unique solutions from every start where one of its solutions arrives from below | proved | [`zeroPathEqEssLimsup_tfae`](../lean/TimeMonotoneODEs/Further/Sharpness.lean) |
 | [Remark](2-uniqueness.md#statement): a solution that rises passes almost every level at a point where $f > 0$ | proved | [`IsSolution.ae_exists_pos`](../lean/TimeMonotoneODEs/Uniqueness/WithinBounds.lean) |
 | [Remark](2-uniqueness.md#solutions-that-stay-at-or-above-the-start): solutions that stay at or above the start are unique if $f(\cdot, \xi) > 0$ after $\tau$ | proved | [`uniqueness_of_ge`](../lean/TimeMonotoneODEs/Uniqueness.lean) |
+| [Remark](2-uniqueness.md#solutions-that-stay-at-or-above-the-start): from the starts of Theorem 1, every solution is non-decreasing, with no need of (Z) | proved | [`IsSolution.monotoneOn_of_ge`](../lean/TimeMonotoneODEs/Further/Monotone.lean) |
 | [Existence](2-uniqueness.md#statement) of a maximal solution within the bounds, and under (P) and (Z) there is only one | proved | [`exists_isMaximalSolution`, `IsMaximalSolution.eqOn`](../lean/TimeMonotoneODEs/Further/MaximalSolution.lean) |
 | [Remark](2-uniqueness.md#solutions-that-stay-at-or-above-the-start): in the same case, exactly one maximal solution stays at or above the start | proved | [`existsUnique_isMaximalSolution_of_ge`](../lean/TimeMonotoneODEs/Further/MaximalSolution.lean) |
 | [Theorem 2](3-singular-limit.md#statement): the singular limit, first as bounds, then under (C) at each time and as graphs | proved | [`singularLimit_bounds`, `singularLimit_tendsto`, `singularLimit_graph`](../lean/TimeMonotoneODEs/SingularLimit.lean) |
