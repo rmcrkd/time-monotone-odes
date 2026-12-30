@@ -14,7 +14,7 @@ Compared with this work, here the field need not be separable, a condition on th
 
 **Monotonicity in time.** [Wend 1967](#wend1967uniqueness) and [Wend 1969](#wend1969existence) start this line; [Agarwal and Lakshmikantham 1993](#agarwal1993uniqueness) reproduce it. Wend assumes that $f$ is non-decreasing in time and positive along every solution. His proof compares two solutions through a time change, which is absolutely continuous because both solutions are strictly increasing. With Lebesgue's inequality for monotone functions in place of absolute continuity, it gives Step 2. The work that followed is built on $x' = k(t) x^\alpha$ with $\alpha < 1$, which rests at zero until $k$ turns positive:
 
-- [Bownds 1970](#bownds1970uniqueness) factors the field and asks for a positive factor along solutions; [Bownds and Diaz 1973](#bownds1973restricted) prove uniqueness among solutions that stay in a region, which is the idea of the bounds, for $C^1$ fields.
+- [Bownds 1970](#bownds1970uniqueness) factors the field and asks for a positive factor along solutions; [Bownds and Diaz 1973](#bownds1973restricted) prove uniqueness among solutions that stay in a region, which is the idea of the bounds, for $\mathrm{C}^1$ fields.
 - [Bernfeld et al. 1975](#bernfeld1975uniqueness) cover $x' = h(x) + k(t)$ with $k$ non-decreasing, under an integrability condition on $1/h$ that (Z) does not need.
 - [Kaper and Kwong 1988](#kaper1988uniqueness) treat $x' = p(t) x^\alpha + q(t)$ among positive solutions, and allow $q$ to change sign.
 - [Hanke and Porz 2020](#hanke2020unique) needed this for a cloud model and found none of these results applicable to a start at zero.
@@ -22,6 +22,13 @@ Compared with this work, here the field need not be separable, a condition on th
 **Conditions in time, through the reciprocal problem.** Where $f(\tau, \xi) \ne 0$, the inverse of a solution solves $t'(x) = 1/f(t, x)$, so a Lipschitz condition in time gives uniqueness. [Diblík et al. 2014](#diblik2014general) trace this to [Stettner and Nowak 1989](#stettner1989eine); [Mortici 1999](#mortici1999solvability) and [Cid and López Pouso 2009](#cid2009lipschitz) found it again. [Hoag 2013](#hoag2013existence) and [Cid et al. 2022](#cid2022new) allow $f$ to vanish on the line $x = \xi$ only. [Diblík et al. 2014](#diblik2014general) match two solutions by a time change, as Step 2 does, but control it by a Lipschitz condition. All these results need solutions to be strictly monotone, at least near the start. None allows $f$ to vanish along a solution for a positive length of time, as it does here.
 
 **Conditions in space.** Most criteria bound $f(t, x) - f(t, y)$ by a function of $x - y$: Lipschitz, Osgood, Nagumo, Kamke, Montel–Tonelli ([Agarwal and Lakshmikantham 1993](#agarwal1993uniqueness); [Cid and López Pouso 2016](#cid2016integration); [Cid et al. 2022](#cid2022new)). For autonomous fields the sharp criterion asks how fast $f$ vanishes: $\int dx / f$ must diverge into the zero set ([Fjordholm 2018](#fjordholm2018sharp)). (Z) asks only where $f$ vanishes, and $f$ may be as rough in $x$ as a Brownian path.
+
+## Which paths are solutions
+
+[Theorem 5](g-solution-space.md#statement) says that every non-decreasing $\mathrm{C}^1$ path is the unique solution for some time-monotone field. Without (N), there is nothing to prove: take $x' = \varphi'(t)$. We know of no earlier statement of the theorem; the search was not exhaustive. The closest results:
+
+- [McCrickerd 2021](#mccrickerd2021spatially) (Theorem 3.4) proves it for strictly increasing paths. Those fields are strictly increasing in time, so they give no path that is constant for some time.
+- For autonomous equations $x' = g(x)$ with $g$ continuous, solutions are monotone, and the sharp condition for uniqueness is known ([Binding 1979](#binding1979differential); [Fjordholm 2018](#fjordholm2018sharp)). If a path stops at a level and rises again later, it could also rise earlier, so it is never the unique solution.
 
 ## Where solutions arrive
 
@@ -52,6 +59,8 @@ The limit of Result 2 appears in several fields under different names.
 <a id="beer1993topologies" name="beer1993topologies"></a>Gerald Beer (1993). *Topologies on Closed and Closed Convex Sets*. Springer. [doi:10.1007/978-94-015-8149-3](https://doi.org/10.1007/978-94-015-8149-3)
 
 <a id="bernfeld1975uniqueness" name="bernfeld1975uniqueness"></a>Stephen R. Bernfeld, Rodney D. Driver and V. Lakshmikantham (1975). Uniqueness for ordinary differential equations. *Mathematical Systems Theory* 9, 359–367. [doi:10.1007/BF01715361](https://doi.org/10.1007/BF01715361)
+
+<a id="binding1979differential" name="binding1979differential"></a>Paul Binding (1979). The differential equation $\dot{x} = f i̧rc x$. *Journal of Differential Equations* 31, 183–199. [doi:10.1016/0022-0396(79)90143-8](https://doi.org/10.1016/0022-0396(79)90143-8)
 
 <a id="bownds1970uniqueness" name="bownds1970uniqueness"></a>John M. Bownds (1970). A uniqueness theorem for $y' = f(x,y)$ using a certain factorization of $f$. *Journal of Differential Equations* 7, 227–231. [doi:10.1016/0022-0396(70)90107-5](https://doi.org/10.1016/0022-0396(70)90107-5)
 

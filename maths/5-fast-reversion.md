@@ -21,7 +21,7 @@ Here $\overline{\varphi}^{-1}$ is the inverse of the barrier $\overline{\varphi}
 
 If $v = 0$, another maximal solution may fall below $0$ ([4-motivating-example.md](4-motivating-example.md#a-start-with-zero-variance)).
 
-With $w$ a Brownian path, $\varphi_a$ is the integrated variance, $\overline{\varphi}^{-1}$ is the running maximum of a Brownian motion with drift, and $\overline{\varphi}$ is its first-passage process, the left-continuous version of an inverse Gaussian Lévy process.
+With $w$ a Brownian path, $\varphi_a$ is the integrated variance, $\overline{\varphi}^{-1}$ is the running maximum of a Brownian motion with drift, and $\overline{\varphi}$ is its first-passage process, the left-continuous version of an inverse Gaussian Lévy process. The variance, divided by $a$, tends to $0$ except for a spike at each jump of $\overline{\varphi}$; the spikes form a Poisson point process ([h-scaled-derivative.md](h-scaled-derivative.md#the-fast-reversion-limit)).
 
 ## Proof
 

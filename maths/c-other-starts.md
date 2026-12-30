@@ -16,7 +16,7 @@ Blocked above is stronger than (Z) at $\xi$. (Z) takes the upper limit over leve
 (P) holds if $f(\tau, \xi) > 0$. Otherwise blocked below gives $f(\tau, \xi) = 0$, by continuity, so the start is on the boundary of $\lbrace f \le 0 \rbrace$, in one of two places:
 
 - on the zero path, $\tau = \zeta(\xi)$, a solution leaves with slope $0$, and the line stops it from leaving downward;
-- before the zero path, $\tau < \zeta(\xi)$, the field vanishes on the level $\xi$ until $\zeta(\xi)$, so a solution may wait there, as under a flat part of the barrier. The line stops it from leaving downward, and blocked above stops it from leaving upward, as (Z) does at the levels above $\xi$.
+- before the zero path, $\tau < \zeta(\xi)$, the field vanishes on the level $\xi$ until $\zeta(\xi)$, so a solution may stay there, as under a flat part of the barrier. The line stops it from leaving downward, and blocked above stops it from leaving upward, as (Z) does at the levels above $\xi$.
 
 In the [uniqueness figure](../figures/uniqueness.svg), (P) holds at $(1.5, 1)$, under a flat part of the barrier. Blocked below fails on the top edge of each shaded strip above the level $2$, before its right end; blocked above fails on the needle at the level $4$, before time $7$.
 
@@ -39,7 +39,7 @@ In the [uniqueness figure](../figures/uniqueness.svg), (P) holds at $(1.5, 1)$, 
 
 *If blocked below fails*, then below each line going down from the start, $f \le 0$ near the start: for each $n \ge 0$ there is $r_n > 0$ with $f(\tau + 2^{n+2} y, \xi - y) \le 0$ for $0 < y < r_n$. We build a path that falls from $\xi$ with slope $0$ at $\tau$, inside $H$.
 
-*The path.* Let $\delta_n := \min(2^{-n}, r_{n+1}/4)$, let $e(u) := \sum_{n \ge 0} 2^{-n} \min(1, |u|/\delta_n)$, and let $Y(u) := \int_0^u e$. The function $e$ is continuous and at most $2$; it vanishes only at $0$, it does not decrease in $|u|$, and $e(u) \ge 2^{-n}$ if $|u| \ge \delta_n$. So $Y$ is an increasing $C^1$ bijection of $\mathbb{R}$. We claim that
+*The path.* Let $\delta_n := \min(2^{-n}, r_{n+1}/4)$, let $e(u) := \sum_{n \ge 0} 2^{-n} \min(1, |u|/\delta_n)$, and let $Y(u) := \int_0^u e$. The function $e$ is continuous and at most $2$; it vanishes only at $0$, it does not decrease in $|u|$, and $e(u) \ge 2^{-n}$ if $|u| \ge \delta_n$. So $Y$ is an increasing $\mathrm{C}^1$ bijection of $\mathbb{R}$. We claim that
 
 $$f(\tau + 2v, \xi - Y(v)) \le 0 \quad \text{if } v > 0 \text{ and } Y(v) < \delta_0.$$
 
@@ -51,7 +51,7 @@ $$g(t, x) := D(t, x) - e\Big(\big(\min(2 Y^{-1}(y), \delta_0 - y) - (t - \tau)^+
 
 It is time-monotone. Where the argument of $e$ is positive, $0 < y < \delta_0$ and $t < \tau + 2Y^{-1}(y)$, so $f(t, x) \le 0$ by the claim. So $g \le 0$ exactly on $H$, and the zero path of $g$ is $\zeta$. On the path $\varphi(t) := \xi - Y(t - \tau)$, for $\tau \le t \le \tau + \delta_0/4$, the argument is $t - \tau$; so $\varphi'(t) = -e(t - \tau) = g(t, \varphi(t))$, and $\varphi$ is a solution that falls below $\xi$ at once. On the level $\xi$, $g = D \ge 0$. So a solution of $x' = g(t, \max(x, \xi))$ from $(\tau, \xi)$, which exists by Peano's theorem, stays at or above $\xi$ and solves $x' = g$. It differs from $\varphi$.
 
-*If blocked above fails*, then $\tau < \zeta(\xi)$, and there are a time $s_0 \in (\tau, \zeta(\xi))$ and an $\varepsilon > 0$ with $\zeta < s_0$ at almost every level of $(\xi, \xi + \varepsilon)$. Take $g$ as in the proof of Theorem 1′, with $1/h$ integrable on $[\xi, \xi + \varepsilon/2]$. As $g = 0$ on the level $\xi$ until $\zeta(\xi)$, the constant $\xi$ is a solution. A second one waits at $\xi$ until $s_0$, and then follows the largest solution of $x' = g$ from $(s_0, \xi)$, which leaves $\xi$ at once, as there. ∎
+*If blocked above fails*, then $\tau < \zeta(\xi)$, and there are a time $s_0 \in (\tau, \zeta(\xi))$ and an $\varepsilon > 0$ with $\zeta < s_0$ at almost every level of $(\xi, \xi + \varepsilon)$. Take $g$ as in the proof of Theorem 1′, with $1/h$ integrable on $[\xi, \xi + \varepsilon/2]$. As $g = 0$ on the level $\xi$ until $\zeta(\xi)$, the constant $\xi$ is a solution. A second one stays at $\xi$ until $s_0$, and then follows the largest solution of $x' = g$ from $(s_0, \xi)$, which leaves $\xi$ at once, as there. ∎
 
 ## Which starts have (P)
 

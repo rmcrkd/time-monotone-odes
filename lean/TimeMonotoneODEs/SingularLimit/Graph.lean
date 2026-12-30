@@ -61,6 +61,31 @@ theorem tendstoAttouchWets_of_tendsto {ι X : Type*} [PseudoMetricSpace X] {S : 
   rw [Real.dist_eq, abs_lt] at hi ⊢
   constructor <;> linarith [hi.1, hi.2]
 
+/-- In a proper space, sets converge in Attouch–Wets distance to a set `A` if every point of `A` is
+a limit of their points, and every point off `A` has a neighbourhood that they leave in the end. -/
+theorem tendstoAttouchWets_of_forall {ι X : Type*} [PseudoMetricSpace X] [ProperSpace X]
+    {S : ι → Set X} {l : Filter ι} {A : Set X} (hA : A.Nonempty)
+    (h₁ : ∀ p ∈ A, ∀ δ > 0, ∀ᶠ i in l, ∃ q ∈ S i, dist p q < δ)
+    (h₂ : ∀ p ∉ A, ∃ U ∈ 𝓝 p, ∀ᶠ i in l, Disjoint U (S i)) : TendstoAttouchWets S l A := by
+  obtain ⟨a₀, ha₀⟩ := hA
+  refine tendstoAttouchWets_of_tendsto fun p ↦ tendsto_order.2 ⟨fun a ha ↦ ?_, fun a ha ↦ ?_⟩
+  · -- a closed ball off `A` is compact, so in the end it does not meet the sets
+    obtain ⟨ρ, haρ, hρ⟩ := exists_between ha
+    have hball : ∀ᶠ i in l, Disjoint (closedBall p ρ) (S i) :=
+      (isCompact_closedBall p ρ).induction_on (p := fun s ↦ ∀ᶠ i in l, Disjoint s (S i))
+        (by simp) (fun s t hst ht ↦ ht.mono fun i hi ↦ hi.mono_left hst)
+        (fun s t hs ht ↦ (hs.and ht).mono fun i hi ↦ disjoint_union_left.mpr hi) fun z hz ↦ by
+          obtain ⟨U, hU, h⟩ := h₂ z fun h ↦
+            ((infDist_le_dist_of_mem h).trans (mem_closedBall'.mp hz)).not_gt hρ
+          exact ⟨U, mem_nhdsWithin_of_mem_nhds hU, h⟩
+    filter_upwards [hball, h₁ a₀ ha₀ 1 one_pos] with i hi ⟨q₀, hq₀, _⟩
+    refine haρ.trans_le ((le_infDist ⟨q₀, hq₀⟩).mpr fun q hq ↦ ?_)
+    by_contra! h
+    exact disjoint_left.mp hi (mem_closedBall'.mpr h.le) hq
+  · obtain ⟨q, hq, hpq⟩ := (infDist_lt_iff ⟨a₀, ha₀⟩).mp ha
+    filter_upwards [h₁ q hq _ (sub_pos.mpr hpq)] with i ⟨z, hz, hqz⟩
+    exact (infDist_le_dist_of_mem hz).trans_lt (by linarith [dist_triangle p q z])
+
 variable {ι : Type*} {l : Filter ι} {φ : ι → ℝ → EReal} {ψ : ℝ → EReal} {τ ξ : ℝ}
 
 /-- Every point `(t, x)` of the completed graph is a limit of points of the graphs: just before `t`
@@ -162,27 +187,9 @@ theorem tendstoAttouchWets_graph (hinit : ∀ᶠ i in l, φ i τ = ξ)
   have hξ : ∀ᶠ i in l, ∀ t ≥ τ, (ξ : EReal) ≤ φ i t := by
     filter_upwards [hinit, hmono] with i h1 h2 t ht
     exact h1 ▸ h2 self_mem_Ici ht ht
-  have hne : (completedGraph ψ τ ξ).Nonempty :=
+  exact tendstoAttouchWets_of_forall
     ⟨(τ, ξ), le_rfl, le_rfl, fun s hs ↦ absurd hs.2 hs.1.not_gt, fun s _ ↦ hξψ s⟩
-  refine tendstoAttouchWets_of_tendsto fun p ↦ tendsto_order.2 ⟨fun a ha ↦ ?_, fun a ha ↦ ?_⟩
-  · -- a closed ball off the completed graph is compact, so in the end it does not meet the graphs
-    obtain ⟨ρ, haρ, hρ⟩ := exists_between ha
-    have hball : ∀ᶠ i in l, Disjoint (closedBall p ρ) (graph (φ i) τ) :=
-      (isCompact_closedBall p ρ).induction_on (p := fun s ↦ ∀ᶠ i in l, Disjoint s (graph (φ i) τ))
-        (by simp) (fun s t hst ht ↦ ht.mono fun i hi ↦ hi.mono_left hst)
-        (fun s t hs ht ↦ (hs.and ht).mono fun i hi ↦ disjoint_union_left.mpr hi) fun z hz ↦ by
-          have hzA : z ∉ completedGraph ψ τ ξ := fun h ↦
-            ((infDist_le_dist_of_mem h).trans (mem_closedBall'.mp hz)).not_gt hρ
-          obtain ⟨U, hU, h⟩ :=
-            exists_nhds_eventually_disjoint_graph hξ hmono hψ hlow hup hzA
-          exact ⟨U, mem_nhdsWithin_of_mem_nhds hU, h⟩
-    filter_upwards [hball, hinit] with i hi hiτ
-    refine haρ.trans_le ((le_infDist (s := graph (φ i) τ) ⟨(τ, ξ), le_rfl, hiτ⟩).mpr fun q hq ↦ ?_)
-    by_contra! h
-    exact disjoint_left.mp hi (mem_closedBall'.mpr h.le) hq
-  · obtain ⟨q, hq, hpq⟩ := (infDist_lt_iff hne).mp ha
-    filter_upwards [eventually_exists_mem_graph hinit hcont hlow hup hq (sub_pos.mpr hpq)]
-      with i ⟨z, hz, hqz⟩
-    exact (infDist_le_dist_of_mem hz).trans_lt (by linarith [dist_triangle p q z])
+    (fun p hp δ hδ ↦ eventually_exists_mem_graph hinit hcont hlow hup hp hδ)
+    fun p hp ↦ exists_nhds_eventually_disjoint_graph hξ hmono hψ hlow hup hp
 
 end TimeMonotoneODEs

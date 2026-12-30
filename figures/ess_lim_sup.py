@@ -9,7 +9,7 @@ time, compared with almost every level nearby.
     level (there too it fails);
     two solutions, for f(t, x) = |x - 1/2|^(1/2) + (t - T)^+, whose set {f <= 0}
     is {x = 1/2, t <= T} alone. From (0, 0) the solution reaches 1/2 at t = sqrt 2;
-    it may cross at once, or wait there until T. Both are computed by Euler steps.
+    it may cross at once, or stay there until T. Both are computed by Euler steps.
 """
 
 import matplotlib.pyplot as plt
@@ -95,7 +95,7 @@ def main():
     g.plot((t_hit, T_OPEN), (0.5, 0.5), color=style.JADE, lw=1.4, ls=(0, (1, 1.2)), zorder=3)
     g.plot(wait, euler(T_OPEN, 0.5 + 1e-12, wait), color=style.JADE, lw=1.4, ls=(0, (1, 1.2)))
     g.text(1.75, 0.82, "crosses", color=style.JADE, fontsize=8)
-    g.text(2.3, 0.3, "waits", color=style.JADE, fontsize=8)
+    g.text(2.3, 0.3, "stays", color=style.JADE, fontsize=8)
     g.set_title("two solutions")
 
     for ax in axs.flat:

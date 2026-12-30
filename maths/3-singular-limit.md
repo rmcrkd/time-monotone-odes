@@ -119,7 +119,7 @@ By the first, $\limsup d(p, \Gamma_\varepsilon) \le d(p, \Gamma)$ for each point
 
 ## Connections
 
-[McCrickerd 2021](#mccrickerd2021spatially) proves the limit for moving fields that are strictly increasing in time and converge uniformly (Theorem 3.17 there, as uniform convergence of the exit times). The same limit appears in several fields under different names: [6-literature.md](6-literature.md#the-singular-limit). Its use for the square-root diffusion: [5-fast-reversion.md](5-fast-reversion.md).
+[McCrickerd 2021](#mccrickerd2021spatially) proves the limit for moving fields that are strictly increasing in time and converge uniformly (Theorem 3.17 there, as uniform convergence of the exit times). The same limit appears in several fields under different names: [6-literature.md](6-literature.md#the-singular-limit). Its use for the square-root diffusion: [5-fast-reversion.md](5-fast-reversion.md). What the derivatives $\varepsilon \varphi_\varepsilon'$ do in the limit: [h-scaled-derivative.md](h-scaled-derivative.md).
 
 ## In Lean
 

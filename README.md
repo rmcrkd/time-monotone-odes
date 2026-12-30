@@ -58,9 +58,9 @@ Assume (Z).
 
 **Then solutions are unique from every start where $f > 0$: any two agree wherever both are defined. The same holds at every start where a solution arrives from below.**
 
-A solution *arrives from below* at a start if it comes from an earlier time and a lower level. It rises on its way, and it passes almost every level at a point where $f > 0$: such points are the rule, not the exception. From there the solution is unique, so every solution from the start continues it. With or without (Z), every solution from these starts is [non-decreasing](maths/2-uniqueness.md#solutions-that-stay-at-or-above-the-start). At which starts one arrives: [maths/e-arrival-test.md](maths/e-arrival-test.md).
+A solution *arrives from below* at a start if it comes from an earlier time and a lower level. It rises on its way, and it passes almost every level at a point where $f > 0$: such points are the rule, not the exception. From there the solution is unique, so every solution from the start continues it. With or without (Z), every solution from these starts is [non-decreasing](maths/2-uniqueness.md#solutions-that-stay-at-or-above-the-start). Conversely, every non-decreasing $\mathrm{C}^1$ path, defined for all later times or tending to $\infty$ in finite time, is the unique solution for some field with (Z): [maths/g-solution-space.md](maths/g-solution-space.md). At which starts one arrives: [maths/e-arrival-test.md](maths/e-arrival-test.md).
 
-<p align="center"><img alt="One field: where (Z) holds the solution waits on the barrier; where it fails, a second solution leaves the bounds" src="figures/uniqueness.svg"></p>
+<p align="center"><img alt="One field: where (Z) holds the solution stays on the barrier for some time; where it fails, a second solution leaves the bounds" src="figures/uniqueness.svg"></p>
 
 (Z) is sharp in this sense: if it fails, some time-monotone field with the same zero path has two solutions from a start where that field is positive. Other starts: [maths/c-other-starts.md](maths/c-other-starts.md). [Proof](maths/2-uniqueness.md); [examples and counterexamples](maths/d-examples.md).
 
@@ -91,7 +91,7 @@ Let $f_\varepsilon$ be time-monotone fields with $f_\varepsilon \to f$ uniformly
 
 Here $f_\varepsilon = f$ for every $\varepsilon$, and $f$ is strictly increasing in time, so (C) holds.
 
-(C) is sharp in this sense: if it fails, then for $f_\varepsilon = f + \sqrt{\varepsilon}$ there is a time at which the barrier is continuous but the solutions do not tend to it. For $f_\varepsilon = f$ they always do. Attouch–Wets convergence is, broadly, Hausdorff convergence on bounded sets, so the barrier may even be infinite ([definitions](maths/3-singular-limit.md#graphs-and-the-distance-between-them)). For special fields, the limit is the quasistatic limit of rate-independent systems and the fast-reversion limit of square-root diffusions. [Proof](maths/3-singular-limit.md#proof-of-theorem-2); [connections](maths/6-literature.md#the-singular-limit).
+(C) is sharp in this sense: if it fails, then for $f_\varepsilon = f + \sqrt{\varepsilon}$ there is a time at which the barrier is continuous but the solutions do not tend to it. For $f_\varepsilon = f$ they always do. Attouch–Wets convergence is, broadly, Hausdorff convergence on bounded sets, so the barrier may even be infinite ([definitions](maths/3-singular-limit.md#graphs-and-the-distance-between-them)). For special fields, the limit is the quasistatic limit of rate-independent systems and the fast-reversion limit of square-root diffusions. [Proof](maths/3-singular-limit.md#proof-of-theorem-2); [connections](maths/6-literature.md#the-singular-limit); [what the derivatives of the solutions do](maths/h-scaled-derivative.md).
 
 ```lean
 structure SingularFamily (g : ℝ → ℝ → ℝ → ℝ) (φ : ℝ → ℝ → EReal) : Prop where
@@ -122,7 +122,7 @@ On every push, CI builds the proofs with warnings as errors, so no step is left 
 
 | Folder | Contents |
 | --- | --- |
-| [`maths/`](maths/README.md) | statements and proofs, in Markdown, numbered in reading order |
+| [`maths/`](maths/README.md) | statements and proofs, in Markdown, numbered in reading order, with a [glossary](maths/notation.md) |
 | [`lean/`](lean/) | the Lean 4 proofs, on Mathlib: one file per main result, with its lemmas in a folder of the same name; other results in `Further/` |
 | [`figures/`](figures/) | one Python script per figure, its output, and the shared style |
 | [`literature/`](literature/) | every cited work, with a DOI or other link, in one BibTeX file |

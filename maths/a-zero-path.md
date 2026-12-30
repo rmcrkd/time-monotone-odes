@@ -58,7 +58,7 @@ Upper semicontinuity bounds $\zeta$ near $x$ from above by $\zeta(x)$. Lower sem
 | lower semicontinuous | $\liminf_{y \to x} \zeta(y) \ge \zeta(x)$ | not assumed |
 | (Z) | $\mathrm{ess\ lim\ sup}_{y \to x}\ \zeta(y) \ge \zeta(x)$ | the hypothesis of Result 1 |
 
-Lower semicontinuity says that *all* levels near $x$ stay blocked almost until $\zeta(x)$. (Z) says that *enough* of them do: a set of positive measure, in every interval around $x$. So (Z) allows jumps and oscillations, and forbids only a level that stays blocked for some time after almost every level near it has opened. It holds wherever $\zeta$ is continuous from one side (proved in Lean).
+Lower semicontinuity says that all levels near $x$ stay blocked almost until $\zeta(x)$. (Z) says that enough of them do: a set of positive measure, in every interval around $x$. So (Z) allows jumps and oscillations, and forbids only a level that stays blocked for some time after almost every level near it has opened. It holds wherever $\zeta$ is continuous from one side (proved in Lean).
 
 What (Z) means, and why it is the right condition: [b-ess-lim-sup.md](b-ess-lim-sup.md).
 

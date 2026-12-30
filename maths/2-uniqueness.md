@@ -10,9 +10,9 @@ Notation, and the hypothesis (Z), are in [1-setting.md](1-setting.md).
 
 <p align="center"><img alt="One field with four marked levels" src="../figures/uniqueness.svg"></p>
 
-One field, with four marked levels. At a step, at an oscillation and at a spike of $\zeta$, (Z) holds: the solution waits on the barrier or passes, and it is unique. At the cusp, $\zeta(4)$ exceeds its essential upper limit, so (Z) fails, and a second solution leaves the bounds.
+One field, with four marked levels. At a step, at an oscillation and at a spike of $\zeta$, (Z) holds: the solution stays on the barrier for some time or passes, and it is unique. At the cusp, $\zeta(4)$ exceeds its essential upper limit, so (Z) fails, and a second solution leaves the bounds.
 
-**Points where $f > 0$ are the rule.** A solution that rises from the level $x_0$ to the level $\xi$ passes almost every level between them, and so a dense set of levels, at a point where $f > 0$ (Step 5 below). So if a solution rises from $-\infty$ to $\infty$, it has such a point at almost every level, and it is unique from each of them on. In time they can be rare: a solution may wait at one level for as long as the field vanishes there. *Status:* proved in Lean ([statement](#in-lean)).
+**Points where $f > 0$ are the rule.** A solution that rises from the level $x_0$ to the level $\xi$ passes almost every level between them, and so a dense set of levels, at a point where $f > 0$ (Step 5 below). So if a solution rises from $-\infty$ to $\infty$, it has such a point at almost every level, and it is unique from each of them on. In time they can be rare: a solution may stay at one level for as long as the field vanishes there. *Status:* proved in Lean ([statement](#in-lean)).
 
 **The field can vanish along the solution**: at every time when the solution stands still, $f = 0$ there. Classical criteria (Lipschitz, Osgood, Kamke) control $f$ near the solution in $x$. Here $f$ has no regularity in $x$, and (Z) reads only where $f$ vanishes.
 
@@ -43,7 +43,7 @@ In both cases $\varphi \le \hat\psi$ just after $r$. This is a contradiction, so
 
 **Step 3 (lower bound).** Suppose $\varphi(t_1) < \xi$, and let $r < t_1$ be the last time before $t_1$ with $\varphi(r) = \xi$. By (N), $\varphi'(r) = f(r, \xi) \ge f(\tau, \xi) > 0$. So $\varphi > \xi$ just after $r$. This is a contradiction.
 
-**Step 4 (upper bound, from (Z)).** Suppose that $\varphi(t_1) > y$ for a level $y \ge \xi$ with $f(t_1, y) \le 0$, so $\zeta(y) \ge t_1$. As $f(t_1, \xi) > 0$, $y > \xi$. Let $m < t_1$ be the first time with $\varphi(m) = \tfrac12 (y + \varphi(t_1))$, so $\varphi(m) > y$. Take a level $z \in (\xi, \varphi(m))$ with $f(m, z) \le 0$, and let $u \le m$ be the first time with $\varphi(u) = z$. The solution comes to $z$ from below, so $\varphi'(u) \ge 0$, while $\varphi'(u) = f(u, z) \le f(m, z) \le 0$. So $\varphi'(u) = 0$, and $z$ is a *critical value* of $\varphi$: a value $\varphi(u)$ with $\varphi'(u) = 0$. The critical values of a $C^1$ function form a null set (Sard's theorem in one dimension). So $f(m, \cdot) > 0$, that is $\zeta < m$, at almost every level of $(\xi, \varphi(m))$, and
+**Step 4 (upper bound, from (Z)).** Suppose that $\varphi(t_1) > y$ for a level $y \ge \xi$ with $f(t_1, y) \le 0$, so $\zeta(y) \ge t_1$. As $f(t_1, \xi) > 0$, $y > \xi$. Let $m < t_1$ be the first time with $\varphi(m) = \tfrac12 (y + \varphi(t_1))$, so $\varphi(m) > y$. Take a level $z \in (\xi, \varphi(m))$ with $f(m, z) \le 0$, and let $u \le m$ be the first time with $\varphi(u) = z$. The solution comes to $z$ from below, so $\varphi'(u) \ge 0$, while $\varphi'(u) = f(u, z) \le f(m, z) \le 0$. So $\varphi'(u) = 0$, and $z$ is a *critical value* of $\varphi$: a value $\varphi(u)$ with $\varphi'(u) = 0$. The critical values of a $\mathrm{C}^1$ function form a null set (Sard's theorem in one dimension). So $f(m, \cdot) > 0$, that is $\zeta < m$, at almost every level of $(\xi, \varphi(m))$, and
 
 $$\mathrm{ess\ lim\ sup}_{x \to y} \zeta(x) \le m < t_1 \le \zeta(y),$$
 

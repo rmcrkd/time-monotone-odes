@@ -40,6 +40,7 @@ public import TimeMonotoneODEs.Further.Odds
 public import TimeMonotoneODEs.Further.ParabolaTest
 public import TimeMonotoneODEs.Further.RoughArrivals
 public import TimeMonotoneODEs.Further.ScaleDensity
+public import TimeMonotoneODEs.Further.ScaledDerivative
 public import TimeMonotoneODEs.Further.SelfSimilarGaussian
 public import TimeMonotoneODEs.Further.Sharpness
 public import TimeMonotoneODEs.Further.Sharpness.BlockedBelow
@@ -47,6 +48,8 @@ public import TimeMonotoneODEs.Further.Sharpness.BlockedLevel
 public import TimeMonotoneODEs.Further.Sharpness.Field
 public import TimeMonotoneODEs.Further.Sharpness.Profile
 public import TimeMonotoneODEs.Further.SlowFastLines
+public import TimeMonotoneODEs.Further.SolutionSpace
+public import TimeMonotoneODEs.Further.SolutionSpace.Field
 public import TimeMonotoneODEs.Further.StartExamples
 public import TimeMonotoneODEs.Further.Starts
 public import TimeMonotoneODEs.Further.UniformLimit
@@ -127,6 +130,13 @@ Nothing in the main results depends on these. They are in `Further/`.
 * `Further/EssLimsup.lean`: the essential upper limit of an upper semicontinuous function is the
   smallest upper semicontinuous function that equals it at almost every level
   (`TimeMonotoneODEs.isLeast_essLimsup`).
+* `Further/SolutionSpace.lean`: every non-decreasing `C¹` path is the unique solution for some field
+  with (Z), and the zero path can be continuous if and only if the path is strictly increasing once
+  it has left its start (`TimeMonotoneODEs.IsMonotonePath.exists_field`,
+  `TimeMonotoneODEs.IsMonotonePath.exists_continuous_zeroPath_iff`).
+* `Further/ScaledDerivative.lean`: in the singular limit, the graphs of the scaled derivative
+  `ε φ'` converge too: to `0`, with a vertical segment at each jump of the barrier
+  (`TimeMonotoneODEs.singularLimit_scaledDeriv`).
 * `Further/Examples.lean`, `Further/ZeroPathExamples.lean`, `Further/LimitExamples.lean`,
   `Further/StartExamples.lean`: examples for Result 1, for (Z), for Result 2, and for the kinds of
   starts.

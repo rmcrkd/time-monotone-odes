@@ -14,7 +14,7 @@ The field is *time-monotone* if it is continuous and satisfies (N).
 
 ## Solutions
 
-A *solution* over $[\tau, T)$, with $T \in (\tau, \infty]$, is a $C^1$ function $\varphi$ with $\varphi(\tau) = \xi$ and $\varphi'(t) = f(t, \varphi(t))$ for all $t$; at $\tau$ the derivative is one-sided.
+A *solution* over $[\tau, T)$, with $T \in (\tau, \infty]$, is a $\mathrm{C}^1$ function $\varphi$ with $\varphi(\tau) = \xi$ and $\varphi'(t) = f(t, \varphi(t))$ for all $t$; at $\tau$ the derivative is one-sided.
 
 A solution *arrives* at a point $(\tau, \xi)$ *from below* if it passes through $(\tau, \xi)$ and was at a lower level at an earlier time: $\varphi(t_0) < \varphi(\tau) = \xi$ for some $t_0 < \tau$.
 
@@ -53,6 +53,6 @@ Result 2 does not use (Z), but a hypothesis on the barrier, (C). It is stated [t
 The definitions are in [Defs.lean](../lean/TimeMonotoneODEs/Defs.lean), in the order above: `TimeMonotone`, `IsSolution`, `UniqueFrom`, `ArrivesFromBelow`, `zeroPath`, `barrier`, `WithinBounds`, `essLimsup`, and `ZeroPathEqEssLimsup`, which is (Z). The definitions that only the singular limit uses are explained in [3-singular-limit.md](3-singular-limit.md#in-lean). Where Lean differs in form:
 
 - `Monotone f` uses the pointwise order on functions: $s \le t$ gives $f(s, x) \le f(t, x)$ at every level $x$, which is (N).
-- $T$ is finite; a solution over $[\tau, \infty)$ is one over every $[\tau, T)$. Lean asks only for the derivative. It is continuous, as $f$ and $\varphi$ are, so $\varphi$ is $C^1$.
+- $T$ is finite; a solution over $[\tau, \infty)$ is one over every $[\tau, T)$. Lean asks only for the derivative. It is continuous, as $f$ and $\varphi$ are, so $\varphi$ is $\mathrm{C}^1$.
 - `zeroPath` and `barrier` take values in `EReal`, that is, in $[-\infty, \infty]$.
 - `essLimsup` is the upper limit along `𝓝[≠] x ⊓ ae volume`: near $x$, not at $x$, ignoring null sets.

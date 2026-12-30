@@ -34,10 +34,15 @@ echo "== citations: every key is in the registry, and the reference lists are up
 uv run --locked python scripts/references.py --check || fail "citations (run: uv run python scripts/references.py)"
 
 echo "== maths renders on GitHub (Markdown eats backslash-punctuation; GitHub forbids some macros)"
-bad=$(grep -nE '\\(operatorname|[,;:!{}])' ./*.md maths/*.md || true)
-[ -z "$bad" ] || fail "use \\lbrace, \\rbrace, '\\ ', \\mathrm instead: $bad"
+bad=$(grep -nE '\\(operatorname|[,;:!{}\\])' ./*.md maths/*.md || true)
+[ -z "$bad" ] || fail "use \\lbrace, \\rbrace, '\\ ', \\mathrm instead, and one line per formula: $bad"
 bad=$(grep -nE '"\$|\$"' ./*.md maths/*.md || true)
 [ -z "$bad" ] || fail "GitHub does not render maths inside quotation marks: $bad"
+
+echo "== glossary: every term that maths/ defines (in lower-case italics) is in maths/notation.md"
+missing=$(grep -hoE '(^|[^*])\*[a-z][^*$]*[a-z]\*([^*]|$)' maths/*.md | sed -E 's/.*\*([^*]+)\*.*/\1/' | sort -u |
+  while read -r term; do grep -qiF -- "$term" maths/notation.md || echo "$term"; done)
+[ -z "$missing" ] || fail "defined, but not in maths/notation.md: $missing"
 
 echo "== file lengths: text stays short (Lean files: the longFile linter, 600 lines)"
 over() { local n=$1; shift; for f in "$@"; do [ -f "$f" ] && [ "$(wc -l <"$f")" -gt "$n" ] && echo "$f: $(wc -l <"$f" | tr -d " ") > $n lines"; done; return 0; }

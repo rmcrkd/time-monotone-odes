@@ -28,9 +28,9 @@ Measure matters, not shape. Let $\zeta := 1$ on a Cantor set and $-\infty$ elsew
 
 ## Why null sets of levels do not block
 
-To rise through a level where $f \le 0$, a solution must stand still there for an instant: its derivative vanishes at the time it comes to the level. The levels at which a $C^1$ path stands still, its critical values, form a null set (Sard's theorem in one dimension). So a solution can rise through a null set of blocked levels, but not through a set of positive measure.
+To rise through a level where $f \le 0$, a solution must stand still there for an instant: its derivative vanishes at the time it comes to the level. The levels at which a $\mathrm{C}^1$ path stands still, its critical values, form a null set (Sard's theorem in one dimension). So a solution can rise through a null set of blocked levels, but not through a set of positive measure.
 
-Where (Z) fails at $x$, this leaves a choice. Between the essential upper limit and $\zeta(x)$, the level $x$ is blocked, but almost every level near it is open. A solution that comes to $x$ in this time may wait there, where $f = 0$, or cross at once. The last panel shows both, for $f(t, x) = |x - 1/2|^{1/2} + (t - 2.2)^+$ (`not_uniqueFrom_sqrt_abs_add`, in the same file): the field vanishes like a square root at the level $1/2$, so crossing takes finite time. Wherever (Z) fails, [Theorem 1′](2-uniqueness.md#z-is-sharp) builds such a field. (Z) removes the choice.
+Where (Z) fails at $x$, this leaves a choice. Between the essential upper limit and $\zeta(x)$, the level $x$ is blocked, but almost every level near it is open. A solution that comes to $x$ in this time may stay there, where $f = 0$, or cross at once. The last panel shows both, for $f(t, x) = |x - 1/2|^{1/2} + (t - 2.2)^+$ (`not_uniqueFrom_sqrt_abs_add`, in the same file): the field vanishes like a square root at the level $1/2$, so crossing takes finite time. Wherever (Z) fails, [Theorem 1′](2-uniqueness.md#z-is-sharp) builds such a field. (Z) removes the choice.
 
 ## What (Z) gives
 

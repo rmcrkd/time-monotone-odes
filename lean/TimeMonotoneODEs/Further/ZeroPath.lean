@@ -139,14 +139,26 @@ theorem eq_essLimsup_of_tendsto (hf : TimeMonotone f) {x : ℝ}
       simpa using hu
     exact (h.mono_left inf_le_left).limsup_eq.ge.trans le_sup_right
 
-/-- A field that is non-increasing in the level has (Z): its zero path is non-decreasing. -/
+/-- A non-decreasing zero path is right-continuous. -/
+theorem continuousWithinAt_zeroPath_of_monotone (hf : TimeMonotone f) (hm : Monotone (zeroPath f))
+    (x : ℝ) : ContinuousWithinAt (zeroPath f) (Ici x) x :=
+  tendsto_order.mpr ⟨fun _ h ↦ eventually_mem_nhdsWithin.mono fun _ hy ↦ h.trans_le (hm hy),
+    fun a h ↦ nhdsWithin_le_nhds (upperSemicontinuous_zeroPath hf x a h)⟩
+
+/-- (Z) holds if the zero path is right-continuous. -/
+theorem zeroPathEqEssLimsup_of_rightContinuous (hf : TimeMonotone f)
+    (h : ∀ x, ContinuousWithinAt (zeroPath f) (Ici x) x) : ZeroPathEqEssLimsup f := fun x ↦
+  eq_essLimsup_of_tendsto hf (Or.inr ((h x).mono_left (nhdsWithin_mono x Ioi_subset_Ici_self)))
+
+/-- The zero path of a field that is non-increasing in the level is non-decreasing. -/
+theorem monotone_zeroPath_of_antitone (ha : ∀ t, Antitone (f t)) : Monotone (zeroPath f) :=
+  fun _ _ h ↦ iSup₂_le fun t ht ↦ le_zeroPath ((ha t h).trans ht)
+
+/-- A field that is non-increasing in the level has (Z). -/
 theorem zeroPathEqEssLimsup_of_antitone (hf : TimeMonotone f) (ha : ∀ t, Antitone (f t)) :
-    ZeroPathEqEssLimsup f := fun x ↦ by
-  have hmono : Monotone (zeroPath f) := fun y z hyz ↦
-    iSup₂_le fun t ht ↦ le_zeroPath ((ha t hyz).trans ht)
-  refine eq_essLimsup_of_tendsto hf (Or.inr (tendsto_order.mpr ⟨fun a h ↦ ?_, fun a h ↦ ?_⟩))
-  · exact eventually_mem_nhdsWithin.mono fun y hy ↦ h.trans_le (hmono (le_of_lt hy))
-  · exact nhdsWithin_le_nhds (upperSemicontinuous_zeroPath hf x a h)
+    ZeroPathEqEssLimsup f :=
+  zeroPathEqEssLimsup_of_rightContinuous hf
+    (continuousWithinAt_zeroPath_of_monotone hf (monotone_zeroPath_of_antitone ha))
 
 /-- The barrier is left-continuous: the zero path attains its maximum on `[ξ, x]`, so if every level
 of `[ξ, x]` is open at the time `t`, they are all open just before `t`. -/
