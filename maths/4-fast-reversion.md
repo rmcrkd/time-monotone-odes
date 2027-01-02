@@ -12,7 +12,7 @@ If $w$ is a Brownian path, the speed $\varphi'$ of the solution is a square-root
 
 $$f(t, x) = a\big(t - \zeta(x)\big), \qquad \zeta(x) = \big(\kappa x - \sigma w(x) - v\big)/a.$$
 
-The field is strictly increasing in time, so $\zeta$ is continuous and (Z) holds. For $v > 0$, $f(0, 0) = v > 0$, so the solution is unique ([Theorem 1](2-uniqueness.md#statement)) and [non-decreasing](2-uniqueness.md#solutions-that-stay-at-or-above-the-start), and Result 2 applies to it. Links to other work are in [literature.md](literature.md).
+The field is strictly increasing in time, so $\zeta$ is continuous, and (Z) and (C) hold. For $v > 0$, $f(0, 0) = v > 0$, so the solution is unique ([Theorem 1](2-uniqueness.md#statement)) and [non-decreasing](2-uniqueness.md#solutions-that-stay-at-or-above-the-start), and Result 2 applies to it. Links to other work are in [literature.md](literature.md).
 
 ## When the variance is zero
 
@@ -57,7 +57,7 @@ Write $\zeta(x) := x - \gamma w(x)$ and $\varepsilon := 1/a$. The equation is $\
 
 *Part 1.* As $f_\varepsilon(t, 0) = t + \varepsilon v > 0$ for $t > 0$, there is exactly one maximal solution with $\varphi_a \ge 0$, and it is non-decreasing ([2-uniqueness.md](2-uniqueness.md#solutions-that-stay-at-or-above-the-start)). If $v > 0$, every solution stays at or above $0$ ([Theorem 1](2-uniqueness.md#statement)). It is strictly increasing: on an interval of time at a constant level $c$, $f_\varepsilon(\cdot, c)$ would vanish. It is unbounded: below a level $L$, $x' \ge v + a(t - \max_{[0, L]} \zeta) \to \infty$.
 
-*Part 2.* The field $f$ satisfies (C), and its barrier from $(0, 0)$ is strictly increasing as long as it is finite, as $f(t, 0) = t > 0$ for $t > 0$ ([a-zero-path.md](appendices/a-zero-path.md#fields-that-are-strictly-increasing-in-time)). So the inverses converge to $\overline{\varphi}^{-1}$, uniformly on compact sets, by the [corollary](3-singular-limit.md#uniform-convergence) to Theorem 2. And $\overline{\varphi}^{-1}$ is the running maximum of $\zeta$ ([a-zero-path.md](appendices/a-zero-path.md#the-barrier-is-its-running-maximum-read-as-a-function-of-time)). ∎
+*Part 2.* As $f$ is strictly increasing in time, Theorem 2 holds from $(0, 0)$, where $f = 0$ ([remark](3-singular-limit.md#statement)). The barrier is strictly increasing as long as it is finite, as $f(t, 0) = t > 0$ for $t > 0$ ([a-zero-path.md](appendices/a-zero-path.md#fields-that-are-strictly-increasing-in-time)). So the inverses converge to $\overline{\varphi}^{-1}$, uniformly on compact sets, by the [corollary](3-singular-limit.md#uniform-convergence) to Theorem 2. And $\overline{\varphi}^{-1}$ is the running maximum of $\zeta$ ([a-zero-path.md](appendices/a-zero-path.md#the-barrier-is-its-running-maximum-read-as-a-function-of-time)). ∎
 
 ## In Lean
 

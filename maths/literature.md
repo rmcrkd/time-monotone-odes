@@ -43,6 +43,7 @@ The limit of Result 2 appears in several fields under different names.
 - **Rate-independent systems.** For separable fields with a smooth loading, this is the quasistatic, or vanishing-viscosity, limit ([Mielke et al. 2012](#mielke2012bv); [Rossi and Savaré 2013](#rossi2013characterization)). There, the limit is often taken in arc length, which also fills in the jumps ([Efendiev and Mielke 2006](#efendiev2006rate)).
 - **Probability and finance.** For the square-root diffusion, it is the fast-reversion limit, in which the reversion speed and the volatility grow together ([Mechkov 2015](#mechkov2015fast)). For fields strictly increasing in time, the limit and the convergence of the inverses are in [McCrickerd 2021](#mccrickerd2021spatially).
 - **Physics.** The quasistatic limit of a driven domain wall ([Alessandro et al. 1990](#alessandro1990domain)) is a standard object ([Colaiori 2008](#colaiori2008exactly)). It is written as a first passage and a running maximum in [Le Doussal and Wiese 2009](#ledoussal2009driven).
+- **Solution sets of inequalities.** [Molchanov 1998](#molchanov1998limit) gives the condition under which the sets $\lbrace h_n \le p \rbrace$ converge if $h_n \to h$ uniformly on compact sets: $\lbrace h \le p \rbrace$ is the closure of $\lbrace h < p \rbrace$. For a time-monotone field and $p = 0$, this is (Z) and (C) together ([Theorem 2′](3-singular-limit.md#z-and-c-are-jointly-sharp)).
 - **Path spaces.** Over a compact interval of time, Hausdorff convergence of completed graphs is Skorokhod's $M_2$ convergence ([Skorokhod 1956](#skorokhod1956limit); [Whitt 2002](#whitt2002stochastic)). Attouch–Wets convergence ([Beer 1993](#beer1993topologies)) is its counterpart for whole graphs ([3-singular-limit.md](3-singular-limit.md#graphs-and-the-distance-between-them)).
 
 ## References
@@ -104,6 +105,8 @@ The limit of Result 2 appears in several fields under different names.
 <a id="mielke2012bv" name="mielke2012bv"></a>Alexander Mielke, Riccarda Rossi and Giuseppe Savaré (2012). BV solutions and viscosity approximations of rate-independent systems. *ESAIM: Control, Optimisation and Calculus of Variations* 18, 36–80. [doi:10.1051/cocv/2010054](https://doi.org/10.1051/cocv/2010054)
 
 <a id="minty1962monotone" name="minty1962monotone"></a>George J. Minty (1962). Monotone (nonlinear) operators in Hilbert space. *Duke Mathematical Journal* 29, 341–346. [doi:10.1215/S0012-7094-62-02933-2](https://doi.org/10.1215/S0012-7094-62-02933-2)
+
+<a id="molchanov1998limit" name="molchanov1998limit"></a>Ilya S. Molchanov (1998). A limit theorem for solutions of inequalities. *Scandinavian Journal of Statistics* 25, 235–242. [doi:10.1111/1467-9469.00100](https://doi.org/10.1111/1467-9469.00100)
 
 <a id="mortici1999solvability" name="mortici1999solvability"></a>Cristinel Mortici (1999). On the solvability of the Cauchy problem. *Nieuw Archief voor Wiskunde* 17, 21–23. <https://zbmath.org/?q=an:1048.34500>
 

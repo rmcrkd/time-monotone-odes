@@ -27,7 +27,7 @@ Each field below has two different solutions from $(0, 0)$.
 
 ## "Needed" and "sharp"
 
-The list above shows that no hypothesis can be removed: without it, some field has two solutions. Sharpness ([Theorem 1′](../2-uniqueness.md#z-is-sharp), [Theorem 4](c-other-starts.md#uniqueness-and-sharpness)) is stronger: let (Z) fail at one level, or (P) at a start, in any way; then some field with the same zero path has two solutions. It is proved in Lean for both. For (C), see [3-singular-limit.md](../3-singular-limit.md#c-is-sharp).
+The list above shows that no hypothesis can be removed: without it, some field has two solutions. Sharpness ([Theorem 1′](../2-uniqueness.md#z-is-sharp), [Theorem 4](c-other-starts.md#uniqueness-and-sharpness)) is stronger: let (Z) fail at one level, or (P) at a start, in any way; then some field with the same zero path has two solutions. It is proved in Lean for both. (Z) and (C) together are sharp in another sense, about the region $\lbrace f \le 0 \rbrace$: [Theorem 2′](../3-singular-limit.md#z-and-c-are-jointly-sharp).
 
 Neither is necessary for a given field. For example, $f(t, x) = |x - 1|$ fails (Z) at the level $1$, but it is Lipschitz, so its solutions are unique; $f(t, x) = x$ fails (P) at $(0, 0)$, and is Lipschitz too.
 

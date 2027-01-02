@@ -5,6 +5,7 @@ Authors: Ryan McCrickerd
 -/
 module
 
+public import TimeMonotoneODEs.SingularLimit.Barriers
 public import TimeMonotoneODEs.Basic
 
 /-!
@@ -18,6 +19,7 @@ increasing in time gives.
 * `upperSemicontinuous_iff_exists_zeroPath`: the zero paths of time-monotone fields are exactly the
   upper semicontinuous functions.
 * `lt_barrier_iff`: the barrier is the inverse of the running maximum of the zero path.
+* `strictBarrier_lt_iff`: the same for the strict barrier and the strict zero path.
 * `continuousWithinAt_barrier`, `continuousWithinAt_strictBarrier`: the barrier is left-continuous,
   and the strict barrier is right-continuous.
 * `continuousAt_zeroPath`: `ζ` is continuous at a level where `f` is negative before `ζ`.
@@ -91,6 +93,14 @@ theorem lt_barrier_iff (hf : TimeMonotone f) {t x : ℝ} (hx : ξ ≤ x) :
   rcases le_total y x with hyx | hyx
   · exact (h y ⟨hy.1, hyx⟩).not_ge hy.2
   · exact (show 0 < f t y from hsub ⟨hyx, not_le.mp hyu⟩).not_ge hy.2
+
+/-- In the same way, the strict barrier at the time `t` is below `x` exactly when `t` is before the
+supremum of the strict zero path over `[ξ, x)`. -/
+theorem strictBarrier_lt_iff (hf : TimeMonotone f) {t x : ℝ} :
+    strictBarrier f ξ t < x ↔ (t : EReal) < ⨆ y ∈ Ico ξ x, strictZeroPath f y := by
+  simp only [strictBarrier, iInf_lt_iff, lt_iSup_iff, lt_strictZeroPath_iff hf,
+    EReal.coe_lt_coe_iff, mem_Ico, exists_prop]
+  exact exists_congr fun y ↦ by tauto
 
 /-- Where the barrier is finite, the field vanishes on it, from a start with `f τ ξ ≥ 0`. -/
 theorem eq_zero_of_barrier_eq (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ) {t x : ℝ} (ht : τ ≤ t)
@@ -210,13 +220,29 @@ theorem StrictInTime.zeroPathEqEssLimsup (hf : TimeMonotone f) : ZeroPathEqEssLi
   eq_essLimsup_of_tendsto hf (Or.inr ((hs.continuous_zeroPath hf).continuousAt.mono_left
     nhdsWithin_le_nhds))
 
+/-- If each `f · x` is strictly increasing, the strict zero path is the zero path. -/
+theorem StrictInTime.strictZeroPath_eq (hf : TimeMonotone f) : strictZeroPath f = zeroPath f := by
+  refine funext fun x ↦ le_antisymm (iSup₂_le fun t ht ↦ le_zeroPath ht.le) ?_
+  refine le_of_forall_lt fun c hc ↦ ?_
+  obtain ⟨s, hcs, hsx⟩ := EReal.lt_iff_exists_real_btwn.mp hc
+  obtain ⟨t, hst, ht⟩ := EReal.lt_iff_exists_real_btwn.mp hsx
+  exact hcs.trans ((lt_strictZeroPath_iff hf).mpr
+    ((hs x (EReal.coe_lt_coe_iff.mp hst)).trans_le ((le_zeroPath_iff hf).mp ht.le)))
+
+/-- If each `f · x` is strictly increasing, (C) holds. -/
+theorem StrictInTime.essLimsupEqLimsupStrict (hf : TimeMonotone f) :
+    EssLimsupEqLimsupStrict f := fun x ↦ by
+  refine le_antisymm ?_ (limsup_le_essLimsup_le hf x).1
+  rw [hs.strictZeroPath_eq hf, (hs.continuous_zeroPath hf).continuousAt.limsup_eq]
+  exact (limsup_le_essLimsup_le hf x).2
+
 /-- If each `f · x` is strictly increasing, the strict barrier is at most the barrier at any later
 time. -/
 theorem StrictInTime.strictBarrier_le {s t : ℝ} (hst : s < t) :
     strictBarrier f ξ s ≤ barrier f ξ t := by
   exact le_iInf₂ fun x hx ↦ TimeMonotoneODEs.strictBarrier_le hx.1 ((hs x hst).trans_le hx.2)
 
-/-- If each `f · x` is strictly increasing, (C) holds. -/
+/-- If each `f · x` is strictly increasing, the barriers agree from every start. -/
 theorem StrictInTime.strictBarrierEqRightLim (hf : TimeMonotone f) :
     StrictBarrierEqRightLim f τ ξ := fun s _ ↦ by
   refine le_antisymm ?_ (rightLim_barrier_le_strictBarrier hf s)

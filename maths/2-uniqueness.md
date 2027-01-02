@@ -18,7 +18,7 @@ One field, with four marked levels. At a step, at an oscillation and at a spike 
 
 **Existence.** From every start with $f(\tau, \xi) \ge 0$ there is a maximal solution within the bounds, the smallest one; it may blow up, but not before the barrier is infinite. Under Theorem 1 it is the only maximal solution. *Status:* proved in Lean ([statement](#in-lean)), with a proof of Peano's theorem for scalar equations, which Mathlib does not have yet.
 
-**From one start.** (Z) is about every level. From one start, a weaker condition is enough, and (C), the hypothesis of Result 2, gives it too: [i-conditions.md](appendices/i-conditions.md).
+**From one start.** (Z) is about every level. From one start, a weaker condition is enough, and it is sharp too: [i-conditions.md](appendices/i-conditions.md).
 
 Points on the zero path where a solution arrives: [e-arrival-test.md](appendices/e-arrival-test.md). All other starts: [c-other-starts.md](appendices/c-other-starts.md).
 

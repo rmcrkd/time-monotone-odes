@@ -72,17 +72,23 @@ theorem zeroPath_eq_essLimsup_iff {f : ℝ → ℝ → ℝ} (hf : TimeMonotone f
 /-- A function is *normal* if it equals the upper envelope of its lower envelope. -/
 def IsNormal (ζ : ℝ → EReal) : Prop := ∀ x, ζ x = limsup (fun y ↦ liminf ζ (𝓝 y)) (𝓝 x)
 
-/-- A normal upper semicontinuous function equals its essential upper limit: it is close to `ζ x` on
-open sets arbitrarily close to `x`. -/
-theorem eq_essLimsup_of_normal (hζ : UpperSemicontinuous ζ) (h : IsNormal ζ) (x : ℝ) :
-    ζ x = essLimsup ζ x := by
-  refine le_antisymm (le_of_forall_lt fun a ha ↦ ?_) (essLimsup_le_of_upperSemicontinuous hζ x)
+/-- The upper envelope of the lower envelope is at most the essential upper limit: the function is
+close to it on open sets arbitrarily close to `x`. -/
+theorem limsup_liminf_le_essLimsup (ζ : ℝ → EReal) (x : ℝ) :
+    limsup (fun y ↦ liminf ζ (𝓝 y)) (𝓝 x) ≤ essLimsup ζ x := by
+  refine le_of_forall_lt fun a ha ↦ ?_
   obtain ⟨s, has, hs⟩ := exists_between ha
   refine has.trans_le (le_limsup_of_frequently_le (frequently_nhdsNE_inf_ae.mpr fun U hU h₀ ↦ ?_))
-  obtain ⟨y, hy, hyU⟩ := ((frequently_lt_of_lt_limsup (h := h x ▸ hs)).and_eventually
+  obtain ⟨y, hy, hyU⟩ := ((frequently_lt_of_lt_limsup (h := hs)).and_eventually
     (eventually_mem_nhds_iff.mpr hU)).exists
   have hev : ∀ᶠ z in 𝓝 y, s ≤ ζ z := (eventually_lt_of_lt_liminf hy).mono fun z hz ↦ hz.le
   exact (volume.measure_pos_of_mem_nhds (inter_mem hyU hev)).ne' h₀
+
+/-- A normal upper semicontinuous function equals its essential upper limit. -/
+theorem eq_essLimsup_of_normal (hζ : UpperSemicontinuous ζ) (h : IsNormal ζ) (x : ℝ) :
+    ζ x = essLimsup ζ x :=
+  le_antisymm ((h x).le.trans (limsup_liminf_le_essLimsup ζ x))
+    (essLimsup_le_of_upperSemicontinuous hζ x)
 
 /-- The essential upper limit does not change if the function changes on a null set. -/
 theorem essLimsup_congr_ae (h : ζ =ᵐ[volume] ζ') : essLimsup ζ = essLimsup ζ' :=

@@ -323,13 +323,8 @@ level: where the solution first comes to the level `y`, `0 ≤ f u y ≤ f τ y`
 theorem ArrivesFromBelow.eventually_nonneg (hf : TimeMonotone f) (h : ArrivesFromBelow f τ ξ) :
     ∀ᶠ y in 𝓝[<] ξ, 0 ≤ f τ y := by
   obtain ⟨t₀, x₀, T, φ, hφ, hτ, hx₀, hφτ⟩ := h
-  have hsub : Icc t₀ τ ⊆ Ico t₀ T := fun t ht ↦ ⟨ht.1, ht.2.trans_lt hτ.2⟩
   filter_upwards [Ioo_mem_nhdsLT hx₀] with y hy
-  obtain ⟨u, hu, hφu, hbelow⟩ := exists_first_reach
-    (hφ.continuousOn.mono hsub)
-    (by rw [hφ.init]; exact hy.1) (by rw [hφτ]; exact hy.2.le) hτ.1.le
-  exact (nonneg_of_arrives_from_below hφ (hsub ⟨hu.1.le, hu.2⟩) le_rfl hu.1 hφu hbelow).trans
-    (hf.mono y hu.2)
+  exact hφ.nonneg_of_mem_Ioo hf hτ (hφτ ▸ hy) le_rfl
 
 /-- Under (Z) at `ξ`, positivity at almost every level just below the start gives (P): the levels
 that keep `ζ ξ` an essential upper limit lie above `ξ`. -/

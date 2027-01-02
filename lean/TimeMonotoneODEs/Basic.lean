@@ -13,7 +13,8 @@ public import TimeMonotoneODEs.Defs
 Basic facts about the barrier, the bounds, the zero path and (Z): the field is positive below the
 barrier and vanishes on it, the barrier is non-decreasing, a solution within the bounds is
 non-decreasing, `f t x > 0` exactly when `t` is past the zero path of `x`, and the zero path is
-upper semicontinuous, so that it is at least its essential upper limit.
+upper semicontinuous. So it is at least its essential upper limit, which is at least the upper limit
+of the strict zero path (`limsup_le_essLimsup_le`): (Z) and (C) are the two equalities.
 -/
 
 @[expose] public section
@@ -168,6 +169,21 @@ theorem upperSemicontinuous_zeroPath (hf : TimeMonotone f) :
     (hf.continuous_level y').continuousAt.eventually (lt_mem_nhds ((zeroPath_lt_iff hf).mp hy'₁))
   exact hev.mono fun x' hx' ↦ lt_trans ((zeroPath_lt_iff hf).mpr hx') hy'₂
 
+/-- `f t x < 0` exactly when `t` is before the strict zero path of `x`. -/
+theorem lt_strictZeroPath_iff (hf : TimeMonotone f) {x t : ℝ} :
+    (t : EReal) < strictZeroPath f x ↔ f t x < 0 := by
+  constructor
+  · intro h
+    obtain ⟨s, h⟩ := lt_iSup_iff.mp h
+    obtain ⟨hs, hts⟩ := lt_iSup_iff.mp h
+    exact (hf.mono x (EReal.coe_lt_coe_iff.mp hts).le).trans_lt hs
+  · intro h
+    have hev : ∀ᶠ s in 𝓝[>] t, f s x < 0 :=
+      nhdsWithin_le_nhds ((hf.continuous_time x).continuousAt.eventually (gt_mem_nhds h))
+    obtain ⟨s, hs, hts⟩ := (hev.and self_mem_nhdsWithin).exists
+    exact (EReal.coe_lt_coe_iff.mpr hts).trans_le
+      (le_iSup₂ (f := fun (t : ℝ) (_ : f t x < 0) ↦ (t : EReal)) s hs)
+
 end zeroPath
 
 section essLimsup
@@ -181,6 +197,28 @@ theorem essLimsup_eq_sup (ζ : ℝ → EReal) (x : ℝ) :
 theorem essLimsup_le_of_upperSemicontinuous {ζ : ℝ → EReal} (hζ : UpperSemicontinuous ζ)
     (x : ℝ) : essLimsup ζ x ≤ ζ x :=
   (limsup_le_limsup_of_le (inf_le_left.trans nhdsWithin_le_nhds)).trans (hζ.limsup_le x)
+
+/-- **The chain**: the upper limit of the strict zero path is at most the essential upper limit of
+the zero path, which is at most the zero path. For the first inequality, a level at which the field
+is negative has an interval of them around it. -/
+theorem limsup_le_essLimsup_le (hf : TimeMonotone f) (x : ℝ) :
+    limsup (strictZeroPath f) (𝓝 x) ≤ essLimsup (zeroPath f) x ∧
+      essLimsup (zeroPath f) x ≤ zeroPath f x := by
+  refine ⟨le_of_forall_lt fun c hc ↦ ?_,
+    essLimsup_le_of_upperSemicontinuous (upperSemicontinuous_zeroPath hf) x⟩
+  obtain ⟨s, hcs, hs⟩ := EReal.lt_iff_exists_real_btwn.mp hc
+  refine hcs.trans_le (le_limsup_of_frequently_le fun hev ↦ ?_)
+  obtain ⟨U, hU, V, hV, hUV⟩ := mem_inf_iff.mp hev
+  obtain ⟨O, hO, hxO, hOU⟩ := mem_nhdsWithin.mp hU
+  obtain ⟨y, hy, hyO⟩ := ((frequently_lt_of_lt_limsup (h := hs)).and_eventually
+    (hO.mem_nhds hxO)).exists
+  have hpos := (hO.inter ((hf.continuous_level s).isOpen_preimage _ isOpen_Iio)).measure_pos volume
+    ⟨y, hyO, (lt_strictZeroPath_iff hf).mp hy⟩
+  refine hpos.ne' (measure_mono_null (t := {x} ∪ Vᶜ) (fun z hz ↦ ?_)
+    (measure_union_null (measure_singleton x) (mem_ae_iff.mp hV)))
+  refine or_iff_not_imp_left.mpr fun hne hzV ↦ ?_
+  exact (show z ∈ {z | ¬ (s : EReal) ≤ zeroPath f z} from hUV ▸ ⟨hOU ⟨hz.1, hne⟩, hzV⟩)
+    (le_zeroPath (le_of_lt hz.2))
 
 end essLimsup
 

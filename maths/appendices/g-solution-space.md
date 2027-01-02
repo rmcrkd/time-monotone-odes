@@ -104,7 +104,7 @@ The rises of $\varphi'$ go into time, and its falls into the level. In the examp
 
 In the [singular limit](../3-singular-limit.md), solutions converge to the barrier. The barrier is a non-decreasing, left-continuous path $B$ on $(\tau, \infty)$ with values in $[\xi, \infty]$. Every such path occurs, and a field that is Lipschitz in the level is enough:
 
-**Proposition 9.** Let $B$ be such a path. Then there is a time-monotone field $f$ with $|f(t, x) - f(t, y)| \le |x - y|$ and with (C), whose barrier is $B$ after the time $\tau$. So the graphs of the solutions of $\varepsilon x' = f(t, x)$, $x(\tau) = \xi$, converge to the completed graph of $B$.
+**Proposition 9.** Let $B$ be such a path. Then there is a time-monotone field $f$ with $|f(t, x) - f(t, y)| \le |x - y|$ and with (Z) and (C), whose barrier is $B$ after the time $\tau$. So the graphs of the solutions of $\varepsilon x' = f(t, x)$, $x(\tau) = \xi$, converge to the completed graph of $B$.
 
 *Status:* proved in Lean ([statement](#in-lean)).
 
@@ -112,7 +112,7 @@ In the [singular limit](../3-singular-limit.md), solutions converge to the barri
 
 $$f(t, x) := t - P(t + x).$$
 
-As $c$ grows, neither the time nor the level of the crossing decreases, so $0 \le P(c') - P(c) \le c' - c$ for $c \le c'$. So $f$ is non-decreasing in $t$, and Lipschitz in $x$ with the constant $1$. It is positive below the completed graph, zero on it, and negative above it. So its barrier is $B$, and its strict barrier is $B(t+)$, which is (C). Now Theorem 2 applies. ∎
+As $c$ grows, neither the time nor the level of the crossing decreases, so $0 \le P(c') - P(c) \le c' - c$ for $c \le c'$. So $f$ is non-decreasing in $t$, and Lipschitz in $x$ with the constant $1$. It is positive below the completed graph, zero on it, and negative above it. So its barrier is $B$. If $f(t, x) \le 0$ and $s < t$, then $f(s, \cdot) < 0$ at the levels just above $x$, which are above the graph at the time $s$. So part 2 of [Proposition 12](i-conditions.md#from-many-starts) applies: (Z) and (C) hold, and the limit holds from every start where $f \ge 0$, such as $(\tau, \xi)$. ∎
 
 So for limits it is as for solutions: a rough field gives more equations, not more limits. For strictly increasing paths, this is Theorem 3.18 of [McCrickerd 2021](#mccrickerd2021spatially), with fields $\vartheta(t) - w(x)$.
 

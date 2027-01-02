@@ -1,6 +1,6 @@
 # (Z): the zero path equals its essential upper limit
 
-Notation is in [1-setting.md](../1-setting.md). (Z) is the hypothesis of Result 1. This file says what (Z) means, how it looks, what it gives, and where the same notion appears in other work.
+Notation is in [1-setting.md](../1-setting.md). (Z) is the hypothesis of Result 1, and with (C), of Result 2. This file says what (Z) means, how it looks, what it gives, and where the same notion appears in other work.
 
 ## The condition
 
@@ -31,6 +31,19 @@ Measure matters, not shape. Let $\zeta := 1$ on a Cantor set and $-\infty$ elsew
 To rise through a level where $f \le 0$, a solution must stand still there for an instant: its derivative vanishes at the time it comes to the level. The levels at which a $\mathrm{C}^1$ path stands still, its critical values, form a null set (Sard's theorem in one dimension). So a solution can rise through a null set of blocked levels, but not through a set of positive measure.
 
 Where (Z) fails at $x$, this leaves a choice. Between the essential upper limit and $\zeta(x)$, the level $x$ is blocked, but almost every level near it is open. A solution that comes to $x$ in this time may stay there, where $f = 0$, or cross at once. The last panel shows both, for $f(t, x) = |x - 1/2|^{1/2} + (t - 2.2)^+$ (`not_uniqueFrom_sqrt_abs_add`, in the same file): the field vanishes like a square root at the level $1/2$, so crossing takes finite time. Wherever (Z) fails, [Theorem 1′](../2-uniqueness.md#z-is-sharp) builds such a field. (Z) removes the choice.
+
+## A longer chain
+
+(Z) and (C) are the equalities in a [chain of two inequalities](../1-setting.md#the-hypotheses-z-and-c). More quantities fit into it. Let $\zeta_\ast(x) := \liminf_{y \to x} \zeta(y)$, the lower envelope of $\zeta$. At every level $x$, with all limits as $y \to x$,
+
+$$\zeta^\ast(x) \ \le\ \limsup \zeta^\ast(y) \ \le\ \limsup \zeta_\ast(y) \ \le\ \mathrm{ess\ lim\ sup}\ \zeta(y) \ \le\ \limsup_{y \ne x} \zeta(y) \ \le\ \zeta(x).$$
+
+- (Z) is the equality of the fourth and the last. That the fifth equals the last is not enough for uniqueness: it only excludes a level that is raised alone, and not thin teeth.
+- If the third equals the last, $\zeta$ is *normal* ([below](#in-other-work)). This gives (Z), but it excludes the fat Cantor set.
+- (C) is the equality of the second and the fourth. For $\zeta^\ast$, "essential" makes no difference, as $\lbrace f < 0 \rbrace$ is open.
+- The first inequality is never needed as an equality.
+
+*Status:* the inequalities are proved in Lean: [Chain.lean](../../lean/TimeMonotoneODEs/Appendices/Chain.lean) and, for the third, `limsup_liminf_le_essLimsup` in [EssLimsup.lean](../../lean/TimeMonotoneODEs/Appendices/EssLimsup.lean).
 
 ## What (Z) gives
 

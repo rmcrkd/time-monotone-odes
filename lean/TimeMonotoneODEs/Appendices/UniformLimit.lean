@@ -18,8 +18,7 @@ compact sets if `ψ` is continuous, and their inverses do if `ψ` is strictly in
 
 * `tendstoUniformlyOn_of_attouchWets`, `tendstoUniformlyOn_firstTime`: the two statements above, for
   any non-decreasing paths.
-* `singularLimit_uniform`, `singularLimit_firstTime`: the same for the singular limit, under (C).
-
+* `singularLimit_uniform`, `singularLimit_firstTime`: the same for the singular limit.
 * `coe_firstTime_barrier`: the inverse of the barrier is the running maximum of the zero path.
 
 ## References
@@ -262,10 +261,11 @@ section singularLimit
 
 variable {f : ℝ → ℝ → ℝ} {g : ℝ → ℝ → ℝ → ℝ} {φ : ℝ → ℝ → EReal}
 
-/-- **Corollary to Result 2.** Under (C), the solutions converge uniformly on every interval
-`[a, b]` on which the barrier is continuous and finite. The interval may start at `τ` if the barrier
-does start at `ξ`. -/
-theorem singularLimit_uniform (h : SingularFamily f τ ξ g φ) (hC : StrictBarrierEqRightLim f τ ξ)
+/-- **Corollary to Result 2.** If the graphs converge, as in `singularLimit_graph`, the solutions
+converge uniformly on every interval `[a, b]` on which the barrier is continuous and finite. The
+interval may start at `τ` if the barrier does start at `ξ`. -/
+theorem singularLimit_uniform (h : SingularFamily f τ ξ g φ)
+    (hG : TendstoAttouchWets (fun ε ↦ graph (φ ε) τ) (𝓝[>] 0) (completedGraph (barrier f ξ) τ ξ))
     {a b : ℝ} (ha : τ ≤ a) (hτ : a = τ → barrier f ξ τ = ξ)
     (hc : ∀ t ∈ Icc a b, ContinuousAt (barrier f ξ) t) (hfin : barrier f ξ b ≠ ⊤) :
     (∀ᶠ ε in 𝓝[>] 0, ∀ t ∈ Icc a b, φ ε t ≠ ⊤) ∧ TendstoUniformlyOn
@@ -273,13 +273,13 @@ theorem singularLimit_uniform (h : SingularFamily f τ ξ g φ) (hC : StrictBarr
   tendstoUniformlyOn_of_attouchWets
     (eventually_mem_nhdsWithin.mono fun _ hε ↦ (h.solution _ hε).init)
     (eventually_mem_nhdsWithin.mono fun _ hε ↦ h.monotoneOn hε)
-    (monotone_barrier h.timeMonotone_limit) le_barrier (singularLimit_graph h hC) ha hτ hc hfin
+    (monotone_barrier h.timeMonotone_limit) le_barrier hG ha hτ hc hfin
 
-/-- **Corollary to Result 2, for the inverses.** Under (C), if the barrier is strictly increasing as
-long as it is finite, then the first times of the solutions at each level converge to that of the
-barrier, uniformly on `[ξ, X]` for every level `X` that the barrier passes. -/
+/-- **Corollary to Result 2, for the inverses.** If the graphs converge, and the barrier is strictly
+increasing as long as it is finite, then the first times of the solutions at each level converge to
+that of the barrier, uniformly on `[ξ, X]` for every level `X` that the barrier passes. -/
 theorem singularLimit_firstTime (h : SingularFamily f τ ξ g φ)
-    (hC : StrictBarrierEqRightLim f τ ξ)
+    (hG : TendstoAttouchWets (fun ε ↦ graph (φ ε) τ) (𝓝[>] 0) (completedGraph (barrier f ξ) τ ξ))
     (hs : StrictMonoOn (barrier f ξ) {t | τ ≤ t ∧ barrier f ξ t ≠ ⊤}) {X : ℝ}
     (hX : ∃ t ≥ τ, (X : EReal) < barrier f ξ t) :
     TendstoUniformlyOn (fun ε ↦ firstTime (φ ε) τ) (firstTime (barrier f ξ) τ) (𝓝[>] 0)
@@ -287,7 +287,7 @@ theorem singularLimit_firstTime (h : SingularFamily f τ ξ g φ)
   tendstoUniformlyOn_firstTime
     (eventually_mem_nhdsWithin.mono fun _ hε ↦ (h.solution _ hε).init)
     (eventually_mem_nhdsWithin.mono fun _ hε ↦ h.monotoneOn hε)
-    (monotone_barrier h.timeMonotone_limit) le_barrier (singularLimit_graph h hC) hs hX
+    (monotone_barrier h.timeMonotone_limit) le_barrier hG hs hX
 
 end singularLimit
 

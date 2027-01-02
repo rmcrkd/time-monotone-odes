@@ -225,8 +225,9 @@ theorem fastReversion (hw : Continuous w) (hw0 : w 0 = 0) (hv : 0 ≤ v) {φ : �
   rcases lt_or_ge X 0 with hX | hX
   · simp [Icc_eq_empty hX.not_ge, tendstoUniformlyOn_empty]
   obtain ⟨m, hm⟩ := bddAbove_image_reversion (γ := γ) hw X
-  have hlim := singularLimit_firstTime (X := X) (singularFamily_reversion hw hw0 hv hφ hge)
-    (hs.strictBarrierEqRightLim hf)
+  have h := singularFamily_reversion hw hw0 hv hφ hge
+  have hlim := singularLimit_firstTime (X := X) h
+    (singularLimit_graph_of_barriers h (hs.strictBarrierEqRightLim hf))
     (hs.strictMonoOn_barrier hf fun t ht ↦ by simpa [reversionField, hw0] using ht)
     ⟨max 0 (m + 1), le_max_left _ _, lt_barrier_reversionField hw hX fun y hy ↦
       ((hm (mem_image_of_mem _ hy)).trans_lt (lt_add_one m)).trans_le (le_max_right _ _)⟩

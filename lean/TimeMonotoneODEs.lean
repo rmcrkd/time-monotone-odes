@@ -6,6 +6,7 @@ Authors: Ryan McCrickerd
 module
 
 public import TimeMonotoneODEs.Appendices.ArrivalTest
+public import TimeMonotoneODEs.Appendices.Chain
 public import TimeMonotoneODEs.Appendices.Compositions
 public import TimeMonotoneODEs.Appendices.Conditions
 public import TimeMonotoneODEs.Appendices.EssLimsup
@@ -16,6 +17,7 @@ public import TimeMonotoneODEs.Appendices.HausdorffLimit
 public import TimeMonotoneODEs.Appendices.LimitExamples
 public import TimeMonotoneODEs.Appendices.LimitSharpness
 public import TimeMonotoneODEs.Appendices.LimitSpace
+public import TimeMonotoneODEs.Appendices.LimitStarts
 public import TimeMonotoneODEs.Appendices.LimitZeroPath
 public import TimeMonotoneODEs.Appendices.MaximalSolution
 public import TimeMonotoneODEs.Appendices.Monotone
@@ -39,6 +41,7 @@ public import TimeMonotoneODEs.Appendices.Sharpness.Field
 public import TimeMonotoneODEs.Appendices.Sharpness.Profile
 public import TimeMonotoneODEs.Appendices.SolutionSpace
 public import TimeMonotoneODEs.Appendices.SolutionSpace.Field
+public import TimeMonotoneODEs.Appendices.Stability
 public import TimeMonotoneODEs.Appendices.StartExamples
 public import TimeMonotoneODEs.Appendices.Starts
 public import TimeMonotoneODEs.Appendices.UniformLimit
@@ -58,6 +61,7 @@ public import TimeMonotoneODEs.ForMathlib.Peano
 public import TimeMonotoneODEs.ForMathlib.Polya
 public import TimeMonotoneODEs.ForMathlib.TaylorBounds
 public import TimeMonotoneODEs.SingularLimit
+public import TimeMonotoneODEs.SingularLimit.Barriers
 public import TimeMonotoneODEs.SingularLimit.Bounds
 public import TimeMonotoneODEs.SingularLimit.Graph
 public import TimeMonotoneODEs.Uniqueness
@@ -69,9 +73,10 @@ public import TimeMonotoneODEs.Uniqueness.WithinBounds
 
 Two results on `x' = f (t, x)`, `x (τ) = ξ`, for a field `f` that is continuous and non-decreasing
 in time (`TimeMonotone`), with no regularity in the level `x`. The definitions are in
-`TimeMonotoneODEs/Defs.lean`, with the hypotheses (Z), `ZeroPathEqEssLimsup`, and (C),
-`StrictBarrierEqRightLim`. The mathematics, with proofs, is in `maths/` of the
-repository.
+`TimeMonotoneODEs/Defs.lean`. The two hypotheses on `f`, (Z) and (C), are the equalities in a chain
+of two inequalities that always holds (`TimeMonotoneODEs.limsup_le_essLimsup_le`): (Z),
+`ZeroPathEqEssLimsup`, in the second, and (C), `EssLimsupEqLimsupStrict`, in the first. The
+mathematics, with proofs, is in `maths/` of the repository.
 
 ## Main results
 
@@ -81,9 +86,10 @@ repository.
   (`TimeMonotoneODEs.uniqueness_of_arrives`).
 * **Result 2, the singular limit**, in `SingularLimit.lean`. As `g ε → f`, the solutions of
   `ε x' = g ε (t, x)` lie between the barrier and the strict barrier of `f`, in the limit
-  (`TimeMonotoneODEs.singularLimit_bounds`). Under (C), they tend to the barrier wherever it is
-  continuous (`TimeMonotoneODEs.singularLimit_tendsto`), and their graphs converge in Attouch–Wets
-  distance to its completed graph (`TimeMonotoneODEs.singularLimit_graph`).
+  (`TimeMonotoneODEs.singularLimit_bounds`). Under (Z) and (C), from the starts of Result 1, they
+  tend to the barrier wherever it is continuous (`TimeMonotoneODEs.singularLimit_tendsto`), and
+  their graphs converge in Attouch–Wets distance to its completed graph
+  (`TimeMonotoneODEs.singularLimit_graph`).
 
 ## Appendices
 
@@ -100,9 +106,15 @@ The main results do not depend on anything in `Appendices/`.
 * `Appendices/MaximalSolution.lean`: a maximal solution exists
   (`TimeMonotoneODEs.exists_isMaximalSolution`), and under (P) and (Z) it is the only one
   (`TimeMonotoneODEs.IsMaximalSolution.eqOn`).
-* `Appendices/LimitSharpness.lean`: the hypothesis (C) of Result 2 is sharp
-  (`TimeMonotoneODEs.strictBarrierEqRightLim_iff`).
-* `Appendices/LimitZeroPath.lean`: the limit without (C), if the zero paths converge.
+* `Appendices/Stability.lean`: (Z) and (C) are jointly sharp: they hold if and only if the region
+  `{f ≤ 0}` is stable (`TimeMonotoneODEs.zeroPathEqEssLimsup_and_iff_stable`), or the closure of
+  `{f < 0}` (`TimeMonotoneODEs.zeroPathEqEssLimsup_and_iff_closure`).
+* `Appendices/LimitSharpness.lean`, `Appendices/LimitStarts.lean`: the exact condition for the limit
+  from one start (`TimeMonotoneODEs.strictBarrierEqRightLim_iff_tendsto`), from the starts of
+  Result 2 (`TimeMonotoneODEs.singularLimit_iff_localMax`), and from every start where the field is
+  not negative (`TimeMonotoneODEs.singularLimit_iff_above`).
+* `Appendices/LimitZeroPath.lean`: the limit without (Z) and (C), if the zero paths
+  converge, or for a fixed field.
 * `Appendices/UniformLimit.lean`: uniform convergence of the solutions, or of their inverses
   (`TimeMonotoneODEs.singularLimit_uniform`, `TimeMonotoneODEs.singularLimit_firstTime`).
 * `Appendices/HausdorffLimit.lean`: Hausdorff convergence of the graphs up to a fixed time.
@@ -132,6 +144,8 @@ The main results do not depend on anything in `Appendices/`.
   every line at once. So a start with zero variance has unique solutions, and at a given level no
   solution arrives (`TimeMonotoneODEs.ae_uniqueFrom_of_brownian_below`,
   `TimeMonotoneODEs.ae_not_arrivesFromBelow_of_brownian_level`).
+* `Appendices/Chain.lean`: neither of (Z) and (C) gives the other (`TimeMonotoneODEs.exists_chain`),
+  and a longer chain.
 * `Appendices/EssLimsup.lean`: the essential upper limit of an upper semicontinuous function is the
   smallest upper semicontinuous function that equals it at almost every level
   (`TimeMonotoneODEs.isLeast_essLimsup`).
@@ -145,9 +159,9 @@ The main results do not depend on anything in `Appendices/`.
   time and the solution converge too (`TimeMonotoneODEs.singularLimit_comp`). One example is the
   scaled derivative `ε φ'`, which tends to `0`, with a vertical segment at each jump of the barrier
   (`TimeMonotoneODEs.singularLimit_scaledDeriv`).
-* `Appendices/Conditions.lean`: how (Z) and (C) are related. Both give a weaker condition at the
-  start, (M), which is enough for uniqueness (`TimeMonotoneODEs.uniqueness_of_supEqEssSup`), and
-  sharp (`TimeMonotoneODEs.sharpness_of_not_supEqEssSup`).
+* `Appendices/Conditions.lean`: conditions at one start. For uniqueness it is (M)
+  (`TimeMonotoneODEs.uniqueness_of_supEqEssSup`), which is sharp
+  (`TimeMonotoneODEs.sharpness_of_not_supEqEssSup`).
 * `Appendices/Examples.lean`, `Appendices/ZeroPathExamples.lean`, `Appendices/LimitExamples.lean`,
   `Appendices/StartExamples.lean`: examples for Result 1, for (Z), for Result 2, and for the kinds
   of starts.

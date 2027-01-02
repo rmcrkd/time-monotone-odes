@@ -7,14 +7,15 @@ module
 
 public import TimeMonotoneODEs.Appendices.Monotone
 public import TimeMonotoneODEs.Appendices.Starts
+public import TimeMonotoneODEs.SingularLimit.Barriers
 
 /-!
-# How (Z) and (C) are related
+# Conditions at one start
 
-(Z) is about the zero path alone, at every level. (C) is about the sign of the field at the barrier
-of one start. Both imply the condition (M) at that start: over the levels from the start up to `x`,
-the supremum of the zero path is its essential supremum, if it is later than `τ`. And (M) is enough
-for uniqueness.
+(Z) and (C) are about every level. From one start, less is needed. For uniqueness it is (M): over
+the levels from the start up to `x`, the supremum of the zero path is its essential supremum, if it
+is later than `τ`. For the singular limit, it is that the two barriers agree
+(`StrictBarrierEqRightLim`), which gives (M).
 
 ## Main definitions
 
@@ -23,11 +24,13 @@ for uniqueness.
 ## Main statements
 
 * `uniqueness_of_supEqEssSup`: (M) gives uniqueness.
-* `ZeroPathEqEssLimsup.supEqEssSup`, `StrictBarrierEqRightLim.supEqEssSup`: (Z) gives (M), and (C)
-  gives (M).
+* `ZeroPathEqEssLimsup.supEqEssSup`, `StrictBarrierEqRightLim.supEqEssSup`: (Z) gives (M), and so
+  do barriers that agree.
+* `strictBarrierEqRightLim_iff_iSup`: the barriers agree exactly when these suprema are also that of
+  the strict zero path.
 * `zeroPathEqEssLimsup_iff_supEqEssSup`: (Z) is (M) from every start where the field is positive.
-  So (C) from every such start gives (Z) (`zeroPathEqEssLimsup_of_strictBarrier`).
-* `exists_strictBarrier_not_zeroPathEqEssLimsup`: (C) from one start does not give (Z).
+* `exists_strictBarrier_not_zeroPathEqEssLimsup`: barriers that agree from one start do not give
+  (Z).
 
 That (M) is sharp is `sharpness_of_not_supEqEssSup`, in `Appendices/Sharpness.lean`.
 
@@ -112,29 +115,47 @@ theorem ZeroPathEqEssLimsup.supEqEssSup (hZ : ZeroPathEqEssLimsup f) (hf : TimeM
     · linarith [hz.1.1, min_le_left (y - ξ) (x - y)]
     · linarith [hz.1.2, min_le_right (y - ξ) (x - y)]
 
-/-- **(C) gives (M)**, from every start: where the field is negative at one level, it is negative at
-all levels near it. -/
-theorem StrictBarrierEqRightLim.supEqEssSup (hC : StrictBarrierEqRightLim f τ ξ)
+/-- The barriers agree exactly when, for every level `x > ξ`, if the supremum of the zero path over
+`[ξ, x)` is later than `τ`, it is the supremum of the strict zero path. -/
+theorem strictBarrierEqRightLim_iff_iSup (hf : TimeMonotone f) : StrictBarrierEqRightLim f τ ξ ↔
+    ∀ x > ξ, (τ : EReal) < ⨆ y ∈ Ico ξ x, zeroPath f y →
+      ⨆ y ∈ Ico ξ x, zeroPath f y = ⨆ y ∈ Ico ξ x, strictZeroPath f y := by
+  rw [strictBarrierEqRightLim_iff hf]
+  constructor
+  · refine fun h x hx hτ ↦ le_antisymm (le_of_forall_lt fun c hc ↦ ?_)
+      (iSup₂_mono fun y _ ↦ iSup₂_le fun t ht ↦ le_zeroPath ht.le)
+    obtain ⟨s, hcs, hs⟩ := EReal.lt_iff_exists_real_btwn.mp (max_lt hc hτ)
+    obtain ⟨y, hy⟩ := lt_iSup_iff.mp hs
+    obtain ⟨hyI, hsy⟩ := lt_iSup_iff.mp hy
+    obtain ⟨u, hu, hneg⟩ := h y hyI.1 s
+      (EReal.coe_le_coe_iff.mp ((le_max_right _ _).trans hcs.le)) hsy x hyI.2
+    exact ((le_max_left _ _).trans_lt hcs).trans (((lt_strictZeroPath_iff hf).mpr hneg).trans_le
+      (le_iSup₂ (f := fun y _ ↦ strictZeroPath f y) u hu))
+  · intro h y hy s hs hsy x hx
+    have hlt : (s : EReal) < ⨆ y ∈ Ico ξ x, zeroPath f y :=
+      hsy.trans_le (le_iSup₂ (f := fun y _ ↦ zeroPath f y) y ⟨hy, hx⟩)
+    rw [h x (hy.trans_lt hx) ((EReal.coe_le_coe_iff.mpr hs).trans_lt hlt)] at hlt
+    obtain ⟨z, hz⟩ := lt_iSup_iff.mp hlt
+    obtain ⟨hzI, hz⟩ := lt_iSup_iff.mp hz
+    exact ⟨z, hzI, (lt_strictZeroPath_iff hf).mp hz⟩
+
+/-- **Barriers that agree give (M)**, from every start: where the field is negative at one level, it
+is negative at all levels near it. -/
+theorem StrictBarrierEqRightLim.supEqEssSup (hB : StrictBarrierEqRightLim f τ ξ)
     (hf : TimeMonotone f) : SupEqEssSup f τ ξ := by
   refine (supEqEssSup_iff hf).mpr fun y hy s hs hsy x hx ↦ ?_
-  obtain ⟨t, hst, hty⟩ := EReal.lt_iff_exists_real_btwn.mp hsy
-  have hlt : strictBarrier f ξ s < x := by
-    rw [hC s hs]
-    exact ((monotone_barrier hf).rightLim_le (EReal.coe_lt_coe_iff.mp hst)).trans_lt
-      ((barrier_le hy ((le_zeroPath_iff hf).mp hty.le)).trans_lt (EReal.coe_lt_coe_iff.mpr hx))
-  obtain ⟨u, hu⟩ := iInf_lt_iff.mp hlt
-  obtain ⟨⟨hξu, hneg⟩, hux⟩ := iInf_lt_iff.mp hu
+  obtain ⟨u, ⟨hξu, hux⟩, hneg⟩ := (strictBarrierEqRightLim_iff hf).mp hB y hy s hs hsy x hx
   obtain ⟨v, hv, hsub⟩ := mem_nhdsGT_iff_exists_Ioo_subset.mp <| nhdsWithin_le_nhds <|
     inter_mem ((hf.continuous_level s).continuousAt.eventually (gt_mem_nhds hneg))
-      (Iio_mem_nhds (EReal.coe_lt_coe_iff.mp hux))
+      (Iio_mem_nhds hux)
   refine (show 0 < volume (Ioo u v) by simpa using hv).trans_le (measure_mono fun z hz ↦ ?_)
   exact ⟨⟨hξu.trans_lt hz.1, (hsub hz).2⟩, (hsub hz).1.le⟩
 
-/-- **(C) gives uniqueness**, from a start where the field is positive, or where a solution arrives
-from below. -/
-theorem uniqueness_of_strictBarrier (hf : TimeMonotone f) (hC : StrictBarrierEqRightLim f τ ξ)
+/-- **Barriers that agree give uniqueness**, from a start where the field is positive, or where a
+solution arrives from below. -/
+theorem uniqueness_of_strictBarrier (hf : TimeMonotone f) (hB : StrictBarrierEqRightLim f τ ξ)
     (h : 0 < f τ ξ ∨ ArrivesFromBelow f τ ξ) : UniqueFrom f τ ξ :=
-  uniqueness_of_supEqEssSup hf (hC.supEqEssSup hf) h
+  uniqueness_of_supEqEssSup hf (hB.supEqEssSup hf) h
 
 /-- Where (Z) fails at a level `x`, (M) fails from some start below `x` where the field is
 positive. -/
@@ -170,13 +191,9 @@ theorem zeroPathEqEssLimsup_iff_supEqEssSup (hf : TimeMonotone f) :
   obtain ⟨τ, ξ, -, hpos, hM⟩ := exists_not_supEqEssSup hf hx
   exact hM (h τ ξ hpos)
 
-/-- (C) from every start where the field is positive gives (Z). -/
-theorem zeroPathEqEssLimsup_of_strictBarrier (hf : TimeMonotone f)
-    (hC : ∀ τ ξ, 0 < f τ ξ → StrictBarrierEqRightLim f τ ξ) : ZeroPathEqEssLimsup f :=
-  (zeroPathEqEssLimsup_iff_supEqEssSup hf).mpr fun τ ξ h ↦ (hC τ ξ h).supEqEssSup hf
-
-/-- (C) from one start does not give (Z). For the field `max t |x|`, the level `0` is blocked until
-the time `0`, and every other level is always open; the barrier from `(0, 1)` is infinite. -/
+/-- Barriers that agree from one start do not give (Z). For the field `max t |x|`, the level `0` is
+blocked until the time `0`, and every other level is always open; the barrier from `(0, 1)` is
+infinite. -/
 theorem exists_strictBarrier_not_zeroPathEqEssLimsup : ∃ f : ℝ → ℝ → ℝ, TimeMonotone f ∧
     0 < f 0 1 ∧ StrictBarrierEqRightLim f 0 1 ∧ ¬ ZeroPathEqEssLimsup f := by
   have hf : TimeMonotone fun t x ↦ max t |x| :=

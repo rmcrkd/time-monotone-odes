@@ -7,6 +7,7 @@ module
 
 public import TimeMonotoneODEs.Appendices.LimitSharpness
 public import TimeMonotoneODEs.Appendices.LimitZeroPath
+public import TimeMonotoneODEs.Appendices.Stability
 
 /-!
 # Examples for Result 2
@@ -14,10 +15,11 @@ public import TimeMonotoneODEs.Appendices.LimitZeroPath
 ## Main statements
 
 * `exists_two_limits`: without (C), the limit depends on the family of fields, also with (Z).
-* `exists_two_limits_at_jump`: so it does at a time at which the barrier jumps, also with (C).
+* `exists_two_limits_at_jump`: so it does at a time at which the barrier jumps, also with (Z) and
+  (C).
 * `exists_hausdorffEDist_eq_top`: the graphs of the solutions can be at infinite Hausdorff distance
   from the completed graph of the barrier, although they converge in Attouch–Wets distance.
-* `exists_not_tendsto_zeroPath`: under (C), the zero paths need not converge. Nor does their
+* `exists_not_tendsto_zeroPath`: under (Z) and (C), the zero paths need not converge. Nor does their
   convergence imply (C): the field of `exists_two_limits` fails (C), and is a family by itself.
 
 ## References
@@ -43,11 +45,11 @@ theorem SingularFamily.tendsto_of_eventually_lt {f : ℝ → ℝ → ℝ} {g : �
   exact hax.trans_le (le_liminf_of_le
     (h := (hlt x (EReal.coe_lt_coe_iff.mp hx)).mono fun ε hε ↦ hε.le))
 
-/-- The field `(1 - x)⁺ - (x - 2)⁺` is zero on `[1, 2]`. It has (Z), but not (C) from `(0, 0)`: its
+/-- The field `(1 - x)⁺ - (x - 2)⁺` is zero on `[1, 2]`. It has (Z), but not (C): from `(0, 0)`, its
 solutions tend to `1`, but those of the fields `(1 - x)⁺ - (x - 2)⁺ + √ε` tend to `2`. -/
 theorem exists_two_limits : ∃ (f : ℝ → ℝ → ℝ) (φ ψ : ℝ → ℝ → EReal), 0 < f 0 0 ∧
     ZeroPathEqEssLimsup f ∧ (∀ ε, ZeroPathEqEssLimsup fun t x ↦ f t x + √ε) ∧
-      ¬ StrictBarrierEqRightLim f 0 0 ∧
+      ¬ EssLimsupEqLimsupStrict f ∧
       SingularFamily f 0 0 (fun _ ↦ f) φ ∧ SingularFamily f 0 0 (fun ε t x ↦ f t x + √ε) ψ ∧
       ∀ t > 0, Tendsto (fun ε ↦ φ ε t) (𝓝[>] 0) (𝓝 ((1 : ℝ) : EReal)) ∧
         Tendsto (fun ε ↦ ψ ε t) (𝓝[>] 0) (𝓝 ((2 : ℝ) : EReal)) := by
@@ -82,7 +84,8 @@ theorem exists_two_limits : ∃ (f : ℝ → ℝ → ℝ) (φ ψ : ℝ → ℝ �
   refine ⟨f, φ, ψ, h₀, zeroPathEqEssLimsup_of_antitone hfm hfa, fun ε ↦
     zeroPathEqEssLimsup_of_antitone (hfm.add_const _) fun t ↦ (hfa t).add_const _, fun hC ↦ ?_,
     hφ, hψ, fun t ht ↦ ⟨by simpa [hb] using singularLimit_tendsto_of_fixed hφ ht, ?_⟩⟩
-  · have h := hC 0 le_rfl
+  · have h := strictBarrierEqRightLim_of_start hfm (zeroPathEqEssLimsup_of_antitone hfm hfa) hC
+      (.inl h₀) 0 le_rfl
     rw [hs, hb, continuousWithinAt_const.rightLim_eq, EReal.coe_eq_coe_iff] at h
     norm_num at h
   · refine hψ.tendsto_of_eventually_lt ht (hs t).le fun x hx ↦ ?_
@@ -99,9 +102,9 @@ theorem exists_two_limits : ∃ (f : ℝ → ℝ → ℝ) (φ ψ : ℝ → ℝ �
     linarith
 
 /-- The field `t - ζ x`, where `ζ` rises to `1` at the level `1`, falls, and is `1` again at the
-level `2`. It is strictly increasing in time, so (C) holds, and its barrier from `(0, -1)` jumps
-from `1` to `2` at the time `1`. At this time its solutions tend to `1`, but those of the fields
-`t - ζ x + ε ^ (1 / 3)` tend to `2`. -/
+level `2`. It is strictly increasing in time, so (Z) and (C) hold, and its barrier from `(0, -1)`
+jumps from `1` to `2` at the time `1`. At this time its solutions tend to `1`, but those of the
+fields `t - ζ x + ε ^ (1 / 3)` tend to `2`. -/
 theorem exists_two_limits_at_jump : ∃ (f : ℝ → ℝ → ℝ) (φ ψ : ℝ → ℝ → EReal), StrictInTime f ∧
     0 < f 0 (-1) ∧ SingularFamily f 0 (-1) (fun _ ↦ f) φ ∧
       SingularFamily f 0 (-1) (fun ε t x ↦ f t x + ε ^ (1 / 3 : ℝ)) ψ ∧
@@ -165,12 +168,12 @@ theorem exists_two_limits_at_jump : ∃ (f : ℝ → ℝ → ℝ) (φ ψ : ℝ �
         rw [← hr]
         linarith
 
-/-- The fields `1 - x + ε` tend to `1 - x`, which satisfies (C) from `(0, 0)`. At the level `1`, the
-zero path of the limit is `+∞`, and those of the fields are `-∞`. -/
+/-- The fields `1 - x + ε` tend to `1 - x`, which satisfies (Z) and (C). At the level `1`, the zero
+path of the limit is `+∞`, and those of the fields are `-∞`. -/
 theorem exists_not_tendsto_zeroPath : ∃ (f : ℝ → ℝ → ℝ) (g : ℝ → ℝ → ℝ → ℝ), TimeMonotone f ∧
     (∀ ε, TimeMonotone (g ε)) ∧
       TendstoLocallyUniformly (fun ε ↦ uncurry (g ε)) (uncurry f) (𝓝[>] 0) ∧
-      StrictBarrierEqRightLim f 0 0 ∧
+      ZeroPathEqEssLimsup f ∧ EssLimsupEqLimsupStrict f ∧
         ¬ Tendsto (fun ε ↦ zeroPath (g ε) 1) (𝓝[>] 0) (𝓝 (zeroPath f 1)) := by
   obtain ⟨g, hg⟩ : ∃ g : ℝ → ℝ → ℝ → ℝ, ∀ ε t x, g ε t x = 1 - x + ε := ⟨_, fun _ _ _ ↦ rfl⟩
   have hgm : ∀ ε, TimeMonotone (g ε) := fun ε ↦ by
@@ -178,24 +181,25 @@ theorem exists_not_tendsto_zeroPath : ∃ (f : ℝ → ℝ → ℝ) (g : ℝ →
     have : uncurry (g ε) = fun p : ℝ × ℝ ↦ 1 - p.2 + ε := funext fun p ↦ hg _ _ _
     rw [this]
     fun_prop
-  refine ⟨g 0, g, hgm 0, hgm, ?_, fun t _ ↦ ?_, fun h ↦ ?_⟩
-  · refine (Metric.tendstoUniformly_iff.mpr fun δ hδ ↦ ?_).tendstoLocallyUniformly
-    filter_upwards [Ioo_mem_nhdsGT hδ] with ε hε p
-    simpa [uncurry, hg, Real.dist_eq, abs_of_pos hε.1] using hε.2
-  · refine le_antisymm (le_of_forall_gt fun c hc ↦ ?_) (rightLim_barrier_le_strictBarrier (hgm 0) t)
-    have h₁ : ((1 : ℝ) : EReal) ≤ rightLim (barrier (g 0) 0) t :=
-      (coe_le_barrier_iff.mpr fun y hy ↦ by linarith [hy.2, hg 0 t y]).trans
-        ((monotone_barrier (hgm 0)).le_rightLim le_rfl)
-    obtain ⟨x, hx, hxc⟩ := EReal.lt_iff_exists_real_btwn.mp (h₁.trans_lt hc)
-    have hx1 := EReal.coe_lt_coe_iff.mp hx
-    exact lt_of_le_of_lt (strictBarrier_le (by linarith) (by rw [hg]; linarith)) hxc
-  · have h₁ : zeroPath (g 0) 1 = ⊤ :=
-      EReal.eq_top_iff_forall_lt _ |>.mpr fun y ↦ (EReal.coe_lt_coe_iff.mpr (lt_add_one y)).trans_le
-        (le_zeroPath (by simp [hg]))
-    have h₂ : ∀ᶠ ε in 𝓝[>] (0 : ℝ), zeroPath (g ε) 1 = ⊥ :=
-      eventually_mem_nhdsWithin.mono fun ε (hε : 0 < ε) ↦ by simp [zeroPath, hg, hε.not_ge]
-    exact bot_ne_top ((tendsto_nhds_unique (tendsto_const_nhds.congr'
-      (h₂.mono fun _ h ↦ h.symm)) h).trans h₁)
+  have hcl := (zeroPathEqEssLimsup_and_iff_closure (hgm 0)).mpr <| Subset.antisymm (fun p hp ↦
+    Metric.mem_closure_iff.mpr fun δ hδ ↦ ⟨(p.1, p.2 + δ / 2), ?_, ?_⟩) (closure_neg_subset (hgm 0))
+  · refine ⟨g 0, g, hgm 0, hgm, ?_, hcl.1, hcl.2, fun h ↦ ?_⟩
+    · refine (Metric.tendstoUniformly_iff.mpr fun δ hδ ↦ ?_).tendstoLocallyUniformly
+      filter_upwards [Ioo_mem_nhdsGT hδ] with ε hε p
+      simpa [uncurry, hg, Real.dist_eq, abs_of_pos hε.1] using hε.2
+    · have h₁ : zeroPath (g 0) 1 = ⊤ :=
+        EReal.eq_top_iff_forall_lt _ |>.mpr fun y ↦
+          (EReal.coe_lt_coe_iff.mpr (lt_add_one y)).trans_le (le_zeroPath (by simp [hg]))
+      have h₂ : ∀ᶠ ε in 𝓝[>] (0 : ℝ), zeroPath (g ε) 1 = ⊥ :=
+        eventually_mem_nhdsWithin.mono fun ε (hε : 0 < ε) ↦ by simp [zeroPath, hg, hε.not_ge]
+      exact bot_ne_top ((tendsto_nhds_unique (tendsto_const_nhds.congr'
+        (h₂.mono fun _ h ↦ h.symm)) h).trans h₁)
+  · change g 0 _ _ < 0
+    rw [hg]
+    linarith [show 1 - p.2 + 0 ≤ 0 from hg 0 p.1 p.2 ▸ hp]
+  · rw [Prod.dist_eq, dist_self, Real.dist_eq, sub_add_cancel_left, abs_neg,
+      abs_of_pos (half_pos hδ)]
+    exact max_lt hδ (half_lt_self hδ)
 
 /-- For the fields `(1 + ε) t - x` from `(0, 0)`, the barrier of the limit is `t`, and the solutions
 are `(1 + ε) (t - ε + ε exp (-t / ε))`. The difference is unbounded in time, so the Hausdorff

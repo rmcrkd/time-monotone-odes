@@ -89,4 +89,4 @@ In [Compositions.lean](../../lean/TimeMonotoneODEs/Appendices/Compositions.lean)
 
 <a id="mccrickerd2021spatially" name="mccrickerd2021spatially"></a>Ryan McCrickerd (2021). On spatially irregular ordinary differential equations and a pathwise volatility modelling framework. PhD thesis, Imperial College London. [doi:10.25560/92202](https://doi.org/10.25560/92202)
 
-<a id="revuz1999continuous" name="revuz1999continuous"></a>Daniel Revuz and Marc Yor (1999). *Continuous Martingales and Brownian Motion*, 3 edition. Springer. [doi:10.1007/978-3-662-06400-9](https://doi.org/10.1007/978-3-662-06400-9)
+<a id="revuz1999continuous" name="revuz1999continuous"></a>Daniel Revuz and Marc Yor (1999). *Continuous Martingales and Brownian Motion*, third edition. Springer. [doi:10.1007/978-3-662-06400-9](https://doi.org/10.1007/978-3-662-06400-9)

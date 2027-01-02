@@ -17,7 +17,7 @@ Skorokhod's `M₂` convergence on `[τ, T]`.
 ## Main statements
 
 * `tendsto_hausdorffDist_of_attouchWets`: the statement above, for any non-decreasing paths.
-* `singularLimit_hausdorffDist`: the same for the singular limit, under (C).
+* `singularLimit_hausdorffDist`: the same for the singular limit.
 
 ## References
 
@@ -107,16 +107,19 @@ theorem tendsto_hausdorffDist_of_attouchWets (hinit : ∀ᶠ i in l, φ i τ = �
     rw [Prod.dist_eq, max_le_iff, Real.dist_eq, Real.dist_eq, abs_le, abs_le]
     exact ⟨⟨by linarith [hpq.1.1], by linarith⟩, ⟨by linarith [hpq.2.1], by linarith⟩⟩
 
-/-- Under (C), up to a time `T` at which the barrier is continuous and finite, the graphs of the
-solutions converge in Hausdorff distance to the completed graph of the barrier. -/
+/-- **Corollary to Result 2, in Hausdorff distance.** If the graphs converge, as in
+`singularLimit_graph`, and the barrier is continuous and finite at a time `T`, then up to `T` the
+graphs of the solutions converge in Hausdorff distance to the completed graph of the barrier. -/
 theorem singularLimit_hausdorffDist {f : ℝ → ℝ → ℝ} {g : ℝ → ℝ → ℝ → ℝ} {φ : ℝ → ℝ → EReal}
-    (h : SingularFamily f τ ξ g φ) (hC : StrictBarrierEqRightLim f τ ξ) {T : ℝ} (hT : τ < T)
+    (h : SingularFamily f τ ξ g φ)
+    (hG : TendstoAttouchWets (fun ε ↦ graph (φ ε) τ) (𝓝[>] 0) (completedGraph (barrier f ξ) τ ξ))
+    {T : ℝ} (hT : τ < T)
     (hc : ContinuousAt (barrier f ξ) T) (hfin : barrier f ξ T ≠ ⊤) :
     Tendsto (fun ε ↦ hausdorffDist (graph (φ ε) τ ∩ {p | p.1 ≤ T})
       (completedGraph (barrier f ξ) τ ξ ∩ {p | p.1 ≤ T})) (𝓝[>] 0) (𝓝 0) :=
   tendsto_hausdorffDist_of_attouchWets
     (eventually_mem_nhdsWithin.mono fun _ hε ↦ (h.solution _ hε).init)
     (eventually_mem_nhdsWithin.mono fun _ hε ↦ h.monotoneOn hε)
-    (monotone_barrier h.timeMonotone_limit) le_barrier (singularLimit_graph h hC) hT hc hfin
+    (monotone_barrier h.timeMonotone_limit) le_barrier hG hT hc hfin
 
 end TimeMonotoneODEs

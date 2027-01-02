@@ -9,17 +9,17 @@ public import TimeMonotoneODEs.Appendices.MaximalSolution
 public import TimeMonotoneODEs.SingularLimit
 
 /-!
-# (C) is sharp
+# What the limit needs from one start
 
-Where (C) fails, the limit depends on the family of fields. For the fixed family `f`, the solutions
-tend to the barrier (`singularLimit_tendsto_of_fixed`). For the family `f + √ε`, at some time at
-which the barrier is continuous, they do not (`exists_not_tendsto_add_sqrt`). So (C) is exactly the
-condition under which every family tends to the barrier wherever it is continuous
-(`strictBarrierEqRightLim_iff`).
+Where the two barriers do not agree, the limit depends on the family of fields. For the fixed family
+`f`, the solutions tend to the barrier (`singularLimit_tendsto_of_fixed`). For the family `f + √ε`,
+at some time at which the barrier is continuous, they do not (`exists_not_tendsto_add_sqrt`). So the
+barriers agree exactly when the solutions of every family tend to the barrier wherever it is
+continuous (`strictBarrierEqRightLim_iff_tendsto`).
 
 ## References
 
-* `maths/3-singular-limit.md`
+* `maths/3-singular-limit.md`; `maths/appendices/i-conditions.md`, Proposition 11
 -/
 
 @[expose] public section
@@ -30,16 +30,16 @@ namespace TimeMonotoneODEs
 
 variable {f : ℝ → ℝ → ℝ} {τ ξ : ℝ}
 
-/-- Where (C) fails, there is a time at which the barrier is continuous, but the
+/-- Where the barriers do not agree, there is a time at which the barrier is continuous, but the
 solutions of `ε x' = f (t, x) + √ε` do not tend to it. -/
-theorem exists_not_tendsto_add_sqrt (hf : TimeMonotone f) (hC : ¬ StrictBarrierEqRightLim f τ ξ) :
+theorem exists_not_tendsto_add_sqrt (hf : TimeMonotone f) (hB : ¬ StrictBarrierEqRightLim f τ ξ) :
     ∃ t > τ, ContinuousAt (barrier f ξ) t ∧ ∀ φ,
       SingularFamily f τ ξ (fun ε t x ↦ f t x + √ε) φ →
         ¬ Tendsto (fun ε ↦ φ ε t) (𝓝[>] 0) (𝓝 (barrier f ξ t)) := by
   have hmono := monotone_barrier (ξ := ξ) hf
   -- a level `M` between the two barriers just after some time `s`
   obtain ⟨s, hs, hne⟩ : ∃ s ≥ τ, strictBarrier f ξ s ≠ rightLim (barrier f ξ) s := by
-    simpa [StrictBarrierEqRightLim] using hC
+    simpa [StrictBarrierEqRightLim] using hB
   obtain ⟨M, hM, hMs⟩ := EReal.lt_iff_exists_real_btwn.mp
     ((rightLim_barrier_le_strictBarrier hf s).lt_of_ne hne.symm)
   obtain ⟨u, hu, hsu⟩ := (((hmono.tendsto_rightLim s).eventually (gt_mem_nhds hM)).and
@@ -89,15 +89,15 @@ theorem exists_singularFamily_add_const (hf : TimeMonotone f) (h₀ : 0 ≤ f τ
   exact ⟨φ, .of_add_const hf hc (fun ε hε ↦ (hφ ε hε).1)
     fun ε hε ↦ by simpa only [barrier_div_const hε] using (hφ ε hε).2⟩
 
-/-- **(C) is sharp.** From a start with `f τ ξ ≥ 0`, (C) holds exactly when, for every family of
-fields `g ε → f`, the solutions tend to the barrier at every time at which it is continuous. -/
-theorem strictBarrierEqRightLim_iff (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ) :
+/-- **The limit from one start.** If `f τ ξ ≥ 0`, the barriers agree exactly when, for every family
+of fields `g ε → f`, the solutions tend to the barrier at every time at which it is continuous. -/
+theorem strictBarrierEqRightLim_iff_tendsto (hf : TimeMonotone f) (h₀ : 0 ≤ f τ ξ) :
     StrictBarrierEqRightLim f τ ξ ↔ ∀ g φ, SingularFamily f τ ξ g φ →
       ∀ t > τ, ContinuousAt (barrier f ξ) t →
         Tendsto (fun ε ↦ φ ε t) (𝓝[>] 0) (𝓝 (barrier f ξ t)) := by
-  refine ⟨fun hC g φ h t ht hc ↦ singularLimit_tendsto h hC ht hc, fun H ↦ ?_⟩
-  by_contra hC
-  obtain ⟨t, ht, hc, hnot⟩ := exists_not_tendsto_add_sqrt hf hC
+  refine ⟨fun hB g φ h t ht hc ↦ singularLimit_tendsto_of_barriers h hB ht hc, fun H ↦ ?_⟩
+  by_contra hB
+  obtain ⟨t, ht, hc, hnot⟩ := exists_not_tendsto_add_sqrt hf hB
   obtain ⟨φ, h⟩ := exists_singularFamily_add_const hf h₀ (c := fun ε ↦ √ε)
     (by simpa using (Real.continuous_sqrt.tendsto 0).mono_left nhdsWithin_le_nhds)
     fun ε _ ↦ Real.sqrt_nonneg ε

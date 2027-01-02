@@ -5,6 +5,7 @@ Authors: Ryan McCrickerd
 -/
 module
 
+public import TimeMonotoneODEs.SingularLimit.Barriers
 public import TimeMonotoneODEs.SingularLimit.Bounds
 public import TimeMonotoneODEs.SingularLimit.Graph
 
@@ -19,9 +20,13 @@ maximal solution of `ε x' = g ε (t, x)`, `x (τ) = ξ`, between `ξ` and the b
 
 * `singularLimit_bounds`: at every `t > τ`, the lower limit of `φ ε t` is at least the barrier, and
   the upper limit at most the strict barrier.
-* `singularLimit_tendsto`: under (C), `φ ε t` tends to the barrier wherever it is continuous.
-* `singularLimit_graph`: under (C), the graphs converge in Attouch–Wets distance to the completed
-  graph of the barrier.
+* `singularLimit_tendsto`: under (Z) and (C), `φ ε t` tends to the barrier wherever it is
+  continuous, from a start where `f > 0` or where a solution arrives from below.
+* `singularLimit_graph`: then the graphs converge in Attouch–Wets distance to the completed graph of
+  the barrier.
+
+Both follow from the same statements for any start from which the two barriers agree
+(`singularLimit_tendsto_of_barriers`, `singularLimit_graph_of_barriers`).
 
 ## References
 
@@ -48,25 +53,41 @@ theorem singularLimit_bounds (h : SingularFamily f τ ξ g φ) (ht : τ < t) :
   · refine le_iInf₂ fun x ⟨hξx, hx⟩ ↦ ?_
     exact limsup_le_of_le (h := h.eventually_le ht.le hξx hx)
 
-/-- **Result 2, at each time.** Under (C), the solutions tend to the barrier wherever it is
-continuous. -/
-theorem singularLimit_tendsto (h : SingularFamily f τ ξ g φ) (hC : StrictBarrierEqRightLim f τ ξ)
-    (ht : τ < t) (hc : ContinuousAt (barrier f ξ) t) :
+/-- If the barriers agree, the solutions tend to the barrier wherever it is continuous. -/
+theorem singularLimit_tendsto_of_barriers (h : SingularFamily f τ ξ g φ)
+    (hB : StrictBarrierEqRightLim f τ ξ) (ht : τ < t) (hc : ContinuousAt (barrier f ξ) t) :
     Tendsto (fun ε ↦ φ ε t) (𝓝[>] 0) (𝓝 (barrier f ξ t)) := by
   obtain ⟨h₁, h₂⟩ := singularLimit_bounds h ht
-  rw [hC t ht.le, hc.continuousWithinAt.rightLim_eq] at h₂
+  rw [hB t ht.le, hc.continuousWithinAt.rightLim_eq] at h₂
   exact tendsto_of_le_liminf_of_limsup_le h₁ h₂
 
-/-- **Result 2, as graphs.** Under (C), the graphs of the solutions converge in Attouch–Wets
-distance to the completed graph of the barrier. -/
-theorem singularLimit_graph (h : SingularFamily f τ ξ g φ) (hC : StrictBarrierEqRightLim f τ ξ) :
+/-- If the barriers agree, the graphs of the solutions converge in Attouch–Wets distance to the
+completed graph of the barrier. -/
+theorem singularLimit_graph_of_barriers (h : SingularFamily f τ ξ g φ)
+    (hB : StrictBarrierEqRightLim f τ ξ) :
     TendstoAttouchWets (fun ε ↦ graph (φ ε) τ) (𝓝[>] 0) (completedGraph (barrier f ξ) τ ξ) := by
   have hε : ∀ᶠ ε : ℝ in 𝓝[>] 0, 0 < ε := self_mem_nhdsWithin
   have hmono := monotone_barrier (ξ := ξ) h.timeMonotone_limit
   refine tendstoAttouchWets_graph (hε.mono fun ε hε ↦ (h.solution ε hε).init)
     (hε.mono fun ε hε ↦ (h.solution ε hε).continuousOn) (hε.mono fun ε hε ↦ h.monotoneOn hε)
     hmono le_barrier (fun t ht y hy ↦ h.eventually_lt ht hy) fun s hs t hst y hy ↦ ?_
-  have h₁ := ((singularLimit_bounds h hs).2.trans_eq (hC s hs.le)).trans (hmono.rightLim_le hst)
+  have h₁ := ((singularLimit_bounds h hs).2.trans_eq (hB s hs.le)).trans (hmono.rightLim_le hst)
   exact (eventually_lt_of_limsup_lt (h₁.trans_lt hy)).mono fun ε hε ↦ hε.le
+
+/-- **Result 2, at each time.** Under (Z) and (C), from a start where the field is positive, or
+where a solution arrives from below, the solutions tend to the barrier wherever it is continuous. -/
+theorem singularLimit_tendsto (h : SingularFamily f τ ξ g φ) (hZ : ZeroPathEqEssLimsup f)
+    (hC : EssLimsupEqLimsupStrict f) (hs : 0 < f τ ξ ∨ ArrivesFromBelow f τ ξ) (ht : τ < t)
+    (hc : ContinuousAt (barrier f ξ) t) :
+    Tendsto (fun ε ↦ φ ε t) (𝓝[>] 0) (𝓝 (barrier f ξ t)) :=
+  singularLimit_tendsto_of_barriers h
+    (strictBarrierEqRightLim_of_start h.timeMonotone_limit hZ hC hs) ht hc
+
+/-- **Result 2, as graphs.** Under the same hypotheses, the graphs of the solutions converge in
+Attouch–Wets distance to the completed graph of the barrier. -/
+theorem singularLimit_graph (h : SingularFamily f τ ξ g φ) (hZ : ZeroPathEqEssLimsup f)
+    (hC : EssLimsupEqLimsupStrict f) (hs : 0 < f τ ξ ∨ ArrivesFromBelow f τ ξ) :
+    TendstoAttouchWets (fun ε ↦ graph (φ ε) τ) (𝓝[>] 0) (completedGraph (barrier f ξ) τ ξ) :=
+  singularLimit_graph_of_barriers h (strictBarrierEqRightLim_of_start h.timeMonotone_limit hZ hC hs)
 
 end TimeMonotoneODEs

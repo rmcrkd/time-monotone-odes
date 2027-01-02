@@ -344,7 +344,7 @@ theorem fastReversion_scaledDeriv {w : ℝ → ℝ} {γ v : ℝ} (hw : Continuou
   obtain ⟨m, hm⟩ := bddAbove_image_reversion (γ := γ) hw X
   have h := singularFamily_reversion hw hw0 hv hφ hge
   have hlim := singularLimit_scaledDeriv_level (X := X) h
-    (singularLimit_graph h (hs.strictBarrierEqRightLim hf))
+    (singularLimit_graph_of_barriers h (hs.strictBarrierEqRightLim hf))
     (hs.strictMonoOn_barrier hf fun t ht ↦ by simpa [reversionField, hw0] using ht)
     ⟨max 0 (m + 1), le_max_left _ _, lt_barrier_reversionField hw hX fun y hy ↦
       ((hm (mem_image_of_mem _ hy)).trans_lt (lt_add_one m)).trans_le (le_max_right _ _)⟩

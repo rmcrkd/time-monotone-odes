@@ -4,7 +4,7 @@ Statements and proofs, with figures. The files 1 to 4 are in reading order: 1 to
 
 | File | Contents |
 | --- | --- |
-| [1-setting.md](1-setting.md) | the field, solutions, the zero path, the barrier, and the hypothesis (Z) |
+| [1-setting.md](1-setting.md) | the field, solutions, the zero path, the barrier, and the hypotheses (Z) and (C) |
 | [2-uniqueness.md](2-uniqueness.md) | Result 1, forward uniqueness, and the sharpness of (Z) |
 | [3-singular-limit.md](3-singular-limit.md) | Result 2, the singular limit, uniform convergence, and sharpness |
 | [4-fast-reversion.md](4-fast-reversion.md) | the example that motivated the results, the integrated square-root diffusion, and its fast-reversion limit |
@@ -24,7 +24,7 @@ The appendices can be read in any order, except that f uses e.
 | [f-random-arrivals.md](appendices/f-random-arrivals.md) | the same in the motivating example, on Brownian, rougher and smoother paths |
 | [g-solution-space.md](appendices/g-solution-space.md) | which paths are solutions, how regular the zero path can be, and which paths are singular limits |
 | [h-compositions.md](appendices/h-compositions.md) | functions of the solution in the singular limit, such as its derivative: an excursion at each jump |
-| [i-conditions.md](appendices/i-conditions.md) | how (Z) and (C) are related, and the condition behind both |
+| [i-conditions.md](appendices/i-conditions.md) | what uniqueness and the limit need from one start, and the limit from many starts |
 
 ## Results
 
@@ -38,8 +38,10 @@ The appendices can be read in any order, except that f uses e.
 | [Remark](2-uniqueness.md#solutions-that-stay-at-or-above-the-start): from the starts of Theorem 1, every solution is non-decreasing, with no need of (Z) | proved | [`IsSolution.monotoneOn_of_ge`](../lean/TimeMonotoneODEs/Appendices/Monotone.lean) |
 | [Existence](2-uniqueness.md#statement) of a maximal solution within the bounds, and under (P) and (Z) there is only one | proved | [`exists_isMaximalSolution`, `IsMaximalSolution.eqOn`](../lean/TimeMonotoneODEs/Appendices/MaximalSolution.lean) |
 | [Remark](2-uniqueness.md#solutions-that-stay-at-or-above-the-start): in the same case, exactly one maximal solution stays at or above the start | proved | [`existsUnique_isMaximalSolution_of_ge`](../lean/TimeMonotoneODEs/Appendices/MaximalSolution.lean) |
-| [Theorem 2](3-singular-limit.md#statement): the singular limit, first as bounds, then under (C) at each time and as graphs | proved | [`singularLimit_bounds`, `singularLimit_tendsto`, `singularLimit_graph`](../lean/TimeMonotoneODEs/SingularLimit.lean) |
-| [Theorem 2′](3-singular-limit.md#c-is-sharp): (C) is sharp | proved | [`strictBarrierEqRightLim_iff`](../lean/TimeMonotoneODEs/Appendices/LimitSharpness.lean) |
+| [The two inequalities](1-setting.md#the-hypotheses-z-and-c) of which (Z) and (C) are the equalities, and that neither gives the other | proved | [`limsup_le_essLimsup_le`](../lean/TimeMonotoneODEs/Basic.lean), [`exists_chain`](../lean/TimeMonotoneODEs/Appendices/Chain.lean) |
+| [Theorem 2](3-singular-limit.md#statement): the singular limit under (Z) and (C), at each time and as graphs | proved | [`singularLimit_tendsto`, `singularLimit_graph`](../lean/TimeMonotoneODEs/SingularLimit.lean) |
+| [Remark](3-singular-limit.md#the-bounds-without-z-and-c): the bounds, without (Z) and (C) | proved | [`singularLimit_bounds`](../lean/TimeMonotoneODEs/SingularLimit.lean) |
+| [Theorem 2′](3-singular-limit.md#z-and-c-are-jointly-sharp): (Z) and (C) are jointly sharp | proved | [`zeroPathEqEssLimsup_and_iff_closure`, `zeroPathEqEssLimsup_and_iff_stable`](../lean/TimeMonotoneODEs/Appendices/Stability.lean) |
 | [Corollary](3-singular-limit.md#uniform-convergence): uniform convergence if the barrier is continuous, and of the inverses if it is strictly increasing | proved | [`singularLimit_uniform`, `singularLimit_firstTime`](../lean/TimeMonotoneODEs/Appendices/UniformLimit.lean) |
 | [Corollary](4-fast-reversion.md#the-limit): the fast-reversion limit, for every continuous $w$ | proved | [`fastReversion`](../lean/TimeMonotoneODEs/Appendices/FastReversion.lean) |
 | [Proposition 6](appendices/a-zero-path.md#zero-paths-are-the-upper-semicontinuous-functions): the zero paths are exactly the upper semicontinuous functions | proved | [`upperSemicontinuous_iff_exists_zeroPath`](../lean/TimeMonotoneODEs/Appendices/ZeroPath.lean) |
@@ -61,4 +63,6 @@ The appendices can be read in any order, except that f uses e.
 | [Corollary](appendices/h-compositions.md#the-scaled-derivative): the limit of the scaled derivative, at each time, as graphs, and as a function of the level | proved | [`singularLimit_scaledDeriv_tendsto`, `singularLimit_scaledDeriv`, `singularLimit_scaledDeriv_level`](../lean/TimeMonotoneODEs/Appendices/Compositions.lean) |
 | [Corollary](appendices/h-compositions.md#the-fast-reversion-limit): in the fast-reversion limit, the scaled variance tends to a drawdown | proved | [`fastReversion_scaledDeriv`](../lean/TimeMonotoneODEs/Appendices/Compositions.lean) |
 | [Remark](appendices/h-compositions.md#the-fast-reversion-limit): for a Brownian path, the spikes form a Poisson point process | from the literature | |
-| [Proposition 10](appendices/i-conditions.md#a-condition-at-one-start): (Z) and (C) both give (M) at the start, and (M) gives uniqueness and is sharp | proved | [`uniqueness_of_supEqEssSup`, `uniqueness_of_strictBarrier`](../lean/TimeMonotoneODEs/Appendices/Conditions.lean), [`sharpness_of_not_supEqEssSup`](../lean/TimeMonotoneODEs/Appendices/Sharpness.lean) |
+| [Proposition 10](appendices/i-conditions.md#uniqueness-from-one-start): the condition (M) for uniqueness from one start, and that it is sharp | proved | [`uniqueness_of_supEqEssSup`, `zeroPathEqEssLimsup_iff_supEqEssSup`](../lean/TimeMonotoneODEs/Appendices/Conditions.lean), [`sharpness_of_not_supEqEssSup`](../lean/TimeMonotoneODEs/Appendices/Sharpness.lean) |
+| [Proposition 11](appendices/i-conditions.md#the-limit-from-one-start): the exact condition for the limit from one start | proved | [`strictBarrierEqRightLim_iff_iSup`](../lean/TimeMonotoneODEs/Appendices/Conditions.lean), [`strictBarrierEqRightLim_iff_tendsto`](../lean/TimeMonotoneODEs/Appendices/LimitSharpness.lean) |
+| [Proposition 12](appendices/i-conditions.md#from-many-starts): the exact conditions for the limit from every start of Theorem 1, and from every start where $f \ge 0$ | proved | [`singularLimit_iff_localMax`, `singularLimit_iff_above`](../lean/TimeMonotoneODEs/Appendices/LimitStarts.lean) |

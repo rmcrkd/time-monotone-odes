@@ -49,6 +49,17 @@ theorem nonneg_of_arrives_from_below (hφ : IsSolution f τ ξ T φ)
   have h2 := hbelow t ⟨hat, htu.le⟩
   linarith
 
+/-- A solution comes to each level between its start and `φ τ` at a time when the field is
+non-negative there. So the field is non-negative at these levels from the time `τ` on. -/
+theorem IsSolution.nonneg_of_mem_Ioo (hf : TimeMonotone f) {t₀ x₀ : ℝ}
+    (hφ : IsSolution f t₀ x₀ T φ) {t y : ℝ} (hτ : τ ∈ Ioo t₀ T) (hy : y ∈ Ioo x₀ (φ τ))
+    (ht : τ ≤ t) : 0 ≤ f t y := by
+  have hsub : Icc t₀ τ ⊆ Ico t₀ T := fun s hs ↦ ⟨hs.1, hs.2.trans_lt hτ.2⟩
+  obtain ⟨u, hu, hφu, hbelow⟩ := exists_first_reach (hφ.continuousOn.mono hsub)
+    (by rw [hφ.init]; exact hy.1) hy.2.le hτ.1.le
+  exact (nonneg_of_arrives_from_below hφ (hsub ⟨hu.1.le, hu.2⟩) le_rfl hu.1 hφu hbelow).trans
+    (hf.mono y (hu.2.trans ht))
+
 /-- The critical values of a solution on `[a, b]`, the levels `φ t` at times where
 `f t (φ t) = 0`, form a null set: a one-dimensional Sard lemma. -/
 theorem volume_critical_values (hφ : IsSolution f τ ξ T φ) {a b : ℝ}

@@ -8,10 +8,10 @@ module
 public import TimeMonotoneODEs.SingularLimit
 
 /-!
-# The singular limit without (C)
+# The singular limit without (Z) and (C)
 
-The limit holds without (C) if the zero paths of the fields converge at every level at or above the
-start, or if the field is the same for every `ε`.
+The limit holds without (Z) and (C) if the zero paths of the fields converge at every level at or
+above the start, or if the field is the same for every `ε`.
 
 ## Main statements
 

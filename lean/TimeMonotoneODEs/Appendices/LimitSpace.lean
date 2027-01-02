@@ -5,18 +5,16 @@ Authors: Ryan McCrickerd
 -/
 module
 
-public import TimeMonotoneODEs.Appendices.LimitSharpness
+public import TimeMonotoneODEs.Appendices.LimitStarts
 public import TimeMonotoneODEs.Appendices.ZeroPath
 
 /-!
 # Which paths are singular limits
 
-Every non-decreasing path is one: it is the barrier of a time-monotone field with (C). The field is
-the distance to the completed graph along the lines `t + x = c`, positive below the graph and
-negative above it. Each of these lines crosses the graph once, as in Minty's theorem on maximal
-monotone operators.
-
-## Main statements
+Every non-decreasing path is one: it is the barrier of a time-monotone field for which the limit
+holds from every start where the field is not negative. The field is the distance to the completed
+graph along the lines `t + x = c`, positive below the graph and negative above it. Each of these
+lines crosses the graph once, as in Minty's theorem on maximal monotone operators.
 
 * `exists_field_barrier_eq`: the field, which is Lipschitz in the level.
 * `exists_singularLimit_eq`: the solutions of `ε x' = f (t, x)` converge to the path.
@@ -35,12 +33,13 @@ namespace TimeMonotoneODEs
 variable {τ ξ : ℝ}
 
 /-- **Which paths are barriers.** Every non-decreasing, left-continuous path after the time `τ`,
-with values in `[ξ, ∞]`, is the barrier of a time-monotone field with (C) that is Lipschitz in the
-level. -/
+with values in `[ξ, ∞]`, is the barrier of a time-monotone field that is Lipschitz in the level, and
+satisfies the condition of `singularLimit_iff_above`, so also (Z) and (C). -/
 theorem exists_field_barrier_eq {B : ℝ → EReal} (hm : MonotoneOn B (Ioi τ))
     (hc : ∀ t > τ, ContinuousWithinAt B (Iio t) t) (hξ : ∀ t > τ, (ξ : EReal) ≤ B t) :
     ∃ f, TimeMonotone f ∧ (∀ t, LipschitzWith 1 (f t)) ∧ 0 ≤ f τ ξ ∧
-      (∀ t > τ, barrier f ξ t = B t) ∧ StrictBarrierEqRightLim f τ ξ := by
+      (∀ t > τ, barrier f ξ t = B t) ∧
+        ∀ x, zeroPath f x = limsup (strictZeroPath f) (𝓝[≥] x) := by
   -- up to the time `τ`, let the path be `ξ`
   obtain ⟨A, hA⟩ : ∃ A : ℝ → EReal, ∀ t, A t = if t ≤ τ then (ξ : EReal) else B t :=
     ⟨_, fun _ ↦ rfl⟩
@@ -102,11 +101,13 @@ theorem exists_field_barrier_eq {B : ℝ → EReal} (hm : MonotoneOn B (Ioi τ))
     have e := EReal.coe_toReal h ((EReal.bot_lt_coe ξ).trans_le (hAξ t)).ne'
     exact (iInf₂_le (A t).toReal
       ⟨EReal.coe_le_coe_iff.mp (e ▸ hAξ t), hf0.mpr e.ge⟩).trans_eq e
-  refine ⟨f, ⟨?_, fun s t hst x ↦ ?_⟩, fun t ↦ ?_, ?_, fun t ht ↦ hbar ▸ hAr ht, fun t _ ↦ ?_⟩
-  · simp only [uncurry_def, hf]
-    exact continuous_fst.sub (hPL.continuous.comp (continuous_fst.add continuous_snd))
-  · rw [hf, hf]
-    linarith [hPh (add_le_add_left hst x)]
+  have hfm : TimeMonotone f := by
+    refine ⟨?_, fun s t hst x ↦ ?_⟩
+    · simp only [uncurry_def, hf]
+      exact continuous_fst.sub (hPL.continuous.comp (continuous_fst.add continuous_snd))
+    · rw [hf, hf]
+      linarith [hPh (add_le_add_left hst x)]
+  refine ⟨f, hfm, fun t ↦ ?_, ?_, fun t ht ↦ hbar ▸ hAr ht, fun x ↦ ?_⟩
   · refine LipschitzWith.of_dist_le_mul fun x y ↦ ?_
     rw [hf, hf, dist_sub_left]
     simpa using hPL.dist_le_mul (t + x) (t + y)
@@ -115,22 +116,18 @@ theorem exists_field_barrier_eq {B : ℝ → EReal} (hm : MonotoneOn B (Ioi τ))
     obtain ⟨s, hs, hsP⟩ := exists_between h
     have := EReal.coe_le_coe_iff.mp ((hAξ s).trans ((hQ _ _).mp (hPlt hsP)))
     linarith
-  -- just above the right limit, the field is negative
-  rw [hbar]
-  refine le_antisymm (not_lt.mp fun h ↦ ?_) (le_iInf₂ fun x ⟨_, hx⟩ ↦ ?_)
-  · obtain ⟨y, hy, hy'⟩ := EReal.lt_iff_exists_real_btwn.mp h
-    obtain ⟨z, hyz, hz⟩ := EReal.lt_iff_exists_real_btwn.mp hy'
-    have hyz := EReal.coe_lt_coe_iff.mp hyz
-    obtain ⟨s, hsy, hs⟩ := (((hAm.tendsto_rightLim t).eventually_lt_const hy).and
-      (Ioo_mem_nhdsGT (by linarith : t < t + (z - y)))).exists
-    refine hz.not_ge (iInf₂_le_of_le (y + (s - t)) ⟨?_, hfneg hs.1 ?_⟩ ?_)
-    · linarith [EReal.coe_le_coe_iff.mp ((hAξ s).trans hsy.le), hs.1]
-    · exact hsy.le.trans (EReal.coe_le_coe_iff.mpr (by linarith))
-    · exact EReal.coe_le_coe_iff.mpr (by linarith [hs.2])
-  · rw [hf, sub_neg] at hx
-    obtain ⟨s, hts, hs⟩ := exists_between hx
-    exact (hAm.rightLim_le hts).trans (((hQ _ _).mp (hPlt hs)).trans
-      (EReal.coe_le_coe_iff.mpr (by linarith)))
+  -- before a time `t` with `f t x ≤ 0`, the field is negative at the levels just above `x`
+  refine le_antisymm (zeroPath_le_limsup_of_frequently hfm fun s hs ↦ ?_)
+    ((limsup_le_limsup_of_le nhdsWithin_le_nhds).trans
+      ((limsup_le_essLimsup_le hfm x).1.trans (limsup_le_essLimsup_le hfm x).2))
+  obtain ⟨t, hst, ht⟩ := EReal.lt_iff_exists_real_btwn.mp hs
+  have hst := EReal.coe_lt_coe_iff.mp hst
+  have htP := (le_zeroPath_iff hfm).mp ht.le
+  have hev : ∀ᶠ z in 𝓝[>] x, f s z < 0 := by
+    filter_upwards [Ioo_mem_nhdsGT (by linarith : x < x + (t - s))] with z hz
+    rw [hf] at htP ⊢
+    linarith [hPh (by linarith [hz.2] : s + z ≤ t + x), hz.1]
+  exact hev.frequently.filter_mono (nhdsWithin_mono x Ioi_subset_Ici_self)
 
 /-- **Which paths are singular limits.** Every path of this kind is the limit of the solutions of
 `ε x' = f (t, x)`, for one time-monotone field that is Lipschitz in the level: their graphs converge
@@ -144,6 +141,7 @@ theorem exists_singularLimit_eq {B : ℝ → EReal} (hm : MonotoneOn B (Ioi τ))
   obtain ⟨f, hf, hL, h₀, hB, hC⟩ := exists_field_barrier_eq hm hc hξ
   obtain ⟨φ, hφ⟩ := exists_singularFamily_add_const hf h₀ (c := fun _ ↦ 0) tendsto_const_nhds
     fun _ _ ↦ le_rfl
-  exact ⟨f, φ, hf, hL, hB, fun ε hε ↦ by simpa using hφ.solution ε hε, singularLimit_graph hφ hC⟩
+  exact ⟨f, φ, hf, hL, hB, fun ε hε ↦ by simpa using hφ.solution ε hε,
+    singularLimit_graph_of_barriers hφ ((strictBarrierEqRightLim_iff_above hf).mp hC τ ξ h₀)⟩
 
 end TimeMonotoneODEs

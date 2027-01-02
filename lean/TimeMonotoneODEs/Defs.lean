@@ -21,12 +21,13 @@ the start is `(τ, ξ)`.
 * `UniqueFrom f τ ξ`: any two solutions from `(τ, ξ)` agree wherever both are defined.
 * `ArrivesFromBelow f τ ξ`: a solution from an earlier time and a lower level passes `(τ, ξ)`.
 * `zeroPath f x`: the last time at which `f · x` is not positive, in `EReal`.
+* `strictZeroPath f x`: the last time at which `f · x` is negative, in `EReal`.
 * `barrier f ξ t`: the first level at or above `ξ` at which `f t ·` is not positive, in `EReal`.
 * `strictBarrier f ξ t`: the first level at or above `ξ` at which `f t ·` is negative, in `EReal`.
 * `WithinBounds f τ ξ T φ`: `ξ ≤ φ ≤ barrier` on `[τ, T)`.
 * `essLimsup ζ x`: the essential upper limit of `ζ` at `x`.
 * `ZeroPathEqEssLimsup f`: the hypothesis (Z).
-* `StrictBarrierEqRightLim f τ ξ`: the hypothesis (C).
+* `EssLimsupEqLimsupStrict f`: the hypothesis (C).
 * `SingularFamily f τ ξ g φ`: the setting of the singular limit, `ε x' = g ε (t, x)` with `g ε → f`.
 -/
 
@@ -72,6 +73,9 @@ def ArrivesFromBelow : Prop :=
 `-∞` if `f · x` is positive throughout and `+∞` if it is never positive. -/
 def zeroPath (x : ℝ) : EReal := ⨆ (t : ℝ) (_ : f t x ≤ 0), (t : EReal)
 
+/-- The strict zero path: the last time at which `f · x` is negative, in the extended reals. -/
+def strictZeroPath (x : ℝ) : EReal := ⨆ (t : ℝ) (_ : f t x < 0), (t : EReal)
+
 /-- The barrier: the first *zero level* at time `t`, that is, the first level at or above `ξ` at
 which `f t ·` is not positive, in the extended reals; `+∞` if there is none. -/
 def barrier (t : ℝ) : EReal := ⨅ (x : ℝ) (_ : ξ ≤ x ∧ f t x ≤ 0), (x : EReal)
@@ -91,9 +95,10 @@ def essLimsup (ζ : ℝ → EReal) (x : ℝ) : EReal := limsup ζ (𝓝[≠] x �
 /-- (Z): at every level, the zero path equals its essential upper limit. -/
 def ZeroPathEqEssLimsup : Prop := ∀ x, zeroPath f x = essLimsup (zeroPath f) x
 
-/-- (C): from the start on, the strict barrier is the right-continuous version of the barrier. -/
-def StrictBarrierEqRightLim : Prop :=
-  ∀ t ≥ τ, strictBarrier f ξ t = Function.rightLim (barrier f ξ) t
+/-- (C): at every level, the essential upper limit of the zero path equals the upper limit of the
+strict zero path. -/
+def EssLimsupEqLimsupStrict : Prop :=
+  ∀ x, essLimsup (zeroPath f) x = limsup (strictZeroPath f) (𝓝 x)
 
 /-- The setting of the singular limit: time-monotone fields `g ε` that converge to `f` uniformly on
 compact sets as `ε → 0`, and for each `ε > 0` a maximal solution `φ ε` of `ε x' = g ε (t, x)`,

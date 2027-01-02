@@ -12,7 +12,7 @@ Fix a level $x$. As $f(\cdot, x)$ is non-decreasing, it can become positive only
 
 $$f(t, x) > 0 \quad \text{exactly when} \quad t > \zeta(x).$$
 
-So the level $x$ is *blocked* up to and including the time $\zeta(x)$, and *open* after it. If $\zeta(x) = -\infty$, it is always open; if $\zeta(x) = \infty$, always blocked. The zero path keeps the sign of $f$, positive or not, and forgets its size: $f$ and $f^3$ have the same zero path. It also forgets where $f$ is zero and where negative.
+So the level $x$ is *blocked* up to and including the time $\zeta(x)$, and *open* after it. If $\zeta(x) = -\infty$, it is always open; if $\zeta(x) = \infty$, always blocked. The zero path keeps the sign of $f$, positive or not, and forgets its size: $f$ and $f^3$ have the same zero path. It also forgets where $f$ is zero and where negative. That is what the strict zero path adds: $f(t, x) < 0$ exactly when $t < \zeta^\ast(x)$.
 
 ## Zero paths are the upper semicontinuous functions
 
@@ -40,11 +40,13 @@ The maximum exists, as $\zeta$ is upper semicontinuous. So the barrier and the r
 
 $$\overline{\varphi}^{-1}(x) := \inf\lbrace t \ge \tau : \overline{\varphi}(t) \ge x \rbrace = \max\Big(\tau,\ \sup_{[\xi, x)} \zeta\Big).$$
 
+In the same way, the strict barrier comes from $\zeta^\ast$: for $x > \xi$, $\overline\varphi^\ast(t) < x$ exactly when $t < \sup_{[\xi, x)} \zeta^\ast$.
+
 *Status:* proved in Lean ([statement](#in-lean)).
 
 ## Fields that are strictly increasing in time
 
-If each $f(\cdot, x)$ is strictly increasing, then $\zeta$ is continuous: $f < 0$ before the time $\zeta(x)$, so the argument above also holds with the signs exchanged. Then (Z) and (C) hold. If also $f(t, \xi) > 0$ for $t > \tau$, the barrier is strictly increasing as long as it is finite. The [motivating example](../4-fast-reversion.md) is of this kind.
+If each $f(\cdot, x)$ is strictly increasing, then $f < 0$ before the time $\zeta(x)$, so $\zeta^\ast = \zeta$. The argument above also holds with the signs exchanged, so $\zeta$ is continuous. Then all three quantities of the [chain](../1-setting.md#the-hypotheses-z-and-c) are equal, and (Z) and (C) hold. If also $f(t, \xi) > 0$ for $t > \tau$, the barrier is strictly increasing as long as it is finite. The [motivating example](../4-fast-reversion.md) is of this kind.
 
 *Status:* proved in Lean ([statement](#in-lean)).
 
@@ -56,7 +58,7 @@ Upper semicontinuity bounds $\zeta$ near $x$ from above by $\zeta(x)$. Lower sem
 | --- | --- | --- |
 | upper semicontinuous | $\limsup_{y \to x} \zeta(y) \le \zeta(x)$ | always true |
 | lower semicontinuous | $\liminf_{y \to x} \zeta(y) \ge \zeta(x)$ | not assumed |
-| (Z) | $\mathrm{ess\ lim\ sup}_{y \to x}\ \zeta(y) \ge \zeta(x)$ | the hypothesis of Result 1 |
+| (Z) | $\mathrm{ess\ lim\ sup}_{y \to x}\ \zeta(y) \ge \zeta(x)$ | the hypothesis of Result 1, and one of the two of Result 2 |
 
 Lower semicontinuity says that all levels near $x$ stay blocked almost until $\zeta(x)$. (Z) says that enough of them do: a set of positive measure, in every interval around $x$. So (Z) allows jumps and oscillations, and forbids only a level that stays blocked for some time after almost every level near it has opened. It holds wherever $\zeta$ is continuous from one side (proved in Lean).
 
@@ -64,4 +66,4 @@ What (Z) means, and why it is the right condition: [b-ess-lim-sup.md](b-ess-lim-
 
 ## In Lean
 
-In [Basic.lean](../../lean/TimeMonotoneODEs/Basic.lean): `zeroPath_lt_iff` (one time for each level) and `upperSemicontinuous_zeroPath`. In [ZeroPath.lean](../../lean/TimeMonotoneODEs/Appendices/ZeroPath.lean): `upperSemicontinuous_iff_exists_zeroPath` (Proposition 6), `lt_barrier_iff` (the barrier and the running maximum; the formula for $\overline{\varphi}^{-1}$ is `coe_firstTime_barrier` in [UniformLimit.lean](../../lean/TimeMonotoneODEs/Appendices/UniformLimit.lean)), `eq_essLimsup_of_tendsto` ((Z) where $\zeta$ is continuous from one side), and, for fields strictly increasing in time (`StrictInTime`), `StrictInTime.continuous_zeroPath`, `StrictInTime.zeroPathEqEssLimsup`, `StrictInTime.strictBarrierEqRightLim` and `StrictInTime.strictMonoOn_barrier`.
+In [Basic.lean](../../lean/TimeMonotoneODEs/Basic.lean): `zeroPath_lt_iff` (one time for each level) and `upperSemicontinuous_zeroPath`. In [ZeroPath.lean](../../lean/TimeMonotoneODEs/Appendices/ZeroPath.lean): `upperSemicontinuous_iff_exists_zeroPath` (Proposition 6), `lt_barrier_iff` (the barrier and the running maximum; the formula for $\overline{\varphi}^{-1}$ is `coe_firstTime_barrier` in [UniformLimit.lean](../../lean/TimeMonotoneODEs/Appendices/UniformLimit.lean)), `eq_essLimsup_of_tendsto` ((Z) where $\zeta$ is continuous from one side), `strictBarrier_lt_iff` (the strict barrier), and, for fields strictly increasing in time (`StrictInTime`), `StrictInTime.strictZeroPath_eq`, `StrictInTime.continuous_zeroPath`, `StrictInTime.zeroPathEqEssLimsup`, `StrictInTime.essLimsupEqLimsupStrict` and `StrictInTime.strictMonoOn_barrier`.

@@ -8,6 +8,7 @@ import TimeMonotoneODEs
 /-! The axioms that each main result uses. CI runs `lake env lean Axioms.lean` and shows the output
 in the summary of each run. -/
 
+#print axioms TimeMonotoneODEs.limsup_le_essLimsup_le
 #print axioms TimeMonotoneODEs.uniqueness_of_pos
 #print axioms TimeMonotoneODEs.uniqueness_of_arrives
 #print axioms TimeMonotoneODEs.singularLimit_bounds
@@ -22,6 +23,7 @@ in the summary of each run. -/
 #print axioms TimeMonotoneODEs.positiveBelowStart_of_arrives
 #print axioms TimeMonotoneODEs.upperSemicontinuous_iff_exists_zeroPath
 #print axioms TimeMonotoneODEs.lt_barrier_iff
+#print axioms TimeMonotoneODEs.strictBarrier_lt_iff
 #print axioms TimeMonotoneODEs.coe_firstTime_barrier
 #print axioms TimeMonotoneODEs.isLeast_essLimsup
 #print axioms TimeMonotoneODEs.continuousWithinAt_barrier
@@ -36,7 +38,19 @@ in the summary of each run. -/
 #print axioms TimeMonotoneODEs.exists_isSolution_forall
 #print axioms TimeMonotoneODEs.IsSolution.ae_exists_pos
 #print axioms TimeMonotoneODEs.StrictInTime.uniqueness_of_ge
-#print axioms TimeMonotoneODEs.strictBarrierEqRightLim_iff
+#print axioms TimeMonotoneODEs.zeroPathEqEssLimsup_and_iff_closure
+#print axioms TimeMonotoneODEs.zeroPathEqEssLimsup_and_iff_stable
+#print axioms TimeMonotoneODEs.tendstoAttouchWets_nonpos
+#print axioms TimeMonotoneODEs.strictBarrierEqRightLim_iff_tendsto
+#print axioms TimeMonotoneODEs.singularLimit_iff_localMax
+#print axioms TimeMonotoneODEs.singularLimit_iff_above
+#print axioms TimeMonotoneODEs.existsUnique_monotone_of_above
+#print axioms TimeMonotoneODEs.StrictInTime.limsup_above
+#print axioms TimeMonotoneODEs.zeroPathEqEssLimsup_and_of_above
+#print axioms TimeMonotoneODEs.exists_limit_not_closure
+#print axioms TimeMonotoneODEs.exists_closure_not_strictBarrierEqRightLim
+#print axioms TimeMonotoneODEs.exists_chain
+#print axioms TimeMonotoneODEs.essLimsup_strictZeroPath
 #print axioms TimeMonotoneODEs.singularLimit_tendsto_of_zeroPath
 #print axioms TimeMonotoneODEs.singularLimit_graph_of_zeroPath
 #print axioms TimeMonotoneODEs.singularLimit_tendsto_of_fixed
@@ -127,6 +141,6 @@ in the summary of each run. -/
 #print axioms TimeMonotoneODEs.StrictBarrierEqRightLim.supEqEssSup
 #print axioms TimeMonotoneODEs.uniqueness_of_strictBarrier
 #print axioms TimeMonotoneODEs.zeroPathEqEssLimsup_iff_supEqEssSup
-#print axioms TimeMonotoneODEs.zeroPathEqEssLimsup_of_strictBarrier
+#print axioms TimeMonotoneODEs.strictBarrierEqRightLim_iff_iSup
 #print axioms TimeMonotoneODEs.exists_strictBarrier_not_zeroPathEqEssLimsup
 #print axioms TimeMonotoneODEs.sharpness_of_not_supEqEssSup

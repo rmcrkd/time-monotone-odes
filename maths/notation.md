@@ -11,8 +11,9 @@ Symbols, conditions and terms, each with a link to its definition.
 | $(\tau, \xi)$ | the start: $x(\tau) = \xi$ | [1-setting.md](1-setting.md) |
 | $\varphi$, $\psi$ | a solution, or another path | [1-setting.md](1-setting.md) |
 | $\varphi^{-1}(x)$ | the first time at which $\varphi$ is at or above the level $x$: a generalised inverse. Lean: `firstTime` | [3-singular-limit.md](3-singular-limit.md#uniform-convergence) |
-| $\zeta(x)$ | the zero path. Lean: `zeroPath` | [1-setting.md](1-setting.md#the-zero-path-and-the-barrier) |
-| $\overline{\varphi}(t)$, $\overline\varphi^\ast(t)$ | the barrier and the strict barrier. Lean: `barrier`, `strictBarrier` | [1-setting.md](1-setting.md#the-zero-path-and-the-barrier), [3-singular-limit.md](3-singular-limit.md#statement) |
+| $\zeta(x)$, $\zeta^\ast(x)$ | the zero path and the strict zero path. An asterisk means that $f \le 0$ becomes $f < 0$. Lean: `zeroPath`, `strictZeroPath` | [1-setting.md](1-setting.md#the-zero-path-and-the-barrier) |
+| $\overline{\varphi}(t)$, $\overline\varphi^\ast(t)$ | the barrier and the strict barrier. Lean: `barrier`, `strictBarrier` | [1-setting.md](1-setting.md#the-zero-path-and-the-barrier), [3-singular-limit.md](3-singular-limit.md#the-bounds-without-z-and-c) |
+| $\zeta_\ast(x)$ | the lower envelope of the zero path | [b-ess-lim-sup.md](appendices/b-ess-lim-sup.md#a-longer-chain) |
 | $x^+$ | $\max(x, 0)$ | |
 | $\psi(t+)$ | the limit of $\psi$ from the right at the time $t$ | |
 | $\mathrm{C}^1$ | the functions with a continuous derivative | |
@@ -30,10 +31,10 @@ These labels are ours.
 | Label | Meaning | Defined in |
 | --- | --- | --- |
 | (N) | $f(\cdot, x)$ is non-decreasing for every $x$. Lean: in `TimeMonotone` | [1-setting.md](1-setting.md) |
-| (Z) | the zero path equals its essential upper limit at every level. Lean: `ZeroPathEqEssLimsup` | [1-setting.md](1-setting.md#the-hypothesis-z) |
-| (C) | the strict barrier is the right-continuous version of the barrier. Lean: `StrictBarrierEqRightLim` | [3-singular-limit.md](3-singular-limit.md#statement) |
+| (Z) | the zero path equals its essential upper limit at every level. Lean: `ZeroPathEqEssLimsup` | [1-setting.md](1-setting.md#the-hypotheses-z-and-c) |
+| (C) | at every level, the essential upper limit of the zero path equals the upper limit of the strict zero path. Lean: `EssLimsupEqLimsupStrict` | [1-setting.md](1-setting.md#the-hypotheses-z-and-c) |
 | (P) | the start is blocked below, and blocked above if $\tau < \zeta(\xi)$. Lean: `BlockedBelowAbove` | [c-other-starts.md](appendices/c-other-starts.md#the-condition-p) |
-| (M) | from the start up to each level, the supremum of the zero path is its essential supremum, if it is later than $\tau$. Lean: `SupEqEssSup` | [i-conditions.md](appendices/i-conditions.md#a-condition-at-one-start) |
+| (M) | from the start up to each level, the supremum of the zero path is its essential supremum, if it is later than $\tau$. Lean: `SupEqEssSup` | [i-conditions.md](appendices/i-conditions.md#uniqueness-from-one-start) |
 
 ## Terms
 
@@ -45,12 +46,13 @@ In alphabetical order. The third column says whether the literature uses the ter
 | arrives from below | of a solution at a point: it passes through the point, and was at a lower level earlier. Lean: `ArrivesFromBelow` | no | [1-setting.md](1-setting.md#solutions) |
 | Attouch–Wets distance | convergence of closed sets: the distance functions converge uniformly on bounded sets ([Beer 1993](#beer1993topologies)). Lean: `TendstoAttouchWets` | yes | [3-singular-limit.md](3-singular-limit.md#graphs-and-the-distance-between-them) |
 | barrier | the first level at or above the start at which $f \le 0$, as a function of time | no; nearest: first-passage process, a generalised inverse of a running maximum | [1-setting.md](1-setting.md#the-zero-path-and-the-barrier) |
+| barriers agree | from a start: the strict barrier is the right-continuous version of the barrier. Lean: `StrictBarrierEqRightLim` | no | [i-conditions.md](appendices/i-conditions.md#the-limit-from-one-start) |
 | blocked below, blocked above | the two parts of (P). Lean: `BlockedBelow`, `BlockedAbove` | no | [c-other-starts.md](appendices/c-other-starts.md#the-condition-p) |
 | blocked, open | of a level $x$ at a time $t$: $t \le \zeta(x)$; $t > \zeta(x)$ | no; nearest: in the hypograph, in the strict epigraph | [a-zero-path.md](appendices/a-zero-path.md) |
 | completed graph | the graph with a vertical segment added across each jump ([Whitt 2002](#whitt2002stochastic)). Lean: `completedGraph` | yes | [3-singular-limit.md](3-singular-limit.md#graphs-and-the-distance-between-them) |
 | critical value | a value $\varphi(u)$ with $\varphi'(u) = 0$ | yes | [2-uniqueness.md](2-uniqueness.md#proof) |
 | drawdown | how far a path is below its running maximum | yes | [h-compositions.md](appendices/h-compositions.md#the-fast-reversion-limit) |
-| essential supremum | the supremum, with null sets ignored | yes | [i-conditions.md](appendices/i-conditions.md#a-condition-at-one-start) |
+| essential supremum | the supremum, with null sets ignored | yes | [i-conditions.md](appendices/i-conditions.md#uniqueness-from-one-start) |
 | essential upper limit | the upper limit, with null sets ignored. Lean: `essLimsup` | yes | [b-ess-lim-sup.md](appendices/b-ess-lim-sup.md) |
 | finite climb | at a level, with time frozen: $\int dx / f < \infty$ just below it. Lean: `FiniteClimb` | no; nearest: the integral of Osgood's criterion converges | [e-arrival-test.md](appendices/e-arrival-test.md#freeze-time) |
 | fractional Brownian path, fractional integral, fractional derivative | paths $w$ that are rougher or smoother than a Brownian one. Lean: `IsFractionalBrownian`, `fracIntegral`, `fracDeriv` | yes | [f-random-arrivals.md](appendices/f-random-arrivals.md#rougher-and-smoother-paths) |
@@ -66,7 +68,8 @@ In alphabetical order. The third column says whether the literature uses the ter
 | self-similar Gaussian | a Gaussian path with the four properties that one proof uses. Lean: `SelfSimilarGaussian` | no; nearest: self-similar Gaussian process, without the last two properties | [f-random-arrivals.md](appendices/f-random-arrivals.md#rougher-and-smoother-paths) |
 | solution | a $\mathrm{C}^1$ function with $\varphi(\tau) = \xi$ and $\varphi' = f(t, \varphi)$. Lean: `IsSolution` | yes | [1-setting.md](1-setting.md#solutions) |
 | stays within the bounds | of a solution: $\xi \le \varphi \le \overline{\varphi}$. Lean: `WithinBounds` | no | [1-setting.md](1-setting.md#the-zero-path-and-the-barrier) |
-| strict barrier | the first level at or above the start at which $f < 0$, as a function of time | no | [3-singular-limit.md](3-singular-limit.md#statement) |
+| strict barrier | the first level at or above the start at which $f < 0$, as a function of time | no | [3-singular-limit.md](3-singular-limit.md#the-bounds-without-z-and-c) |
+| strict zero path | the last time at which $f(t, x) < 0$, as a function of the level | no | [1-setting.md](1-setting.md#the-zero-path-and-the-barrier) |
 | time-monotone | of a field: continuous, with (N). Lean: `TimeMonotone` | no; papers say that $f$ is non-decreasing in $t$ | [1-setting.md](1-setting.md#time-monotone-fields) |
 | variance | $\varphi'$ in the equation of the square-root diffusion, for every path $w$; in the Heston model, it is the variance | yes | [4-fast-reversion.md](4-fast-reversion.md) |
 | viable | of a start: $f > 0$ there, or it is on the graph of $\zeta$ with its jumps filled in. Lean: `Viable` | no; viability theory is not meant | [c-other-starts.md](appendices/c-other-starts.md#which-starts-have-p) |
