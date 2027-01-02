@@ -1,6 +1,6 @@
 """Check that the Lean shown in the Markdown is copied exactly from the Lean source.
 
-Each ```lean block in README.md and maths/*.md is split at blank lines into pieces, and each piece
+Each ```lean block in README.md and maths/ is split at blank lines into pieces, and each piece
 must occur in a file of lean/, up to white space. So a statement that a reader checks against the
 text is the statement that Lean proves.
 
@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOCS = [ROOT / "README.md", *sorted((ROOT / "maths").glob("*.md"))]
+DOCS = [ROOT / "README.md", *sorted((ROOT / "maths").rglob("*.md"))]
 BLOCK = re.compile(r"^```lean\n(.*?)^```", re.M | re.S)
 
 

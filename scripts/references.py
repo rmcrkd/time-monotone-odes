@@ -1,4 +1,4 @@
-"""Citations in Markdown, from literature/references.bib, which holds only the cited works.
+"""Citations in Markdown, from maths/references.bib, which holds only the cited works.
 
 A citation is a link to the entry's anchor: [Caballero et al. 2013](#caballero2013lamperti).
 For each file in maths/, this script checks that every cited key is in the bibliography and
@@ -11,8 +11,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-BIB = ROOT / "literature" / "references.bib"
-FILES = sorted((ROOT / "maths").glob("*.md"))
+BIB = ROOT / "maths" / "references.bib"
+FILES = sorted((ROOT / "maths").rglob("*.md"))
 START = "<!-- references: written by scripts/references.py; do not edit -->"
 CITE = re.compile(r"\[([^][]+)\]\(#([a-z0-9]+)\)")  # link text holds no bracket
 

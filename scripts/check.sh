@@ -34,19 +34,23 @@ echo "== citations: every key is in the registry, and the reference lists are up
 uv run --locked python scripts/references.py --check || fail "citations (run: uv run python scripts/references.py)"
 
 echo "== maths renders on GitHub (Markdown eats backslash-punctuation; GitHub forbids some macros)"
-bad=$(grep -nE '\\(operatorname|[,;:!{}\\])' ./*.md maths/*.md || true)
+bad=$(grep -nE '\\(operatorname|[,;:!{}\\])' ./*.md maths/*.md maths/appendices/*.md || true)
 [ -z "$bad" ] || fail "use \\lbrace, \\rbrace, '\\ ', \\mathrm instead, and one line per formula: $bad"
-bad=$(grep -nE '"\$|\$"' ./*.md maths/*.md || true)
+bad=$(grep -nE '"\$|\$"' ./*.md maths/*.md maths/appendices/*.md || true)
 [ -z "$bad" ] || fail "GitHub does not render maths inside quotation marks: $bad"
 
+echo "== remarks: each one has a name, as **Remark (name).**"
+bad=$(grep -nE '^\*\*Remark' maths/*.md maths/appendices/*.md | grep -vE ':\*\*Remark \(.+\)\.\*\*' || true)
+[ -z "$bad" ] || fail "a remark without a name: $bad"
+
 echo "== glossary: every term that maths/ defines (in lower-case italics) is in maths/notation.md"
-missing=$(grep -hoE '(^|[^*])\*[a-z][^*$]*[a-z]\*([^*]|$)' maths/*.md | sed -E 's/.*\*([^*]+)\*.*/\1/' | sort -u |
+missing=$(grep -hoE '(^|[^*])\*[a-z][^*$]*[a-z]\*([^*]|$)' maths/*.md maths/appendices/*.md | sed -E 's/.*\*([^*]+)\*.*/\1/' | sort -u |
   while read -r term; do grep -qiF -- "$term" maths/notation.md || echo "$term"; done)
 [ -z "$missing" ] || fail "defined, but not in maths/notation.md: $missing"
 
 echo "== file lengths: text stays short (Lean files: the longFile linter, 600 lines)"
 over() { local n=$1; shift; for f in "$@"; do [ -f "$f" ] && [ "$(wc -l <"$f")" -gt "$n" ] && echo "$f: $(wc -l <"$f" | tr -d " ") > $n lines"; done; return 0; }
-long=$(over 150 ./*.md; over 150 maths/*.md; over 200 figures/*.py scripts/*.sh scripts/*.py)
+long=$(over 150 ./*.md; over 150 maths/*.md maths/appendices/*.md; over 200 figures/*.py scripts/*.sh scripts/*.py)
 [ -z "$long" ] || fail "too long; cut or split: $long"
 core=$(cd lean/TimeMonotoneODEs && cat ./*.lean Uniqueness/*.lean SingularLimit/*.lean ForMathlib/Crossing.lean | wc -l)
 [ "$core" -le 1500 ] || fail "the Lean of the two main results has $((core)) lines, over 1500"

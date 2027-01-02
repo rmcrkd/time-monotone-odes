@@ -2,8 +2,8 @@
 
 Field f(t, x) = a (t - zeta(x)); the point is (0, 0), on the zero path. Left and middle: the zero
 path is a parabola, -x = c t^2, with c below and above the critical a / 8; the solutions are Euler
-steps. Right: a zero path from a Brownian path; a solution between the slow lines, which arrive at
-the point, and the fast lines of Proposition 5, with their corners.
+steps. Right: a zero path from a Brownian path; a solution between the lower polygon of
+Proposition 5, which arrives at the point, and the upper one, with their corners.
 """
 
 import matplotlib.pyplot as plt
@@ -35,7 +35,7 @@ def solution(zeta, t, x, top, dt=1e-3):
 def lines(w, q):
     """Corners of the lines of slope r / q, on a grid of levels, until f is small.
 
-    q > 1 gives the slow lines of Proposition 5, and q < 1 the fast ones.
+    q > 1 gives the lower polygon of Proposition 5, and q < 1 the upper one.
     """
     sigma, i, t, r = np.sqrt(A / ALPHA), 0, 0.0, R0
     corners = [(t, i)]
@@ -80,8 +80,8 @@ def main():
 
     n = int(1.5 / DX)
     w = np.concatenate([[0.0], np.cumsum(np.random.default_rng(SEED).normal(0, np.sqrt(DX), n))])
-    corners, fast = lines(w, Q), lines(w, 1 / Q)
-    if corners is None or fast is None:
+    corners, upper = lines(w, Q), lines(w, 1 / Q)
+    if corners is None or upper is None:
         raise RuntimeError("the lines do not arrive: choose another seed")
     t, i = corners[:, 0], corners[:, 1].astype(int)
     climb = i[-1] * DX
@@ -90,10 +90,10 @@ def main():
     zeta = -(R0 + np.sqrt(A / ALPHA) * w[:k]) / A - t[-1]
     bx = axes[2]
     step = max(k // 3000, 1)
-    panel(bx, levels[::step], zeta[::step], "Brownian: slow and fast lines")
+    panel(bx, levels[::step], zeta[::step], "Brownian: two polygons")
     path = solution(lambda y: np.interp(y, levels, zeta), -t[-1], -climb, -1e-3 * climb, dt=1e-4)
     mark = {"lw": 0.9, "marker": "o", "ms": 1.8}
-    bx.plot(fast[:, 0] - t[-1], DX * fast[:, 1] - climb, color=style.SILVER, **mark)
+    bx.plot(upper[:, 0] - t[-1], DX * upper[:, 1] - climb, color=style.SILVER, **mark)
     bx.plot(*path[:, ::10], color=style.JADE, lw=1.0)
     bx.plot(t - t[-1], DX * i - climb, color=style.INK, **mark)
     bx.set(xlim=(-1.5 * t[-1], 0.35 * t[-1]), ylim=(-climb, 0.18 * climb))

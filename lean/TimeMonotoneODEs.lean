@@ -5,6 +5,45 @@ Authors: Ryan McCrickerd
 -/
 module
 
+public import TimeMonotoneODEs.Appendices.ArrivalTest
+public import TimeMonotoneODEs.Appendices.Compositions
+public import TimeMonotoneODEs.Appendices.Conditions
+public import TimeMonotoneODEs.Appendices.EssLimsup
+public import TimeMonotoneODEs.Appendices.Examples
+public import TimeMonotoneODEs.Appendices.Existence
+public import TimeMonotoneODEs.Appendices.FastReversion
+public import TimeMonotoneODEs.Appendices.HausdorffLimit
+public import TimeMonotoneODEs.Appendices.LimitExamples
+public import TimeMonotoneODEs.Appendices.LimitSharpness
+public import TimeMonotoneODEs.Appendices.LimitSpace
+public import TimeMonotoneODEs.Appendices.LimitZeroPath
+public import TimeMonotoneODEs.Appendices.MaximalSolution
+public import TimeMonotoneODEs.Appendices.Monotone
+public import TimeMonotoneODEs.Appendices.ParabolaTest
+public import TimeMonotoneODEs.Appendices.Polygons
+public import TimeMonotoneODEs.Appendices.RandomArrivals.BrownianArrivals
+public import TimeMonotoneODEs.Appendices.RandomArrivals.BrownianLevels
+public import TimeMonotoneODEs.Appendices.RandomArrivals.ComesToBefore
+public import TimeMonotoneODEs.Appendices.RandomArrivals.FractionalBrownian
+public import TimeMonotoneODEs.Appendices.RandomArrivals.FractionalPaths
+public import TimeMonotoneODEs.Appendices.RandomArrivals.GridChain
+public import TimeMonotoneODEs.Appendices.RandomArrivals.GridLines
+public import TimeMonotoneODEs.Appendices.RandomArrivals.Odds
+public import TimeMonotoneODEs.Appendices.RandomArrivals.RoughArrivals
+public import TimeMonotoneODEs.Appendices.RandomArrivals.ScaleDensity
+public import TimeMonotoneODEs.Appendices.RandomArrivals.SelfSimilarGaussian
+public import TimeMonotoneODEs.Appendices.Sharpness
+public import TimeMonotoneODEs.Appendices.Sharpness.BlockedBelow
+public import TimeMonotoneODEs.Appendices.Sharpness.BlockedLevel
+public import TimeMonotoneODEs.Appendices.Sharpness.Field
+public import TimeMonotoneODEs.Appendices.Sharpness.Profile
+public import TimeMonotoneODEs.Appendices.SolutionSpace
+public import TimeMonotoneODEs.Appendices.SolutionSpace.Field
+public import TimeMonotoneODEs.Appendices.StartExamples
+public import TimeMonotoneODEs.Appendices.Starts
+public import TimeMonotoneODEs.Appendices.UniformLimit
+public import TimeMonotoneODEs.Appendices.ZeroPath
+public import TimeMonotoneODEs.Appendices.ZeroPathExamples
 public import TimeMonotoneODEs.Basic
 public import TimeMonotoneODEs.Defs
 public import TimeMonotoneODEs.ForMathlib.Crossing
@@ -18,43 +57,6 @@ public import TimeMonotoneODEs.ForMathlib.IntegralL2
 public import TimeMonotoneODEs.ForMathlib.Peano
 public import TimeMonotoneODEs.ForMathlib.Polya
 public import TimeMonotoneODEs.ForMathlib.TaylorBounds
-public import TimeMonotoneODEs.Further.ArrivalTest
-public import TimeMonotoneODEs.Further.BrownianArrivals
-public import TimeMonotoneODEs.Further.BrownianLevels
-public import TimeMonotoneODEs.Further.ComesToBefore
-public import TimeMonotoneODEs.Further.EssLimsup
-public import TimeMonotoneODEs.Further.Examples
-public import TimeMonotoneODEs.Further.Existence
-public import TimeMonotoneODEs.Further.FastReversion
-public import TimeMonotoneODEs.Further.FractionalBrownian
-public import TimeMonotoneODEs.Further.FractionalPaths
-public import TimeMonotoneODEs.Further.GridChain
-public import TimeMonotoneODEs.Further.GridLines
-public import TimeMonotoneODEs.Further.HausdorffLimit
-public import TimeMonotoneODEs.Further.LimitExamples
-public import TimeMonotoneODEs.Further.LimitSharpness
-public import TimeMonotoneODEs.Further.LimitZeroPath
-public import TimeMonotoneODEs.Further.MaximalSolution
-public import TimeMonotoneODEs.Further.Monotone
-public import TimeMonotoneODEs.Further.Odds
-public import TimeMonotoneODEs.Further.ParabolaTest
-public import TimeMonotoneODEs.Further.RoughArrivals
-public import TimeMonotoneODEs.Further.ScaleDensity
-public import TimeMonotoneODEs.Further.ScaledDerivative
-public import TimeMonotoneODEs.Further.SelfSimilarGaussian
-public import TimeMonotoneODEs.Further.Sharpness
-public import TimeMonotoneODEs.Further.Sharpness.BlockedBelow
-public import TimeMonotoneODEs.Further.Sharpness.BlockedLevel
-public import TimeMonotoneODEs.Further.Sharpness.Field
-public import TimeMonotoneODEs.Further.Sharpness.Profile
-public import TimeMonotoneODEs.Further.SlowFastLines
-public import TimeMonotoneODEs.Further.SolutionSpace
-public import TimeMonotoneODEs.Further.SolutionSpace.Field
-public import TimeMonotoneODEs.Further.StartExamples
-public import TimeMonotoneODEs.Further.Starts
-public import TimeMonotoneODEs.Further.UniformLimit
-public import TimeMonotoneODEs.Further.ZeroPath
-public import TimeMonotoneODEs.Further.ZeroPathExamples
 public import TimeMonotoneODEs.SingularLimit
 public import TimeMonotoneODEs.SingularLimit.Bounds
 public import TimeMonotoneODEs.SingularLimit.Graph
@@ -83,63 +85,72 @@ repository.
   continuous (`TimeMonotoneODEs.singularLimit_tendsto`), and their graphs converge in Attouch–Wets
   distance to its completed graph (`TimeMonotoneODEs.singularLimit_graph`).
 
-## Further results
+## Appendices
 
-Nothing in the main results depends on these. They are in `Further/`.
+The main results do not depend on anything in `Appendices/`.
 
-* `Further/ZeroPath.lean`: the zero paths are exactly the upper semicontinuous functions
+* `Appendices/ZeroPath.lean`: the zero paths are exactly the upper semicontinuous functions
   (`TimeMonotoneODEs.upperSemicontinuous_iff_exists_zeroPath`).
-* `Further/Monotone.lean`: from the starts of Result 1, every solution is non-decreasing, with no
+* `Appendices/Monotone.lean`: from the starts of Result 1, every solution is non-decreasing, with no
   need of (Z) (`TimeMonotoneODEs.IsSolution.monotoneOn_of_ge`).
-* `Further/Starts.lean`: uniqueness from all other starts, under a condition (P) at the start
+* `Appendices/Starts.lean`: uniqueness from all other starts, under a condition (P) at the start
   (`TimeMonotoneODEs.uniqueness_of_blocked`).
-* `Further/Sharpness.lean`: (Z) and (P) are sharp (`TimeMonotoneODEs.sharpness`,
+* `Appendices/Sharpness.lean`: (Z) and (P) are sharp (`TimeMonotoneODEs.sharpness`,
   `TimeMonotoneODEs.sharpness_start`, `TimeMonotoneODEs.zeroPathEqEssLimsup_tfae`).
-* `Further/MaximalSolution.lean`: a maximal solution exists
+* `Appendices/MaximalSolution.lean`: a maximal solution exists
   (`TimeMonotoneODEs.exists_isMaximalSolution`), and under (P) and (Z) it is the only one
   (`TimeMonotoneODEs.IsMaximalSolution.eqOn`).
-* `Further/LimitSharpness.lean`: the hypothesis (C) of Result 2 is sharp
+* `Appendices/LimitSharpness.lean`: the hypothesis (C) of Result 2 is sharp
   (`TimeMonotoneODEs.strictBarrierEqRightLim_iff`).
-* `Further/LimitZeroPath.lean`: the limit without (C), if the zero paths converge.
-* `Further/UniformLimit.lean`: uniform convergence of the solutions, or of their inverses
+* `Appendices/LimitZeroPath.lean`: the limit without (C), if the zero paths converge.
+* `Appendices/UniformLimit.lean`: uniform convergence of the solutions, or of their inverses
   (`TimeMonotoneODEs.singularLimit_uniform`, `TimeMonotoneODEs.singularLimit_firstTime`).
-* `Further/HausdorffLimit.lean`: Hausdorff convergence of the graphs up to a fixed time.
-* `Further/FastReversion.lean`: the fast-reversion limit (`TimeMonotoneODEs.fastReversion`).
-* `Further/ArrivalTest.lean`: a solution arrives at a point from below if and only if a curve with
-  slope at most `f` does (`TimeMonotoneODEs.arrivesFromBelow_iff_slowCurve`).
-* `Further/ParabolaTest.lean`, `Further/SlowFastLines.lean`: two ways to use that test.
-* `Further/BrownianArrivals.lean`: for the integral of a square-root diffusion, solutions arrive on
-  the zero path in every interval of levels, or nowhere, by Feller's condition
+* `Appendices/HausdorffLimit.lean`: Hausdorff convergence of the graphs up to a fixed time.
+* `Appendices/FastReversion.lean`: the fast-reversion limit (`TimeMonotoneODEs.fastReversion`).
+* `Appendices/ArrivalTest.lean`: a solution arrives at a point from below if and only if a
+  lower solution does (`TimeMonotoneODEs.arrivesFromBelow_iff_lowerSolution`).
+* `Appendices/ParabolaTest.lean`, `Appendices/Polygons.lean`: two ways to use that test.
+* `Appendices/RandomArrivals/BrownianArrivals.lean`: for the integral of a square-root diffusion,
+  solutions arrive on the zero path in every interval of levels, or nowhere, by Feller's condition
   (`TimeMonotoneODEs.ae_exists_arrivesFromBelow_of_brownian`,
-  `TimeMonotoneODEs.ae_not_arrivesFromBelow_of_brownian`). `Further/GridLines.lean` and
-  `Further/GridChain.lean` are its two halves, without and with probability.
-* `Further/Odds.lean`: along a solution on a Brownian path, the probability that `f` comes to one
-  value before another, and its limit close to the zero path (`TimeMonotoneODEs.tendsto_odds`).
-  `Further/ComesToBefore.lean` is its part without probability, and `Further/ScaleDensity.lean` the
-  integrals.
-* `Further/FractionalBrownian.lean`, `Further/FractionalPaths.lean`: on fractional Brownian paths,
-  and on fractional derivatives and integrals of a Brownian path, solutions arrive in every interval
-  of levels if the path is rougher than a Brownian one, and nowhere if it is smoother, for all
-  parameters (`TimeMonotoneODEs.IsFractionalBrownian.ae_exists_arrivesFromBelow`,
+  `TimeMonotoneODEs.ae_not_arrivesFromBelow_of_brownian`).
+  `Appendices/RandomArrivals/GridLines.lean` and `Appendices/RandomArrivals/GridChain.lean` are its
+  two halves, without and with probability.
+* `Appendices/RandomArrivals/Odds.lean`: along a solution on a Brownian path, the probability that
+  `f` comes to one value before another, and its limit close to the zero path
+  (`TimeMonotoneODEs.tendsto_odds`). `Appendices/RandomArrivals/ComesToBefore.lean` is its part
+  without probability, and `Appendices/RandomArrivals/ScaleDensity.lean` the integrals.
+* `Appendices/RandomArrivals/FractionalBrownian.lean`,
+  `Appendices/RandomArrivals/FractionalPaths.lean`: on fractional Brownian paths, and on fractional
+  derivatives and integrals of a Brownian path, solutions arrive in every interval of levels if the
+  path is rougher than a Brownian one, and nowhere if it is smoother, for all parameters
+  (`TimeMonotoneODEs.IsFractionalBrownian.ae_exists_arrivesFromBelow`,
   `TimeMonotoneODEs.ae_exists_arrivesFromBelow_of_fracDeriv`). The proof is in
-  `Further/SelfSimilarGaussian.lean` and `Further/RoughArrivals.lean`.
-* `Further/BrownianLevels.lean`: near a given level, a Brownian path falls below every line at once.
-  So a start with zero variance has unique solutions, and at a given level no solution arrives
-  (`TimeMonotoneODEs.ae_uniqueFrom_of_brownian_below`,
+  `Appendices/RandomArrivals/SelfSimilarGaussian.lean` and
+  `Appendices/RandomArrivals/RoughArrivals.lean`.
+* `Appendices/RandomArrivals/BrownianLevels.lean`: near a given level, a Brownian path falls below
+  every line at once. So a start with zero variance has unique solutions, and at a given level no
+  solution arrives (`TimeMonotoneODEs.ae_uniqueFrom_of_brownian_below`,
   `TimeMonotoneODEs.ae_not_arrivesFromBelow_of_brownian_level`).
-* `Further/EssLimsup.lean`: the essential upper limit of an upper semicontinuous function is the
+* `Appendices/EssLimsup.lean`: the essential upper limit of an upper semicontinuous function is the
   smallest upper semicontinuous function that equals it at almost every level
   (`TimeMonotoneODEs.isLeast_essLimsup`).
-* `Further/SolutionSpace.lean`: every non-decreasing `C¹` path is the unique solution for some field
-  with (Z), and the zero path can be continuous if and only if the path is strictly increasing once
-  it has left its start (`TimeMonotoneODEs.IsMonotonePath.exists_field`,
+* `Appendices/SolutionSpace.lean`: every non-decreasing `C¹` path is the unique solution for some
+  field with (Z), and the zero path can be continuous if and only if the path is strictly increasing
+  (`TimeMonotoneODEs.IsMonotonePath.exists_field`,
   `TimeMonotoneODEs.IsMonotonePath.exists_continuous_zeroPath_iff`).
-* `Further/ScaledDerivative.lean`: in the singular limit, the graphs of the scaled derivative
-  `ε φ'` converge too: to `0`, with a vertical segment at each jump of the barrier
+* `Appendices/LimitSpace.lean`: every non-decreasing path is a singular limit, for a field that is
+  Lipschitz in the level (`TimeMonotoneODEs.exists_singularLimit_eq`).
+* `Appendices/Compositions.lean`: in the singular limit, the graphs of continuous functions of the
+  time and the solution converge too (`TimeMonotoneODEs.singularLimit_comp`). One example is the
+  scaled derivative `ε φ'`, which tends to `0`, with a vertical segment at each jump of the barrier
   (`TimeMonotoneODEs.singularLimit_scaledDeriv`).
-* `Further/Examples.lean`, `Further/ZeroPathExamples.lean`, `Further/LimitExamples.lean`,
-  `Further/StartExamples.lean`: examples for Result 1, for (Z), for Result 2, and for the kinds of
-  starts.
+* `Appendices/Conditions.lean`: how (Z) and (C) are related. Both give a weaker condition at the
+  start, (M), which is enough for uniqueness (`TimeMonotoneODEs.uniqueness_of_supEqEssSup`), and
+  sharp (`TimeMonotoneODEs.sharpness_of_not_supEqEssSup`).
+* `Appendices/Examples.lean`, `Appendices/ZeroPathExamples.lean`, `Appendices/LimitExamples.lean`,
+  `Appendices/StartExamples.lean`: examples for Result 1, for (Z), for Result 2, and for the kinds
+  of starts.
 
 ## Layout
 

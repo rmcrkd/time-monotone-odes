@@ -18,7 +18,9 @@ One field, with four marked levels. At a step, at an oscillation and at a spike 
 
 **Existence.** From every start with $f(\tau, \xi) \ge 0$ there is a maximal solution within the bounds, the smallest one; it may blow up, but not before the barrier is infinite. Under Theorem 1 it is the only maximal solution. *Status:* proved in Lean ([statement](#in-lean)), with a proof of Peano's theorem for scalar equations, which Mathlib does not have yet.
 
-Points on the zero path where a solution arrives: [e-arrival-test.md](e-arrival-test.md). All other starts: [c-other-starts.md](c-other-starts.md).
+**From one start.** (Z) is about every level. From one start, a weaker condition is enough, and (C), the hypothesis of Result 2, gives it too: [i-conditions.md](appendices/i-conditions.md).
+
+Points on the zero path where a solution arrives: [e-arrival-test.md](appendices/e-arrival-test.md). All other starts: [c-other-starts.md](appendices/c-other-starts.md).
 
 ## Idea of the proof
 
@@ -55,11 +57,11 @@ which contradicts (Z). So every solution stays within the bounds. By Step 2, any
 
 Only Step 3 reads the field below the start. Without it, the proof gives:
 
-**Remark.** Let $f$ be time-monotone with (Z) at every level above $\xi$, and let $f(t, \xi) > 0$ for $t > \tau$. Then any two solutions from $(\tau, \xi)$ with $\varphi \ge \xi$ agree wherever both are defined. Exactly one maximal solution has $\varphi \ge \xi$. *Status:* proved in Lean ([statement](#in-lean)).
+**Remark (starts where the field is zero).** Let $f$ be time-monotone with (Z) at every level above $\xi$, and let $f(t, \xi) > 0$ for $t > \tau$. Then any two solutions from $(\tau, \xi)$ with $\varphi \ge \xi$ agree wherever both are defined. Exactly one maximal solution has $\varphi \ge \xi$. *Status:* proved in Lean ([statement](#in-lean)).
 
-This allows a start on the zero path, and $f$ need not be defined below $\xi$. If $f$ is strictly increasing in time, the hypotheses hold at every start from which such a solution exists. The remark does not exclude a solution that falls below $\xi$: see the [motivating example](4-motivating-example.md#a-start-with-zero-variance).
+This allows a start on the zero path, and $f$ need not be defined below $\xi$. If $f$ is strictly increasing in time, the hypotheses hold at every start from which such a solution exists. The remark does not exclude a solution that falls below $\xi$: see the [motivating example](4-fast-reversion.md#a-start-with-zero-variance).
 
-**Remark (solutions are non-decreasing).** Let $f$ be time-monotone. Every solution that stays at or above its start is non-decreasing. So every solution is, from a start where $f > 0$ or where a solution arrives from below. This does not need (Z): the example with a [cusp](d-examples.md) has two solutions from a start where $f > 0$, and both are non-decreasing. *Status:* proved in Lean ([statement](#in-lean)).
+**Remark (solutions are non-decreasing).** Let $f$ be time-monotone. Every solution that stays at or above its start is non-decreasing. So every solution is, from a start where $f > 0$ or where a solution arrives from below. This does not need (Z): the example with a [cusp](appendices/d-examples.md) has two solutions from a start where $f > 0$, and both are non-decreasing. *Status:* proved in Lean ([statement](#in-lean)).
 
 *Proof.* Let $z := \varphi(t) \ge \xi$. If $z > \xi$, let $u \le t$ be the first time with $\varphi(u) = z$. The solution comes to $z$ from below, so $f(u, z) = \varphi'(u) \ge 0$, and by (N), $\varphi'(t) = f(t, z) \ge 0$. If $z = \xi$, the same holds with $u = \tau$, as $\varphi \ge \xi$ gives $\varphi'(\tau) \ge 0$. From a start where $f > 0$, every solution stays at or above $\xi$ (Step 3); where a solution arrives, every solution continues one from such a start (Step 5). ∎
 
@@ -69,7 +71,7 @@ This allows a start on the zero path, and $f$ need not be defined below $\xi$. I
 
 *Status:* proved in Lean ([statement](#in-lean); [axioms, as checked in CI](https://github.com/rmcrkd/time-monotone-odes/actions/workflows/lean.yml)).
 
-So (Z) is exactly the condition on $\zeta$ for uniqueness from every start where $f > 0$ ([Proposition 2](b-ess-lim-sup.md#what-z-gives)). It is not necessary for a given field: see [d-examples.md](d-examples.md).
+So (Z) is exactly the condition on $\zeta$ for uniqueness from every start where $f > 0$ ([Proposition 2](appendices/b-ess-lim-sup.md#what-z-gives)). It is not necessary for a given field: see [d-examples.md](appendices/d-examples.md).
 
 *Proof.* Let $H := \lbrace (t, y) : t \le \zeta(y) \rbrace$, which is closed; with each point it contains every earlier point at the same level. So $D(t, y) := \min(1, \mathrm{dist}((t, y), H))$ is continuous and non-decreasing in time, and it vanishes exactly on $H$.
 
@@ -85,13 +87,13 @@ It is time-monotone, and it vanishes exactly on $H$: at a point of $H$ with $t >
 
 ## Prior work
 
-See [6-literature.md](6-literature.md).
+See [literature.md](literature.md).
 
 ## In Lean
 
-- [Uniqueness.lean](../lean/TimeMonotoneODEs/Uniqueness.lean): `uniqueness_of_pos` and `uniqueness_of_arrives` are the two parts of Theorem 1, `uniqueness_of_ge` is the first remark, and `IsSolution.monotoneOn_of_ge`, `IsSolution.monotoneOn_of_pos` and `IsSolution.monotoneOn_of_arrives`, in [Monotone.lean](../lean/TimeMonotoneODEs/Further/Monotone.lean), are the second. `IsSolution.ae_exists_pos`, in [WithinBounds.lean](../lean/TimeMonotoneODEs/Uniqueness/WithinBounds.lean), says that a solution that rises passes almost every level at a point where $f > 0$. The proofs follow the steps above.
-- [Sharpness.lean](../lean/TimeMonotoneODEs/Further/Sharpness.lean): `sharpness` is Theorem 1′.
-- [MaximalSolution.lean](../lean/TimeMonotoneODEs/Further/MaximalSolution.lean): `exists_isMaximalSolution` (a maximal solution exists), `IsMaximalSolution.eqOn` (it is the only one), `existsUnique_isMaximalSolution_of_ge` (the last sentence of the first remark) and `exists_isSolution_forall` (if the barrier is finite, a global solution exists). [Existence.lean](../lean/TimeMonotoneODEs/Further/Existence.lean): `exists_isSolution` (Peano's theorem).
+- [Uniqueness.lean](../lean/TimeMonotoneODEs/Uniqueness.lean): `uniqueness_of_pos` and `uniqueness_of_arrives` are the two parts of Theorem 1, `uniqueness_of_ge` is the first remark, and `IsSolution.monotoneOn_of_ge`, `IsSolution.monotoneOn_of_pos` and `IsSolution.monotoneOn_of_arrives`, in [Monotone.lean](../lean/TimeMonotoneODEs/Appendices/Monotone.lean), are the second. `IsSolution.ae_exists_pos`, in [WithinBounds.lean](../lean/TimeMonotoneODEs/Uniqueness/WithinBounds.lean), says that a solution that rises passes almost every level at a point where $f > 0$. The proofs follow the steps above.
+- [Sharpness.lean](../lean/TimeMonotoneODEs/Appendices/Sharpness.lean): `sharpness` is Theorem 1′.
+- [MaximalSolution.lean](../lean/TimeMonotoneODEs/Appendices/MaximalSolution.lean): `exists_isMaximalSolution` (a maximal solution exists), `IsMaximalSolution.eqOn` (it is the only one), `existsUnique_isMaximalSolution_of_ge` (the last sentence of the first remark) and `exists_isSolution_forall` (if the barrier is finite, a global solution exists). [Existence.lean](../lean/TimeMonotoneODEs/Appendices/Existence.lean): `exists_isSolution` (Peano's theorem).
 
 ## References
 

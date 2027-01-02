@@ -14,7 +14,7 @@ The solutions for $f_\varepsilon = f$ do not pass a level while $f$ is zero ther
 
 $$\overline\varphi^\ast(t) := \inf\lbrace x \ge \xi : f(t, x) < 0 \rbrace \in [\xi, \infty].$$
 
-Both barriers are non-decreasing. The barrier is left-continuous, as $\lbrace f \le 0 \rbrace$ is closed, and the strict barrier is right-continuous, as $\lbrace f < 0 \rbrace$ is open (both [in Lean](../lean/TimeMonotoneODEs/Further/ZeroPath.lean)).
+Both barriers are non-decreasing. The barrier is left-continuous, as $\lbrace f \le 0 \rbrace$ is closed, and the strict barrier is right-continuous, as $\lbrace f < 0 \rbrace$ is open (both [in Lean](../lean/TimeMonotoneODEs/Appendices/ZeroPath.lean)).
 
 Let $\varphi_\varepsilon$ be a maximal solution with $\xi \le \varphi_\varepsilon \le \overline\varphi_\varepsilon$, where $\overline\varphi_\varepsilon$ is the barrier of $f_\varepsilon$. If it blows up, put $\varphi_\varepsilon = \infty$ from then on.
 
@@ -72,7 +72,7 @@ be the first time at which it comes to the level $x$: its inverse, if it is cont
 
 *Status:* proved in Lean ([statement](#in-lean)). There, part 1 is local: on $[a, b]$, if the barrier is continuous at each time of $[a, b]$ and finite.
 
-By [a-zero-path.md](a-zero-path.md), $\overline{\varphi}^{-1}(x)$ is the running maximum of $\zeta$ over $[\xi, x)$, or $\tau$ if that is larger. Part 2 applies if each $f(\cdot, x)$ is strictly increasing and $f(t, \xi) > 0$ for $t > \tau$. This is the case of the [fast-reversion limit](5-fast-reversion.md), where the barrier can jump, but the inverses converge uniformly.
+By [a-zero-path.md](appendices/a-zero-path.md), $\overline{\varphi}^{-1}(x)$ is the running maximum of $\zeta$ over $[\xi, x)$, or $\tau$ if that is larger. Part 2 applies if each $f(\cdot, x)$ is strictly increasing and $f(t, \xi) > 0$ for $t > \tau$. This is the case of the [fast-reversion limit](4-fast-reversion.md), where the barrier can jump, but the inverses converge uniformly.
 
 **Proof.** The paths are non-decreasing. So, by the convergence of graphs, for $s < t$ and small $\varepsilon$: if $\overline{\varphi}(t) < y$, then $\varphi_\varepsilon(s) < y$; and if $\overline{\varphi}(s) > y$, then $\varphi_\varepsilon(t) > y$. Under part 1, this gives convergence at each time. Under part 2, the barrier is above $x$ at every time after $\overline{\varphi}^{-1}(x)$, so it gives $\varphi_\varepsilon^{-1}(x) \to \overline{\varphi}^{-1}(x)$ at each level; and $\overline{\varphi}^{-1}$ is continuous, as the barrier is not constant on any interval. Non-decreasing functions that converge at each point to a continuous limit converge uniformly on compact intervals (Pólya). For part 3, near the time $T$ replace a point past $T$ by the point of the same graph at $T$; it is close, as $\varphi_\varepsilon(T) \to \overline{\varphi}(T)$. ∎
 
@@ -84,7 +84,7 @@ By [a-zero-path.md](a-zero-path.md), $\overline{\varphi}^{-1}(x)$ is the running
 
 *Status:* proved in Lean ([statement](#in-lean)).
 
-So (C) is exactly the condition on $f$ under which part 1 of Theorem 2 holds for every family. It is not necessary for a given family, such as $f_\varepsilon = f$.
+So (C) is exactly the condition on $f$ under which part 1 of Theorem 2 holds for every family. It is not necessary for a given family, such as $f_\varepsilon = f$. From the starts of Theorem 1, (C) also gives uniqueness, without (Z): [i-conditions.md](appendices/i-conditions.md).
 
 **Proof.** One direction is Theorem 2. For the other, let (C) fail, and let $f_\varepsilon := f + \sqrt{\varepsilon}$; solutions within the bounds exist ([2-uniqueness.md](2-uniqueness.md#statement)). As $\lbrace f < 0 \rbrace$ is open, $\overline{\varphi}(s+) \le \overline\varphi^\ast(s)$ always. If (C) fails at $s$, take $M$ strictly between the two. Then $f(s, \cdot) \ge 0$ on $[\xi, M]$, and by (N) also at later times. So the solutions for $f + \sqrt{\varepsilon}$ rise there at speed at least $1/\sqrt{\varepsilon}$, and pass $M$ just after $s$. But $\overline{\varphi} < M$ just after $s$, also at times at which it is continuous. ∎
 
@@ -119,17 +119,17 @@ By the first, $\limsup d(p, \Gamma_\varepsilon) \le d(p, \Gamma)$ for each point
 
 ## Connections
 
-[McCrickerd 2021](#mccrickerd2021spatially) proves the limit for moving fields that are strictly increasing in time and converge uniformly (Theorem 3.17 there, as uniform convergence of the exit times). The same limit appears in several fields under different names: [6-literature.md](6-literature.md#the-singular-limit). Its use for the square-root diffusion: [5-fast-reversion.md](5-fast-reversion.md). What the derivatives $\varepsilon \varphi_\varepsilon'$ do in the limit: [h-scaled-derivative.md](h-scaled-derivative.md).
+[McCrickerd 2021](#mccrickerd2021spatially) proves the limit for moving fields that are strictly increasing in time and converge uniformly (Theorem 3.17 there, as uniform convergence of the exit times). The same limit appears in several fields under different names: [literature.md](literature.md#the-singular-limit). Its use for the square-root diffusion: [4-fast-reversion.md](4-fast-reversion.md). What the derivatives $\varepsilon \varphi_\varepsilon'$, and other functions of the solution, do in the limit: [h-compositions.md](appendices/h-compositions.md). Which paths are limits: all non-decreasing ones ([g-solution-space.md](appendices/g-solution-space.md#which-paths-are-singular-limits)).
 
 ## In Lean
 
-In [SingularLimit.lean](../lean/TimeMonotoneODEs/SingularLimit.lean): `singularLimit_bounds`, `singularLimit_tendsto` and `singularLimit_graph` are Theorem 2, in this order. The rest is in [Further/](../lean/TimeMonotoneODEs/Further/):
+In [SingularLimit.lean](../lean/TimeMonotoneODEs/SingularLimit.lean): `singularLimit_bounds`, `singularLimit_tendsto` and `singularLimit_graph` are Theorem 2, in this order. The rest is in [Appendices/](../lean/TimeMonotoneODEs/Appendices/):
 
-- [LimitZeroPath.lean](../lean/TimeMonotoneODEs/Further/LimitZeroPath.lean): `singularLimit_tendsto_of_fixed` and `singularLimit_graph_of_fixed`, the last sentence of Theorem 2; `singularLimit_tendsto_of_zeroPath` and `singularLimit_graph_of_zeroPath`, the remark;
-- [UniformLimit.lean](../lean/TimeMonotoneODEs/Further/UniformLimit.lean): `singularLimit_uniform` and `singularLimit_firstTime`, parts 1 and 2 of the corollary, and the same for any graphs that converge; `firstTime` is the inverse;
-- [HausdorffLimit.lean](../lean/TimeMonotoneODEs/Further/HausdorffLimit.lean): `singularLimit_hausdorffDist`, part 3;
-- [LimitExamples.lean](../lean/TimeMonotoneODEs/Further/LimitExamples.lean): `exists_two_limits` and `exists_two_limits_at_jump`, the two examples; `exists_hausdorffEDist_eq_top`, the infinite Hausdorff distance; `exists_two_limits` and `exists_not_tendsto_zeroPath` also show that neither condition in the remark implies the other;
-- [LimitSharpness.lean](../lean/TimeMonotoneODEs/Further/LimitSharpness.lean): `strictBarrierEqRightLim_iff`, Theorem 2′.
+- [LimitZeroPath.lean](../lean/TimeMonotoneODEs/Appendices/LimitZeroPath.lean): `singularLimit_tendsto_of_fixed` and `singularLimit_graph_of_fixed`, the last sentence of Theorem 2; `singularLimit_tendsto_of_zeroPath` and `singularLimit_graph_of_zeroPath`, the remark;
+- [UniformLimit.lean](../lean/TimeMonotoneODEs/Appendices/UniformLimit.lean): `singularLimit_uniform` and `singularLimit_firstTime`, parts 1 and 2 of the corollary, and the same for any graphs that converge; `firstTime` is the inverse;
+- [HausdorffLimit.lean](../lean/TimeMonotoneODEs/Appendices/HausdorffLimit.lean): `singularLimit_hausdorffDist`, part 3;
+- [LimitExamples.lean](../lean/TimeMonotoneODEs/Appendices/LimitExamples.lean): `exists_two_limits` and `exists_two_limits_at_jump`, the two examples; `exists_hausdorffEDist_eq_top`, the infinite Hausdorff distance; `exists_two_limits` and `exists_not_tendsto_zeroPath` also show that neither condition in the remark implies the other;
+- [LimitSharpness.lean](../lean/TimeMonotoneODEs/Appendices/LimitSharpness.lean): `strictBarrierEqRightLim_iff`, Theorem 2′.
 
 `SingularFamily` holds the setting: the fields `g ε`, their convergence, and the solutions `φ ε`, with values in $[-\infty, \infty]$ (`IsMaximalSolution`). (C) is `StrictBarrierEqRightLim`. `completedGraph` is the set of points above, and `TendstoAttouchWets` says that the distance functions converge locally uniformly. Lean's distance on $\mathbb{R}^2$ is the maximum of the two coordinate distances, not the Euclidean one; the two are within a factor $\sqrt{2}$, and give the same limits.
 
